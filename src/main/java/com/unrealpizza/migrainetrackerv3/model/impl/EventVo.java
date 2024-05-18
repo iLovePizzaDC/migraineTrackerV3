@@ -20,15 +20,15 @@ public class EventVo implements Event {
     private String summary;
     private String description;
     private String colorId;
-    private User creator;
-    private User organizer;
+    private UserVo creator;
+    private UserVo organizer;
     private String transparency;
     private String iCalUID;
     private String sequence;
-    private Reminders reminders;
+    private RemindersVo reminders;
     private String eventType;
-    private Date start;
-    private Date end;
+    private DateVo start;
+    private DateVo end;
     private List<String> recurrence;
 
     @Override
@@ -158,7 +158,7 @@ public class EventVo implements Event {
     }
 
     @Override
-    public void setCreator(User creator) {
+    public void setCreator(UserVo creator) {
 
         this.creator = creator;
     }
@@ -170,7 +170,7 @@ public class EventVo implements Event {
     }
 
     @Override
-    public void setOrganizer(User organizer) {
+    public void setOrganizer(UserVo organizer) {
 
         this.organizer = organizer;
     }
@@ -218,7 +218,7 @@ public class EventVo implements Event {
     }
 
     @Override
-    public void setReminders(Reminders reminders) {
+    public void setReminders(RemindersVo reminders) {
 
         this.reminders = reminders;
     }
@@ -242,7 +242,7 @@ public class EventVo implements Event {
     }
 
     @Override
-    public void setStart(Date start) {
+    public void setStart(DateVo start) {
 
         this.start = start;
     }
@@ -254,7 +254,7 @@ public class EventVo implements Event {
     }
 
     @Override
-    public void setEnd(Date end) {
+    public void setEnd(DateVo end) {
 
         this.end = end;
     }

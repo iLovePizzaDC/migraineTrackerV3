@@ -1,5 +1,9 @@
 package com.unrealpizza.migrainetrackerv3.model.capi;
 
+import com.unrealpizza.migrainetrackerv3.model.impl.DateVo;
+import com.unrealpizza.migrainetrackerv3.model.impl.RemindersVo;
+import com.unrealpizza.migrainetrackerv3.model.impl.UserVo;
+
 import java.util.List;
 
 public interface Event {
@@ -46,11 +50,11 @@ public interface Event {
 
     User getCreator();
 
-    void setCreator(User creator);
+    void setCreator(UserVo creator);
 
     User getOrganizer();
 
-    void setOrganizer(User organizer);
+    void setOrganizer(UserVo organizer);
 
     String getTransparency();
 
@@ -66,7 +70,7 @@ public interface Event {
 
     Reminders getReminders();
 
-    void setReminders(Reminders reminders);
+    void setReminders(RemindersVo reminders);
 
     String getEventType();
 
@@ -74,11 +78,11 @@ public interface Event {
 
     Date getStart();
 
-    void setStart(Date start);
+    void setStart(DateVo start);
 
     Date getEnd();
 
-    void setEnd(Date end);
+    void setEnd(DateVo end);
 
     List<String> getRecurrence();
 
