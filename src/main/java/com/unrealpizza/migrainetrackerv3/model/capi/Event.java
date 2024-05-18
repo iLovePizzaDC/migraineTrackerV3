@@ -1,4 +1,86 @@
 package com.unrealpizza.migrainetrackerv3.model.capi;
 
+import java.util.List;
+
 public interface Event {
+
+    String getKind();
+
+    void setKind(String kind);
+
+    String getEtag();
+
+    void setEtag(String etag);
+
+    String getId();
+
+    void setId(String id);
+
+    String getStatus();
+
+    void setStatus(String status);
+
+    String getHtmlLink();
+
+    void setHtmlLink(String htmlLink);
+
+    String getCreated();
+
+    void setCreated(String created);
+
+    String getUpdated();
+
+    void setUpdated(String updated);
+
+    String getSummary();
+
+    void setSummary(String summary);
+
+    String getDescription();
+
+    void setDescription(String description);
+
+    String getColorId();
+
+    void setColorId(String colorId);
+
+    User getCreator();
+
+    void setCreator(User creator);
+
+    User getOrganizer();
+
+    void setOrganizer(User organizer);
+
+    String getTransparency();
+
+    void setTransparency(String transparency);
+
+    String getICalUID();
+
+    void setICalUID(String iCalUID);
+
+    String getSequence();
+
+    void setSequence(String sequence);
+
+    Reminders getReminders();
+
+    void setReminders(Reminders reminders);
+
+    String getEventType();
+
+    void setEventType(String eventType);
+
+    Date getStart();
+
+    void setStart(Date start);
+
+    Date getEnd();
+
+    void setEnd(Date end);
+
+    List<String> getRecurrence();
+
+    void setRecurrence(List<String> recurrence);
 }
