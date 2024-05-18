@@ -1,7 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.dao.impl;
 
 import com.google.gson.*;
-import com.unrealpizza.migrainetrackerv3.model.capi.Event;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 
 import java.io.BufferedReader;
@@ -56,7 +55,7 @@ public class EventsCollector {
 
     private String setUrlParameter(String url, String key, String value){
 
-        return STR."\{url}?\{key}=\{value}";
+        return String.format("%s?%s=%s", url, key, value);
     }
 
     private static List<EventVo> parseEvents(String events) {
