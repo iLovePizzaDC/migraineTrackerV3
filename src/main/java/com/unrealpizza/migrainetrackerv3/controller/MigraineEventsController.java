@@ -14,12 +14,17 @@ import java.util.List;
 public class MigraineEventsController {
     // TODO init controller -> returns all migraine events evtl with date range?
     @GetMapping("MigraineEvents")
-    public List<EventVo> getMigraineEvents(@RequestParam(value = "accessToken") String accessToken) {
+    public List<EventVo> getMigraineEvents(
+            @RequestParam String accessToken,
+            @RequestParam(required = false) String filter) {
 
         List<EventVo> events = GoogleCalendarService.collectEvents(accessToken);
-        EventFilterService eventFilterService = new EventFilterService(events);
-        List<EventVo> filteredEvents = eventFilterService.filterMigraineEvents();
+        EventFilterService eventFilterService;
 
-        return filteredEvents;
+        eventFilterService = (filter == null)
+                ? new EventFilterService(events)
+                : new EventFilterService(events, filter);
+
+        return eventFilterService.filterMigraineEvents();
     }
 }
