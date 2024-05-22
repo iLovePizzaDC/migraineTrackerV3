@@ -29,7 +29,14 @@ public class EventFilterService {
 
             if (event.getSummary() != null && event.getSummary().contains("Migraine")) {
 
-                filteredEvents.add(event);
+                if(filter == null) {
+
+                    filteredEvents.add(event);
+                }else{
+
+                    EventDetailFilter eventDetailFilter = new EventDetailFilter(event, filteredEvents, filter);
+                    filteredEvents = eventDetailFilter.filterMigraineDetails();
+                }
             }
         }
 
