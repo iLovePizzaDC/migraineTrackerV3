@@ -1,0 +1,113 @@
+package com.unrealpizza.migrainetrackerv3.service.impl;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class EventDetailCollector {
+
+    public static String collectDurationOfEvent(String description) {
+
+        String duration;
+
+        if(isJsonObject(description)){
+
+            JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
+
+            // TODO add case for multiple durations in event => check isArray...
+            int startHour = eventDetail.get("duration").getAsJsonObject().get("start").getAsInt();
+            int endHour = eventDetail.get("duration").getAsJsonObject().get("end").getAsInt();
+
+            duration = String.valueOf(endHour - startHour);
+        }else {
+
+            duration = String.valueOf(calculateDeprecatedDuration(description));
+        }
+
+        return duration;
+    }
+
+    public static String collectIntensityOfEvent(String description) {
+        String intensity;
+
+        if(isJsonObject(description)){
+
+            JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
+            intensity = eventDetail.get("intensity").getAsString();
+        }else{
+
+            Map<String, String> eventDetail = EventDetailCollector.generateEventDetailMap(description);
+            intensity = eventDetail.get("INT").replaceAll("\"", "");
+        }
+
+        return intensity;
+    }
+
+    public static Map<String, String> generateEventDetailMap(String eventDescription){
+
+        String[] eventDetail = eventDescription.split(";");
+        Map<String, String> eventDetailMap = new HashMap<>();
+
+        for (String pair : eventDetail) {
+
+            String[] keyValue = pair.split(":");
+
+            if (keyValue.length == 2) {
+
+                String key = keyValue[0].trim();
+                String value = keyValue[1].trim().replaceAll("\"", "");
+                eventDetailMap.put(key, value);
+            }
+        }
+
+        return eventDetailMap;
+    }
+
+    private static boolean isJsonObject(String json) {
+
+        try {
+
+            JsonElement element = JsonParser.parseString(json);
+
+            return element.isJsonObject();
+        } catch (JsonSyntaxException e) {
+
+            return false;
+        }
+    }
+
+    private static int calculateDeprecatedDuration(String description) {
+
+        int sumHours = 0;
+        Map<String, String> eventDetail = generateEventDetailMap(description);
+        String eventDuration = eventDetail.get("PD").replaceAll("h", "");
+
+        String[] splitEventDuration = eventDuration.split(",");
+
+        for (String currentDuration : splitEventDuration) {
+
+            sumHours += parseDuration(currentDuration);
+        }
+
+
+        return sumHours;
+    }
+
+    private static int parseDuration(String duration) {
+
+        if (duration.toLowerCase().contains("none")) {
+
+            return 0;
+        }
+
+        String[] hours = duration.split("-");
+        int startHour = Integer.parseInt(hours[0]);
+        int endHour = Integer.parseInt(hours[1]);
+
+        return endHour - startHour;
+    }
+}
