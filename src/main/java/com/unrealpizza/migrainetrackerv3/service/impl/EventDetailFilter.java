@@ -1,11 +1,10 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.google.gson.JsonSyntaxException;
+import com.google.gson.*;
+import com.google.gson.reflect.TypeToken;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 
+import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,36 +24,41 @@ public class EventDetailFilter {
 
     public List<EventVo> filterMigraineDetails() {
 
-        filterDuration(event, filteredEvents);
-        filterIntensity(event, filteredEvents);
-        filterSymptoms(event, filteredEvents);
-        filterMedicine(event, filteredEvents);
-        filterEffectiveness(event, filteredEvents);
+        Gson gson = new Gson();
+        Type mapType = new TypeToken<Map<String, String>>(){}.getType();
+        Map<String, String> filters = gson.fromJson(filter, mapType);
+
+        String durationFilter = filters.get("duration");
+        String intensityFilter = filters.get("intensity");
+
+        if(applyFilters(event, durationFilter, intensityFilter)) {
+            filteredEvents.add(event);
+        }
 
         return filteredEvents;
     }
 
-    private void filterDuration(EventVo event, List<EventVo> filteredEvents) {
+    private boolean applyFilters(EventVo event, String durationFilter, String intensityFilter) {
+
+        return (durationFilter == null || filterDuration(event, durationFilter)) &&
+                (intensityFilter == null || filterIntensity(event, intensityFilter));
+    }
+
+    private boolean filterDuration(EventVo event, String filter) {
 
         String eventDescription = event.getDescription();
         String duration = collectDurationOfEvent(eventDescription);
 
-        String[] splitFilters = filter.split("&");
-
-        for (String filterItem : splitFilters) {
-
-
-            if(isNumeric(filterItem) && Integer.parseInt(duration) <= Integer.parseInt(filterItem)){
-
-                filteredEvents.add(event);
-                break;
-            }
-        }
+        return isNumeric(filter) && Integer.parseInt(duration) <= Integer.parseInt(filter);
     }
 
 
-    private void filterIntensity(EventVo event, List<EventVo> filteredEvents) {
+    private boolean filterIntensity(EventVo event, String filter) {
 
+        String eventDescription = event.getDescription();
+        String intensity = collectIntensityOfEvent(eventDescription);
+
+        return filter.equalsIgnoreCase(intensity);
     }
 
     private void filterSymptoms(EventVo event, List<EventVo> filteredEvents) {
@@ -69,19 +73,6 @@ public class EventDetailFilter {
 
     }
 
-    public static boolean isJsonObject(String json) {
-
-        try {
-
-            JsonElement element = JsonParser.parseString(json);
-
-            return element.isJsonObject();
-        } catch (JsonSyntaxException e) {
-
-            return false;
-        }
-    }
-
     private String collectDurationOfEvent(String description) {
 
         String duration;
@@ -90,6 +81,7 @@ public class EventDetailFilter {
 
              JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
 
+             // TODO add case for multiple durations in event => check isArray...
              int startHour = eventDetail.get("duration").getAsJsonObject().get("start").getAsInt();
              int endHour = eventDetail.get("duration").getAsJsonObject().get("end").getAsInt();
 
@@ -100,6 +92,48 @@ public class EventDetailFilter {
         }
 
         return duration;
+    }
+
+    private static boolean isNumeric(String str) {
+
+        try {
+
+            Integer.parseInt(str);
+
+            return true;
+        } catch (NumberFormatException e) {
+
+            return false;
+        }
+    }
+
+    private String collectIntensityOfEvent(String description) {
+        String intensity;
+
+        if(isJsonObject(description)){
+
+            JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
+            intensity = eventDetail.get("intensity").getAsString();
+        }else{
+
+            Map<String, String> eventDetail = generateEventDetailMap(description);
+            intensity = eventDetail.get("INT").replaceAll("\"", "");
+        }
+
+        return intensity;
+    }
+
+    private static boolean isJsonObject(String json) {
+
+        try {
+
+            JsonElement element = JsonParser.parseString(json);
+
+            return element.isJsonObject();
+        } catch (JsonSyntaxException e) {
+
+            return false;
+        }
     }
 
     private int calculateDeprecatedDuration(String description) {
@@ -152,18 +186,5 @@ public class EventDetailFilter {
         }
 
         return eventDetailMap;
-    }
-
-    private static boolean isNumeric(String str) {
-
-        try {
-
-            Integer.parseInt(str);
-
-            return true;
-        } catch (NumberFormatException e) {
-
-            return false;
-        }
     }
 }
