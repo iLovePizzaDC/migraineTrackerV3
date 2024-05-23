@@ -47,26 +47,6 @@ public class EventDetailCollector {
         return intensity;
     }
 
-    public static Map<String, String> generateEventDetailMap(String eventDescription){
-
-        String[] eventDetail = eventDescription.split(";");
-        Map<String, String> eventDetailMap = new HashMap<>();
-
-        for (String pair : eventDetail) {
-
-            String[] keyValue = pair.split(":");
-
-            if (keyValue.length == 2) {
-
-                String key = keyValue[0].trim();
-                String value = keyValue[1].trim().replaceAll("\"", "");
-                eventDetailMap.put(key, value);
-            }
-        }
-
-        return eventDetailMap;
-    }
-
     private static boolean isJsonObject(String json) {
 
         try {
@@ -95,6 +75,26 @@ public class EventDetailCollector {
 
 
         return sumHours;
+    }
+
+    private static Map<String, String> generateEventDetailMap(String eventDescription){
+
+        String[] eventDetail = eventDescription.split(";");
+        Map<String, String> eventDetailMap = new HashMap<>();
+
+        for (String pair : eventDetail) {
+
+            String[] keyValue = pair.split(":");
+
+            if (keyValue.length == 2) {
+
+                String key = keyValue[0].trim();
+                String value = keyValue[1].trim().replaceAll("\"", "");
+                eventDetailMap.put(key, value);
+            }
+        }
+
+        return eventDetailMap;
     }
 
     private static int parseDuration(String duration) {
