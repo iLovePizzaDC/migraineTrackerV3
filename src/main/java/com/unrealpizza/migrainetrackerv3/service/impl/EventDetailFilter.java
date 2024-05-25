@@ -5,9 +5,7 @@ import com.google.gson.reflect.TypeToken;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 
 import java.lang.reflect.Type;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class EventDetailFilter {
 
@@ -30,18 +28,21 @@ public class EventDetailFilter {
 
         String durationFilter = filters.get("duration");
         String intensityFilter = filters.get("intensity");
+        String symptomsFilter = filters.get("symptoms");
 
-        if(applyFilters(event, durationFilter, intensityFilter)) {
+        if(applyFilters(event, durationFilter, intensityFilter, symptomsFilter)) {
+
             filteredEvents.add(event);
         }
 
         return filteredEvents;
     }
 
-    private boolean applyFilters(EventVo event, String durationFilter, String intensityFilter) {
+    private boolean applyFilters(EventVo event, String durationFilter, String intensityFilter, String symptomsFilter) {
 
         return (durationFilter == null || filterDuration(event, durationFilter)) &&
-                (intensityFilter == null || filterIntensity(event, intensityFilter));
+                (intensityFilter == null || filterIntensity(event, intensityFilter)) &&
+                (symptomsFilter == null || filterSymptoms(event, symptomsFilter));
     }
 
     private boolean filterDuration(EventVo event, String filter) {
@@ -61,8 +62,13 @@ public class EventDetailFilter {
         return filter.equalsIgnoreCase(intensity);
     }
 
-    private void filterSymptoms(EventVo event, List<EventVo> filteredEvents) {
+    private boolean filterSymptoms(EventVo event, String filter) {
 
+        String eventDescription = event.getDescription();
+        List<String> symptoms = EventDetailCollector.collectSymptomsOfEvent(eventDescription);
+        List<String> filterSymptoms = Arrays.asList(filter.split(","));
+
+        return new HashSet<>(symptoms).containsAll(filterSymptoms);
     }
 
     private void filterMedicine(EventVo event, List<EventVo> filteredEvents) {

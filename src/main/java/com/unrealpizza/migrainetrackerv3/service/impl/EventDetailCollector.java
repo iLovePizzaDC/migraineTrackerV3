@@ -5,8 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class EventDetailCollector {
 
@@ -32,6 +31,7 @@ public class EventDetailCollector {
     }
 
     public static String collectIntensityOfEvent(String description) {
+
         String intensity;
 
         if(isJsonObject(description)){
@@ -45,6 +45,25 @@ public class EventDetailCollector {
         }
 
         return intensity;
+    }
+
+    public static List<String> collectSymptomsOfEvent(String description) {
+
+        List<String> symptoms = new ArrayList<>();
+
+        if(isJsonObject(description)){
+
+            JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
+            String eventSymptomsString = eventDetail.get("symptoms").getAsString();
+            addSymptomsToList(symptoms, eventSymptomsString);
+        }else{
+
+            Map<String, String> eventDetail = EventDetailCollector.generateEventDetailMap(description);
+            String eventSymptomsString = eventDetail.get("SYM");
+            addSymptomsToList(symptoms, eventSymptomsString);
+        }
+
+        return symptoms;
     }
 
     private static boolean isJsonObject(String json) {
@@ -95,6 +114,14 @@ public class EventDetailCollector {
         }
 
         return eventDetailMap;
+    }
+
+    private static void addSymptomsToList(List<String> symptoms, String eventSymptomsString) {
+
+        if (!eventSymptomsString.equals("none")) {
+
+            symptoms.addAll(Arrays.asList(eventSymptomsString.split(",")));
+        }
     }
 
     private static int parseDuration(String duration) {
