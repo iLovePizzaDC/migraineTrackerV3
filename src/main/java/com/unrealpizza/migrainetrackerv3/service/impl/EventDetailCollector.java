@@ -13,7 +13,7 @@ public class EventDetailCollector {
         if (isJsonObject(description)) {
 
             JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
-            JsonElement durationsElement = eventDetail.get("durations");
+            JsonElement durationsElement = eventDetail.get("duration");
 
             if (durationsElement != null) {
 
