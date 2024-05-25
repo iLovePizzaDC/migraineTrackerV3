@@ -31,7 +31,7 @@ public class EventDetailFilter {
         String symptomsFilter = filters.get("symptoms");
         String medicinesFilter = filters.get("medicines");
 
-        if(applyFilters(event, durationFilter, intensityFilter, symptomsFilter, medicinesFilter)) {
+        if(applyFilters(durationFilter, intensityFilter, symptomsFilter, medicinesFilter)) {
 
             filteredEvents.add(event);
         }
@@ -39,15 +39,15 @@ public class EventDetailFilter {
         return filteredEvents;
     }
 
-    private boolean applyFilters(EventVo event, String durationFilter, String intensityFilter, String symptomsFilter, String medicinesFilter) {
+    private boolean applyFilters(String durationFilter, String intensityFilter, String symptomsFilter, String medicinesFilter) {
 
-        return (durationFilter == null || filterDuration(event, durationFilter)) &&
-                (intensityFilter == null || filterIntensity(event, intensityFilter)) &&
-                (symptomsFilter == null || filterSymptoms(event, symptomsFilter)) &&
-                (medicinesFilter == null || filterMedicines(event, medicinesFilter));
+        return (durationFilter == null || filterDuration(durationFilter)) &&
+                (intensityFilter == null || filterIntensity(intensityFilter)) &&
+                (symptomsFilter == null || filterSymptoms(symptomsFilter)) &&
+                (medicinesFilter == null || filterMedicines(medicinesFilter));
     }
 
-    private boolean filterDuration(EventVo event, String filter) {
+    private boolean filterDuration(String filter) {
 
         String eventDescription = event.getDescription();
         String duration = EventDetailCollector.collectDurationOfEvent(eventDescription);
@@ -56,7 +56,7 @@ public class EventDetailFilter {
     }
 
 
-    private boolean filterIntensity(EventVo event, String filter) {
+    private boolean filterIntensity(String filter) {
 
         String eventDescription = event.getDescription();
         String intensity = EventDetailCollector.collectIntensityOfEvent(eventDescription);
@@ -64,7 +64,7 @@ public class EventDetailFilter {
         return filter.equalsIgnoreCase(intensity);
     }
 
-    private boolean filterSymptoms(EventVo event, String filter) {
+    private boolean filterSymptoms(String filter) {
 
         String eventDescription = event.getDescription();
         List<String> symptoms = EventDetailCollector.collectSymptomsOfEvent(eventDescription);
@@ -73,7 +73,7 @@ public class EventDetailFilter {
         return new HashSet<>(symptoms).containsAll(filterSymptoms);
     }
 
-    private boolean filterMedicines(EventVo event, String filter) {
+    private boolean filterMedicines(String filter) {
 
         String eventDescription = event.getDescription();
         List<String> medicines = EventDetailCollector.collectMedicinesOfEvent(eventDescription);
