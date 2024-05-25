@@ -29,8 +29,9 @@ public class EventDetailFilter {
         String durationFilter = filters.get("duration");
         String intensityFilter = filters.get("intensity");
         String symptomsFilter = filters.get("symptoms");
+        String medicinesFilter = filters.get("medicines");
 
-        if(applyFilters(event, durationFilter, intensityFilter, symptomsFilter)) {
+        if(applyFilters(event, durationFilter, intensityFilter, symptomsFilter, medicinesFilter)) {
 
             filteredEvents.add(event);
         }
@@ -38,11 +39,12 @@ public class EventDetailFilter {
         return filteredEvents;
     }
 
-    private boolean applyFilters(EventVo event, String durationFilter, String intensityFilter, String symptomsFilter) {
+    private boolean applyFilters(EventVo event, String durationFilter, String intensityFilter, String symptomsFilter, String medicinesFilter) {
 
         return (durationFilter == null || filterDuration(event, durationFilter)) &&
                 (intensityFilter == null || filterIntensity(event, intensityFilter)) &&
-                (symptomsFilter == null || filterSymptoms(event, symptomsFilter));
+                (symptomsFilter == null || filterSymptoms(event, symptomsFilter)) &&
+                (medicinesFilter == null || filterMedicines(event, medicinesFilter));
     }
 
     private boolean filterDuration(EventVo event, String filter) {
@@ -71,12 +73,13 @@ public class EventDetailFilter {
         return new HashSet<>(symptoms).containsAll(filterSymptoms);
     }
 
-    private void filterMedicine(EventVo event, List<EventVo> filteredEvents) {
+    private boolean filterMedicines(EventVo event, String filter) {
 
-    }
+        String eventDescription = event.getDescription();
+        List<String> medicines = EventDetailCollector.collectMedicinesOfEvent(eventDescription);
+        List<String> filterMedicines = Arrays.asList(filter.split(","));
 
-    private void filterEffectiveness(EventVo event, List<EventVo> filteredEvents) {
-
+        return new HashSet<>(medicines).containsAll(filterMedicines);
     }
 
     private static boolean isNumeric(String str) {

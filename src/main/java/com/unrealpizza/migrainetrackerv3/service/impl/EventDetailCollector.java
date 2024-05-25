@@ -55,15 +55,34 @@ public class EventDetailCollector {
 
             JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
             String eventSymptomsString = eventDetail.get("symptoms").getAsString();
-            addSymptomsToList(symptoms, eventSymptomsString);
+            addItemToList(symptoms, eventSymptomsString);
         }else{
 
             Map<String, String> eventDetail = EventDetailCollector.generateEventDetailMap(description);
             String eventSymptomsString = eventDetail.get("SYM");
-            addSymptomsToList(symptoms, eventSymptomsString);
+            addItemToList(symptoms, eventSymptomsString);
         }
 
         return symptoms;
+    }
+
+    public static List<String> collectMedicinesOfEvent(String description) {
+
+        List<String> medicines = new ArrayList<>();
+
+        if(isJsonObject(description)){
+
+            JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
+            String eventMedicineString = eventDetail.get("medicine").getAsString();
+            addItemToList(medicines, eventMedicineString);
+        }else{
+
+            Map<String, String> eventDetail = EventDetailCollector.generateEventDetailMap(description);
+            String eventMedicineString = eventDetail.get("MED");
+            addItemToList(medicines, eventMedicineString);
+        }
+
+        return medicines;
     }
 
     private static boolean isJsonObject(String json) {
@@ -116,11 +135,11 @@ public class EventDetailCollector {
         return eventDetailMap;
     }
 
-    private static void addSymptomsToList(List<String> symptoms, String eventSymptomsString) {
+    private static void addItemToList(List<String> list, String item) {
 
-        if (!eventSymptomsString.equals("none")) {
+        if (!item.equals("none")) {
 
-            symptoms.addAll(Arrays.asList(eventSymptomsString.split(",")));
+            list.addAll(Arrays.asList(item.split(",")));
         }
     }
 
