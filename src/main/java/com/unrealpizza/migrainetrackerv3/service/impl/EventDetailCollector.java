@@ -1,9 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.google.gson.JsonSyntaxException;
+import com.google.gson.*;
 
 import java.util.*;
 
@@ -11,20 +8,20 @@ public class EventDetailCollector {
 
     public static String collectDurationOfEvent(String description) {
 
-        String duration;
+        String duration = "";
 
-        if(isJsonObject(description)){
+        if (isJsonObject(description)) {
 
             JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
+            JsonElement durationsElement = eventDetail.get("durations");
 
-            // TODO add case for multiple durations in event => check isArray...
-            int startHour = eventDetail.get("duration").getAsJsonObject().get("start").getAsInt();
-            int endHour = eventDetail.get("duration").getAsJsonObject().get("end").getAsInt();
+            if (durationsElement != null) {
 
-            duration = String.valueOf(endHour - startHour);
-        }else {
+                duration = String.valueOf(processDurationsElement(durationsElement));
+            }
+        } else {
 
-            duration = String.valueOf(calculateDeprecatedDuration(description));
+            duration = String.valueOf(calculateDeprecatedDurations(description));
         }
 
         return duration;
@@ -98,7 +95,25 @@ public class EventDetailCollector {
         }
     }
 
-    private static int calculateDeprecatedDuration(String description) {
+    private static int processDurationsElement(JsonElement durationsElement) {
+
+        if (durationsElement.isJsonArray()) {
+
+            JsonArray durationsArray = durationsElement.getAsJsonArray();
+
+            for (JsonElement durationElement : durationsArray) {
+
+                return calculateDuration(durationElement);
+            }
+        } else if (durationsElement.isJsonObject()) {
+
+            return calculateDuration(durationsElement);
+        }
+
+        return 0;
+    }
+
+    private static int calculateDeprecatedDurations(String description) {
 
         int sumHours = 0;
         Map<String, String> eventDetail = generateEventDetailMap(description);
@@ -141,6 +156,15 @@ public class EventDetailCollector {
 
             list.addAll(Arrays.asList(item.split(",")));
         }
+    }
+
+    private static int calculateDuration(JsonElement durationsElement) {
+
+        JsonObject durationObject = durationsElement.getAsJsonObject();
+        int startHour = durationObject.get("start").getAsInt();
+        int endHour = durationObject.get("end").getAsInt();
+
+        return endHour - startHour;
     }
 
     private static int parseDuration(String duration) {
