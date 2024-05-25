@@ -35,7 +35,7 @@ public class EventFilterService {
                 }else{
 
                     EventDetailFilter eventDetailFilter = new EventDetailFilter(event, filteredEvents, filter);
-                    filteredEvents = eventDetailFilter.filterMigraineDetails();
+                    eventDetailFilter.filterMigraineDetails();
                 }
             }
         }

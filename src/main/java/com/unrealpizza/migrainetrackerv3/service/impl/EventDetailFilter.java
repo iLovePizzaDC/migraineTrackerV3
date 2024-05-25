@@ -20,7 +20,7 @@ public class EventDetailFilter {
         this.filter = filter;
     }
 
-    public List<EventVo> filterMigraineDetails() {
+    public void filterMigraineDetails() {
 
         Gson gson = new Gson();
         Type mapType = new TypeToken<Map<String, String>>(){}.getType();
@@ -35,8 +35,6 @@ public class EventDetailFilter {
 
             filteredEvents.add(event);
         }
-
-        return filteredEvents;
     }
 
     private boolean applyFilters(String durationFilter, String intensityFilter, String symptomsFilter, String medicinesFilter) {
