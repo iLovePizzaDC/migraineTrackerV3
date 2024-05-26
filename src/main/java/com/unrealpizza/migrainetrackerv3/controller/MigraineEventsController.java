@@ -12,6 +12,10 @@ import java.util.List;
 @RestController
 public class MigraineEventsController {
     // TODO init controller -> returns all migraine events
+
+    /**
+     * e.g. localhost:8080?accessToken=[TOKEN]&filter={startDate:"2024-03-14",endDate:"2024-05-26",symptoms:"vom"}
+     */
     @GetMapping("MigraineEvents")
     public List<EventVo> getMigraineEvents(
             @RequestParam String accessToken,
