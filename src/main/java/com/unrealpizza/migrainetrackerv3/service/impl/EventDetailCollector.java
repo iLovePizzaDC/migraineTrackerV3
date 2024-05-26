@@ -48,12 +48,17 @@ public class EventDetailCollector {
 
         List<String> symptoms = new ArrayList<>();
 
-        if(isJsonObject(description)){
+        if (isJsonObject(description)) {
 
             JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
-            String eventSymptomsString = eventDetail.get("symptoms").getAsString();
-            addItemToList(symptoms, eventSymptomsString);
-        }else{
+            JsonElement eventSymptomsElement = eventDetail.get("symptoms");
+            JsonArray eventSymptomsArray = eventSymptomsElement.getAsJsonArray();
+
+            for (JsonElement symptomElement : eventSymptomsArray) {
+
+                symptoms.add(symptomElement.getAsString());
+            }
+        } else {
 
             Map<String, String> eventDetail = EventDetailCollector.generateEventDetailMap(description);
             String eventSymptomsString = eventDetail.get("SYM");
@@ -70,8 +75,13 @@ public class EventDetailCollector {
         if(isJsonObject(description)){
 
             JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
-            String eventMedicineString = eventDetail.get("medicine").getAsString();
-            addItemToList(medicines, eventMedicineString);
+            JsonElement eventMedicineElement = eventDetail.get("medicine");
+            JsonArray eventMedicineArray = eventMedicineElement.getAsJsonArray();
+
+            for (JsonElement medicineElement : eventMedicineArray) {
+
+                addItemToList(medicines, medicineElement.getAsString());
+            }
         }else{
 
             Map<String, String> eventDetail = EventDetailCollector.generateEventDetailMap(description);
