@@ -3,9 +3,7 @@ package com.unrealpizza.migrainetrackerv3.controller;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.service.impl.EventFilterService;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -13,6 +11,7 @@ import java.util.List;
 public class MigraineAmountController {
 
     // TODO params: migraine events as json + filter -> returns text
+    @CrossOrigin(origins = "http://localhost:3000")
     @GetMapping("MigraineAmount")
     public int getMigraineEvents(
             @RequestParam String accessToken,
