@@ -1,6 +1,5 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.model.capi.Event;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.service.impl.EventFilterService;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
@@ -12,7 +11,7 @@ import java.util.List;
 
 @RestController
 public class MigraineEventsController {
-    // TODO init controller -> returns all migraine events evtl with date range?
+    // TODO init controller -> returns all migraine events
     @GetMapping("MigraineEvents")
     public List<EventVo> getMigraineEvents(
             @RequestParam String accessToken,
