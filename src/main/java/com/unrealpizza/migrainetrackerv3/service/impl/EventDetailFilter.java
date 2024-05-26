@@ -5,6 +5,9 @@ import com.google.gson.reflect.TypeToken;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 
 import java.lang.reflect.Type;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 public class EventDetailFilter {
@@ -26,23 +29,46 @@ public class EventDetailFilter {
         Type mapType = new TypeToken<Map<String, String>>(){}.getType();
         Map<String, String> filters = gson.fromJson(filter, mapType);
 
+        String startDateFilter = filters.get("startDate");
+        String endDateFilter = filters.get("endDate");
         String durationFilter = filters.get("duration");
         String intensityFilter = filters.get("intensity");
         String symptomsFilter = filters.get("symptoms");
         String medicinesFilter = filters.get("medicines");
 
-        if(applyFilters(durationFilter, intensityFilter, symptomsFilter, medicinesFilter)) {
+        if(applyFilters(startDateFilter, endDateFilter, durationFilter, intensityFilter, symptomsFilter, medicinesFilter)) {
 
             filteredEvents.add(event);
         }
     }
 
-    private boolean applyFilters(String durationFilter, String intensityFilter, String symptomsFilter, String medicinesFilter) {
+    private boolean applyFilters(String startDateFilter, String endDateFilter, String durationFilter, String intensityFilter, String symptomsFilter, String medicinesFilter) {
 
-        return (durationFilter == null || filterDuration(durationFilter)) &&
+        return ((startDateFilter == null && endDateFilter == null) || filterDate(startDateFilter, endDateFilter)) &&
+                (durationFilter == null || filterDuration(durationFilter)) &&
                 (intensityFilter == null || filterIntensity(intensityFilter)) &&
                 (symptomsFilter == null || filterSymptoms(symptomsFilter)) &&
                 (medicinesFilter == null || filterMedicines(medicinesFilter));
+    }
+
+    private boolean filterDate(String startDate, String endDate) {
+
+        String eventDateString = event.getStart().getDate();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+        try {
+
+            LocalDate eventDate = LocalDate.parse(eventDateString, formatter);
+            LocalDate start = LocalDate.parse(startDate, formatter);
+            LocalDate end = LocalDate.parse(endDate, formatter);
+
+            return (eventDate.isEqual(start) || eventDate.isAfter(start)) &&
+                    (eventDate.isEqual(end) || eventDate.isBefore(end));
+        } catch (DateTimeParseException e) {
+
+            e.printStackTrace();
+            return false;
+        }
     }
 
     private boolean filterDuration(String filter) {
