@@ -4,51 +4,12 @@ import com.unrealpizza.migrainetrackerv3.model.capi.MigraineEventRequest;
 
 public class MigraineEventRequestVo implements MigraineEventRequest {
 
-    private String token;
-    private String startDate;
-    private String endDate;
     private String duration;
     private String intensity;
     private String symptoms;
     private String medicine;
     private String effectiveness;
     private String accessToken;
-
-    @Override
-    public String getToken() {
-
-        return token;
-    }
-
-    @Override
-    public void setToken(String token) {
-
-        this.token = token;
-    }
-
-    @Override
-    public String getStartDate() {
-
-        return startDate;
-    }
-
-    @Override
-    public void setStartDate(String startDate) {
-
-        this.startDate = startDate;
-    }
-
-    @Override
-    public String getEndDate() {
-
-        return endDate;
-    }
-
-    @Override
-    public void setEndDate(String endDate) {
-
-        this.endDate = endDate;
-    }
 
     @Override
     public String getDuration() {
