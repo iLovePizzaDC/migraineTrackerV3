@@ -162,7 +162,7 @@ public class EventDetailCollector {
 
     private static void addItemToList(List<String> list, String item) {
 
-        if (!item.equals("none")) {
+        if (!item.equals("none") && !item.isEmpty()) {
 
             list.addAll(Arrays.asList(item.split(",")));
         }
