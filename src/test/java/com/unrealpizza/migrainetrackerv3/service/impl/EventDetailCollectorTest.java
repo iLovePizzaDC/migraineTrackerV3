@@ -112,6 +112,36 @@ class EventDetailCollectorTest {
     }
 
     @Test
+    void collectSymptomsOfEvent_as_string_with_none_symptom() {
+
+        // given
+        String description = "MED:\"at\";EFF:\"yes\";INT:\"high\";SYM:\"none\";PD:\"10h-17h\";";
+
+        List<String> expected = new ArrayList<>();
+
+        // when
+        List<String> actual = EventDetailCollector.collectSymptomsOfEvent(description);
+
+        // then
+        Assertions.assertEquals(expected, actual);
+    }
+
+    @Test
+    void collectSymptomsOfEvent_as_string_with_empty_symptom() {
+
+        // given
+        String description = "MED:\"at\";EFF:\"yes\";INT:\"high\";SYM:\"\";PD:\"10h-17h\";";
+
+        List<String> expected = new ArrayList<>();
+
+        // when
+        List<String> actual = EventDetailCollector.collectSymptomsOfEvent(description);
+
+        // then
+        Assertions.assertEquals(expected, actual);
+    }
+
+    @Test
     void collectSymptomsOfEvent_as_json_with_one_symptom() {
 
         // given
@@ -186,6 +216,36 @@ class EventDetailCollectorTest {
         List<String> expected = new ArrayList<>();
         expected.add("at");
         expected.add("zt-smt");
+
+        // when
+        List<String> actual = EventDetailCollector.collectMedicinesOfEvent(description);
+
+        // then
+        Assertions.assertEquals(expected, actual);
+    }
+
+    @Test
+    void collectMedicineOfEvent_as_string_with_none_medicine() {
+
+        // given
+        String description = "MED:\"none\";EFF:\"yes\";INT:\"high\";SYM:\"noi,lig,vis\";PD:\"10h-17h\";";
+
+        List<String> expected = new ArrayList<>();
+
+        // when
+        List<String> actual = EventDetailCollector.collectMedicinesOfEvent(description);
+
+        // then
+        Assertions.assertEquals(expected, actual);
+    }
+
+    @Test
+    void collectMedicineOfEvent_as_string_with_empty_medicine() {
+
+        // given
+        String description = "MED:\"\";EFF:\"yes\";INT:\"high\";SYM:\"noi,lig,vis\";PD:\"10h-17h\";";
+
+        List<String> expected = new ArrayList<>();
 
         // when
         List<String> actual = EventDetailCollector.collectMedicinesOfEvent(description);
