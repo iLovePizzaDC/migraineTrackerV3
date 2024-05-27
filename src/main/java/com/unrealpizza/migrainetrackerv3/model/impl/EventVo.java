@@ -19,6 +19,7 @@ public class EventVo implements Event {
     private String updated;
     private String summary;
     private String description;
+    private String visibility;
     private String colorId;
     private UserVo creator;
     private UserVo organizer;
@@ -137,6 +138,18 @@ public class EventVo implements Event {
     public void setDescription(String description) {
 
         this.description = description;
+    }
+
+    @Override
+    public String getVisibility() {
+
+        return description;
+    }
+
+    @Override
+    public void setVisibility(String visibility) {
+
+        this.visibility = visibility;
     }
 
     @Override

@@ -44,6 +44,10 @@ public interface Event {
 
     void setDescription(String description);
 
+    String getVisibility();
+
+    void setVisibility(String visibility);
+
     String getColorId();
 
     void setColorId(String colorId);
