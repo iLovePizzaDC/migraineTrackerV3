@@ -1,16 +1,21 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
+import com.unrealpizza.migrainetrackerv3.service.impl.DurationCountService;
 import com.unrealpizza.migrainetrackerv3.service.impl.EventFilterService;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+@RestController
 public class DurationAmountController {
 
     // TODO params: migraine events as json + filter -> returns text
+    @CrossOrigin(origins = "http://localhost:3000")
     @GetMapping("DurationAmount")
     public int getMigraineEvents(
             @RequestParam String accessToken,
@@ -24,8 +29,8 @@ public class DurationAmountController {
                 : new EventFilterService(events, filter);
 
         List<EventVo> filteredEvents = eventFilterService.filterMigraineEvents();
-        // TODO count duration of filteredEvents
+        DurationCountService durationCountService = new DurationCountService(filteredEvents);
 
-        return filteredEvents.size();
+        return durationCountService.countDuration();
     }
 }
