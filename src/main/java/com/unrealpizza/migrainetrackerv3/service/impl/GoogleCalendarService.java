@@ -3,6 +3,7 @@ package com.unrealpizza.migrainetrackerv3.service.impl;
 import com.unrealpizza.migrainetrackerv3.dao.impl.EventInserter;
 import com.unrealpizza.migrainetrackerv3.dao.impl.EventsCollector;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
+import com.unrealpizza.migrainetrackerv3.model.impl.MigraineEventRequestVo;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;
@@ -20,6 +21,7 @@ public class GoogleCalendarService {
         List<EventVo> eventList;
 
         try {
+
             EventsCollector eventsCollector = new EventsCollector(accessToken, GOOGLE_CALENDAR_ENDPOINT_COLLECT, GOOGLE_CALENDAR_MAX_RESULTS);
             HttpURLConnection urlConnection = eventsCollector.generateHttpUrlConnection();
             eventList = eventsCollector.extractEvents(urlConnection);
@@ -32,7 +34,10 @@ public class GoogleCalendarService {
         return eventList;
     }
 
-    public static void insertEvent(String accessToken, EventVo event) {
+    public static void insertEvent(MigraineEventRequestVo migraineEventRequest, String date, String accessToken) {
+
+        EventEditorService eventEditorService = new EventEditorService(migraineEventRequest, date);
+        EventVo event = eventEditorService.generateInsertEvent();
 
         try {
 
