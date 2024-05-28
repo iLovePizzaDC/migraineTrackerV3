@@ -15,45 +15,46 @@ public class EventsCollector {
     private static final String ENDPOINT_PARAMETER_MAX_RESULTS = "maxResults";
     private static final String GOOGLE_CALENDAR_HEADER_KEY = "Authorization";
     private static final String GOOGLE_CALENDAR_HEADER_VALUE_UNCLEAN = "Bearer %s";
-    private final String ACCESS_TOKEN;
-    private final String ENDPOINT;
-    private final String MAX_RESULTS;
 
-    public EventsCollector(String ACCESS_TOKEN, String ENDPOINT, String MAX_RESULTS){
+    private final String accessToken;
+    private final String endpoint;
+    private final String maxResults;
 
-        this.ACCESS_TOKEN = ACCESS_TOKEN;
-        this.ENDPOINT = ENDPOINT;
-        this.MAX_RESULTS = MAX_RESULTS;
+    public EventsCollector(String accessToken, String endpoint, String maxResults) {
+
+        this.accessToken = accessToken;
+        this.endpoint = endpoint;
+        this.maxResults = maxResults;
     }
 
     public HttpURLConnection generateHttpUrlConnection() throws IOException, URISyntaxException {
 
-        String parsedUrl = setUrlParameter(ENDPOINT, ENDPOINT_PARAMETER_MAX_RESULTS, MAX_RESULTS);
+        String parsedUrl = setUrlParameter(endpoint, ENDPOINT_PARAMETER_MAX_RESULTS, maxResults);
         URI uri = new URI(parsedUrl);
         HttpURLConnection urlConnection = (HttpURLConnection) uri.toURL().openConnection();
         urlConnection.setRequestMethod("GET");
-        urlConnection.setRequestProperty(GOOGLE_CALENDAR_HEADER_KEY, String.format(GOOGLE_CALENDAR_HEADER_VALUE_UNCLEAN, ACCESS_TOKEN));
+        urlConnection.setRequestProperty(GOOGLE_CALENDAR_HEADER_KEY, String.format(GOOGLE_CALENDAR_HEADER_VALUE_UNCLEAN, accessToken));
 
         return urlConnection;
     }
 
     public List<EventVo> extractEvents(HttpURLConnection urlConnection) throws IOException {
 
-        BufferedReader reader = new BufferedReader(new InputStreamReader(urlConnection.getInputStream()));
-        String line;
-        StringBuilder response = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(urlConnection.getInputStream()))) {
 
-        while ((line = reader.readLine()) != null) {
+            StringBuilder response = new StringBuilder();
+            String line;
 
-            response.append(line);
+            while ((line = reader.readLine()) != null) {
+
+                response.append(line);
+            }
+
+            return parseEvents(response.toString());
         }
-
-        reader.close();
-
-        return parseEvents(response.toString());
     }
 
-    private String setUrlParameter(String url, String key, String value){
+    private String setUrlParameter(String url, String key, String value) {
 
         return String.format("%s?%s=%s", url, key, value);
     }
@@ -63,11 +64,11 @@ public class EventsCollector {
         JsonObject eventsObject = JsonParser.parseString(events).getAsJsonObject();
         JsonArray eventItems = eventsObject.getAsJsonArray("items");
         List<EventVo> eventVos = new ArrayList<>();
+        Gson gson = new Gson();
 
-        for(JsonElement eventElement : eventItems){
+        for (JsonElement eventElement : eventItems) {
 
-            Gson gson = new Gson();
-            EventVo event = gson.fromJson(eventElement.toString(), EventVo.class);
+            EventVo event = gson.fromJson(eventElement, EventVo.class);
             eventVos.add(event);
         }
 
