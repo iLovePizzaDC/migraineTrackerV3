@@ -6,9 +6,9 @@ import java.util.*;
 
 public class EventDetailCollector {
 
-    public static String collectDurationOfEvent(String description) {
+    public static int collectDurationOfEvent(String description) {
 
-        String duration = "";
+        int duration = 0;
 
         if (isJsonObject(description)) {
 
@@ -17,11 +17,11 @@ public class EventDetailCollector {
 
             if (durationsElement != null) {
 
-                duration = String.valueOf(processDurationsElement(durationsElement));
+                duration = processDurationsElement(durationsElement);
             }
         } else {
 
-            duration = String.valueOf(calculateDeprecatedDurations(description));
+            duration = calculateDeprecatedDurations(description);
         }
 
         return duration;
@@ -133,7 +133,10 @@ public class EventDetailCollector {
 
         for (String currentDuration : splitEventDuration) {
 
-            sumHours += parseDuration(currentDuration);
+            if(!currentDuration.toLowerCase().contains("none")){
+
+                sumHours += parseDuration(currentDuration);
+            }
         }
 
 
