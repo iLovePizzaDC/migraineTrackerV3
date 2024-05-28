@@ -16,10 +16,10 @@ class EventDetailCollectorTest {
         String description = "MED:\"at\";EFF:\"yes\";INT:\"high\";SYM:\"noi,lig,sme,vis,diz\";PD:\"10h-17h\";";
 
         // when
-        String actual = EventDetailCollector.collectDurationOfEvent(description);
+        int actual = EventDetailCollector.collectDurationOfEvent(description);
 
         // then
-        Assertions.assertEquals("7", actual);
+        Assertions.assertEquals(7, actual);
     }
 
     @Test
@@ -37,10 +37,10 @@ class EventDetailCollectorTest {
         String description = descriptionEditor.getDescription();
 
         // when
-        String actual = EventDetailCollector.collectDurationOfEvent(description);
+        int actual = EventDetailCollector.collectDurationOfEvent(description);
 
         // then
-        Assertions.assertEquals("7", actual);
+        Assertions.assertEquals(7, actual);
     }
 
     @Test
