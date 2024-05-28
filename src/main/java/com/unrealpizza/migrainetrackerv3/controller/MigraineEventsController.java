@@ -33,16 +33,11 @@ public class MigraineEventsController {
 
     @CrossOrigin(origins = "http://localhost:3000")
     @PostMapping("MigraineEvent")
-    public void postMigraineEvent(@RequestBody MigraineEventRequestVo migraineEventRequest) {
+    public void postMigraineEvent(
+            @RequestBody MigraineEventRequestVo migraineEventRequest,
+            @RequestParam String date,
+            @RequestParam String accessToken) {
 
-        System.out.println("Token: " + migraineEventRequest.getToken());
-        System.out.println("Start Date: " + migraineEventRequest.getStartDate());
-        System.out.println("End Date: " + migraineEventRequest.getEndDate());
-        System.out.println("Duration: " + migraineEventRequest.getDuration());
-        System.out.println("Intensity: " + migraineEventRequest.getIntensity());
-        System.out.println("Symptoms: " + migraineEventRequest.getSymptoms());
-        System.out.println("Medicine: " + migraineEventRequest.getMedicine());
-        System.out.println("Effectiveness: " + migraineEventRequest.getEffectiveness());
-        System.out.println("Access Token: " + migraineEventRequest.getAccessToken());
+        GoogleCalendarService.insertEvent(migraineEventRequest, date, accessToken);
     }
 }
