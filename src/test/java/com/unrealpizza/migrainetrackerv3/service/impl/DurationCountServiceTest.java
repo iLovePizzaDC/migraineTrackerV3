@@ -1,6 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
+import com.unrealpizza.migrainetrackerv3.util.DescriptionEditor;
 import com.unrealpizza.migrainetrackerv3.util.EventEditor;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -31,5 +32,36 @@ class DurationCountServiceTest {
 
         // then
         Assertions.assertEquals(8, actual);
+    }
+
+    @Test
+    void countDuration_descriptions_as_json() {
+
+        // given
+        String[] medicine = {"at"};
+        String[] effectiveness = {"yes"};
+        String intensity = "high";
+        String[] symptoms = {"noi", "lig", "sme", "vis", "diz"};
+        String startHour = "10";
+        String endHour = "17";
+
+        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, startHour, endHour);
+        String description = descriptionEditor.getDescription();
+
+        List<EventVo> eventList = new ArrayList<>();
+        EventVo event0 = new EventVo();
+        event0.setDescription(description);
+        EventVo event1 = new EventVo();
+        event1.setDescription(description);
+
+        eventList.add(event0);
+        eventList.add(event1);
+
+        // when
+        DurationCountService durationCountService = new DurationCountService(eventList);
+        int actual = durationCountService.countDuration();
+
+        // then
+        Assertions.assertEquals(14, actual);
     }
 }
