@@ -44,7 +44,6 @@ public class GoogleCalendarService {
             EventInserter eventInserter = new EventInserter(accessToken, GOOGLE_CALENDAR_ENDPOINT_INSERT);
             HttpURLConnection urlConnection = eventInserter.generateHttpUrlConnection();
             eventInserter.sendEvent(event, urlConnection);
-            System.out.println(eventInserter.retrieveResponse(urlConnection));
         } catch (IOException e) {
 
             throw new RuntimeException(e);
