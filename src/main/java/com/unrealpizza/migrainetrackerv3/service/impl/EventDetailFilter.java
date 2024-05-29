@@ -76,7 +76,7 @@ public class EventDetailFilter {
         String eventDescription = event.getDescription();
         int duration = EventDetailCollector.collectDurationOfEvent(eventDescription);
 
-        return (isNumeric(filter) && duration <= Integer.parseInt(filter)) || filter.equalsIgnoreCase("all");
+        return (isNumeric(filter) && duration <= Integer.parseInt(filter));
     }
 
 
@@ -94,7 +94,7 @@ public class EventDetailFilter {
         List<String> symptoms = EventDetailCollector.collectSymptomsOfEvent(eventDescription);
         List<String> filterSymptoms = Arrays.asList(filter.split(","));
 
-        return new HashSet<>(symptoms).containsAll(filterSymptoms) || filter.equalsIgnoreCase("all");
+        return new HashSet<>(symptoms).containsAll(filterSymptoms);
     }
 
     private boolean filterMedicines(String filter) {
@@ -103,7 +103,7 @@ public class EventDetailFilter {
         List<String> medicines = EventDetailCollector.collectMedicinesOfEvent(eventDescription);
         List<String> filterMedicines = Arrays.asList(filter.split(","));
 
-        return new HashSet<>(medicines).containsAll(filterMedicines) || filter.equalsIgnoreCase("all");
+        return new HashSet<>(medicines).containsAll(filterMedicines);
     }
 
     private static boolean isNumeric(String str) {
