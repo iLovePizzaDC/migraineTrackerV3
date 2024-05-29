@@ -17,7 +17,7 @@ public class DurationAmountController {
     // TODO params: migraine events as json + filter -> returns text
     @CrossOrigin(origins = "http://localhost:3000")
     @GetMapping("DurationAmount")
-    public int getMigraineEvents(
+    public int getDurationAmount(
             @RequestParam String accessToken,
             @RequestParam(required = false) String filter) {
 
