@@ -12,9 +12,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@CrossOrigin(origins = {"http://localhost:8080", "http://localhost:3000", "https://migrainetracker.ddns.net"})
 public class MedicineAmountController {
 
-    @CrossOrigin(origins = "http://localhost:3000")
     @GetMapping("MedicineAmount")
     public int getMedicineAmount(
             @RequestParam String accessToken,

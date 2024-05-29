@@ -12,10 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
+@CrossOrigin(origins = {"http://localhost:8080", "http://localhost:3000", "https://migrainetracker.ddns.net"})
 public class DurationAmountController {
 
     // TODO params: migraine events as json + filter -> returns text
-    @CrossOrigin(origins = "http://localhost:3000")
     @GetMapping("DurationAmount")
     public int getDurationAmount(
             @RequestParam String accessToken,
