@@ -15,7 +15,7 @@
     <name>migraineTrackerV3</name>
     <description>migraineTrackerV3</description>
     <properties>
-        <java.version>22</java.version>
+        <java.version>17</java.version>
     </properties>
     <dependencies>
         <dependency>
