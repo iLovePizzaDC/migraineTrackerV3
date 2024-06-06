@@ -2,9 +2,11 @@ package com.unrealpizza.migrainetrackerv3.model.impl;
 
 import com.unrealpizza.migrainetrackerv3.model.capi.MigraineEventRequest;
 
+import java.util.List;
+
 public class MigraineEventRequestVo implements MigraineEventRequest {
 
-    private String duration;
+    private List<DurationRequestVo> duration;
     private String intensity;
     private String symptoms;
     private String medicine;
@@ -12,13 +14,13 @@ public class MigraineEventRequestVo implements MigraineEventRequest {
     private String accessToken;
 
     @Override
-    public String getDuration() {
+    public List<DurationRequestVo> getDuration() {
 
         return duration;
     }
 
     @Override
-    public void setDuration(String duration) {
+    public void setDuration(List<DurationRequestVo> duration) {
 
         this.duration = duration;
     }
