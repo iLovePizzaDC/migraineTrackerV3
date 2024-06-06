@@ -13,13 +13,13 @@ public class DurationCountService {
         this.events = events;
     }
 
-    public int countDuration() {
+    public double countDuration() {
 
-        int duration = 0;
+        double duration = 0;
 
         for (EventVo event : events) {
 
-            int currentDurationString = EventDetailCollector.collectDurationOfEvent(event.getDescription());
+            double currentDurationString = EventDetailCollector.collectDurationOfEvent(event.getDescription());
             duration += currentDurationString;
         }
 

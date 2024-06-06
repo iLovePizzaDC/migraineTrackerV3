@@ -17,7 +17,7 @@ public class DurationAmountController {
 
     // TODO params: migraine events as json + filter -> returns text
     @GetMapping("DurationAmount")
-    public int getDurationAmount(
+    public double getDurationAmount(
             @RequestParam String accessToken,
             @RequestParam(required = false) String filter) {
 

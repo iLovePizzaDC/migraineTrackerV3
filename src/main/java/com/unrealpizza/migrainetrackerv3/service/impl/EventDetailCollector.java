@@ -2,18 +2,19 @@ package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.google.gson.*;
 
+import java.text.DecimalFormat;
 import java.util.*;
 
 public class EventDetailCollector {
 
-    public static int collectDurationOfEvent(String description) {
+    public static double collectDurationOfEvent(String description) {
 
-        int duration = 0;
+        double duration = 0;
 
         if (isJsonObject(description)) {
 
             JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
-            JsonElement durationsElement = eventDetail.get("duration");
+            JsonArray durationsElement = eventDetail.get("duration").getAsJsonArray();
 
             if (durationsElement != null) {
 
@@ -112,27 +113,21 @@ public class EventDetailCollector {
         }
     }
 
-    private static int processDurationsElement(JsonElement durationsElement) {
+    private static double processDurationsElement(JsonArray durationsArray) {
 
-        if (durationsElement.isJsonArray()) {
+        double duration = 0;
 
-            JsonArray durationsArray = durationsElement.getAsJsonArray();
+        for (JsonElement durationElement : durationsArray) {
 
-            for (JsonElement durationElement : durationsArray) {
-
-                return calculateDuration(durationElement);
-            }
-        } else if (durationsElement.isJsonObject()) {
-
-            return calculateDuration(durationsElement);
+            duration += calculateDuration(durationElement);
         }
 
-        return 0;
+        return duration;
     }
 
-    private static int calculateDeprecatedDurations(String description) {
+    private static double calculateDeprecatedDurations(String description) {
 
-        int sumHours = 0;
+        double sumHours = 0;
         Map<String, String> eventDetail = generateEventDetailMap(description);
         String eventDuration = eventDetail.get("PD").replaceAll("h", "");
 
@@ -142,7 +137,7 @@ public class EventDetailCollector {
 
             if(!currentDuration.toLowerCase().contains("none")){
 
-                sumHours += parseDuration(currentDuration);
+                sumHours += (int) parseDuration(currentDuration);
             }
         }
 
@@ -178,16 +173,20 @@ public class EventDetailCollector {
         }
     }
 
-    private static int calculateDuration(JsonElement durationsElement) {
+    private static double calculateDuration(JsonElement durationsElement) {
 
         JsonObject durationObject = durationsElement.getAsJsonObject();
-        int startHour = durationObject.get("start").getAsInt();
-        int endHour = durationObject.get("end").getAsInt();
+        double startHour = durationObject.get("start").getAsDouble();
+        double endHour = durationObject.get("end").getAsDouble();
+        double duration = endHour - startHour;
 
-        return endHour - startHour;
+        DecimalFormat decimalFormat = new DecimalFormat("#.##");
+        String formattedStringDuration = decimalFormat.format(duration);
+
+        return Double.parseDouble(formattedStringDuration);
     }
 
-    private static int parseDuration(String duration) {
+    private static double parseDuration(String duration) {
 
         if (duration.toLowerCase().contains("none")) {
 
@@ -195,8 +194,8 @@ public class EventDetailCollector {
         }
 
         String[] hours = duration.split("-");
-        int startHour = Integer.parseInt(hours[0]);
-        int endHour = Integer.parseInt(hours[1]);
+        double startHour = Double.parseDouble(hours[0]);
+        double endHour = Double.parseDouble(hours[1]);
 
         return endHour - startHour;
     }

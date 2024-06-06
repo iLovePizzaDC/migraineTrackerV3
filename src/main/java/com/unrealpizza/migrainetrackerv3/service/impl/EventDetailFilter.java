@@ -74,7 +74,7 @@ public class EventDetailFilter {
     private boolean filterDuration(String filter) {
 
         String eventDescription = event.getDescription();
-        int duration = EventDetailCollector.collectDurationOfEvent(eventDescription);
+        double duration = EventDetailCollector.collectDurationOfEvent(eventDescription);
 
         return (isNumeric(filter) && duration <= Integer.parseInt(filter));
     }
