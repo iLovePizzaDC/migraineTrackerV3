@@ -40,7 +40,7 @@ public class EventsCollector {
         return urlConnection;
     }
 
-    public List<EventVo> extractEvents(HttpURLConnection urlConnection) throws IOException {
+    public List<EventVo> extractEvents(HttpURLConnection urlConnection) {
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(urlConnection.getInputStream()))) {
 
@@ -53,6 +53,11 @@ public class EventsCollector {
             }
 
             return parseEvents(response.toString());
+        }catch(IOException e) {
+
+            System.out.format("[ERROR] %s", e);
+
+            return null;
         }
     }
 
