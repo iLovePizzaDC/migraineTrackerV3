@@ -2,7 +2,8 @@ package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.google.gson.*;
 
-import java.text.DecimalFormat;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 
 public class EventDetailCollector {
@@ -180,10 +181,10 @@ public class EventDetailCollector {
         double endHour = durationObject.get("end").getAsDouble();
         double duration = endHour - startHour;
 
-        DecimalFormat decimalFormat = new DecimalFormat("#.##");
-        String formattedStringDuration = decimalFormat.format(duration);
+        BigDecimal bigDecimal = new BigDecimal(duration);
+        bigDecimal = bigDecimal.setScale(1, RoundingMode.HALF_UP);
 
-        return Double.parseDouble(formattedStringDuration);
+        return bigDecimal.doubleValue();
     }
 
     private static double parseDuration(String duration) {

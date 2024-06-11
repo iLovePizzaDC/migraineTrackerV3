@@ -25,17 +25,20 @@ public class EventFilterService {
 
         List<EventVo> filteredEvents = new ArrayList<>();
 
-        for (EventVo event : events) {
+        if(events != null){
 
-            if (event.getSummary() != null && event.getSummary().contains("Migraine")) {
+            for (EventVo event : events) {
 
-                if(filter == null) {
+                if (event.getSummary() != null && event.getSummary().contains("Migraine")) {
 
-                    filteredEvents.add(event);
-                }else{
+                    if(filter == null) {
 
-                    EventDetailFilter eventDetailFilter = new EventDetailFilter(event, filteredEvents, filter);
-                    eventDetailFilter.filterMigraineDetails();
+                        filteredEvents.add(event);
+                    }else{
+
+                        EventDetailFilter eventDetailFilter = new EventDetailFilter(event, filteredEvents, filter);
+                        eventDetailFilter.filterMigraineDetails();
+                    }
                 }
             }
         }
