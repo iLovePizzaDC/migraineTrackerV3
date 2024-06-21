@@ -103,6 +103,14 @@ public class EventDetailFilter {
         List<String> medicines = EventDetailCollector.collectMedicinesOfEvent(eventDescription);
         List<String> filterMedicines = Arrays.asList(filter.split(","));
 
+        if(filter.equalsIgnoreCase("no")){
+
+            return medicines.isEmpty();
+        }else if(filter.equalsIgnoreCase("yes")){
+
+            return !medicines.isEmpty();
+        }
+
         return new HashSet<>(medicines).containsAll(filterMedicines);
     }
 
