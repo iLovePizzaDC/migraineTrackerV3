@@ -12,10 +12,10 @@ public class DescriptionEditor {
     private final String[] medicine;
     private final String[] effectiveness;
     private final String intensity;
-    private final String[] symptoms;
+    private final String symptoms;
     private final List<DurationRequestVo> duration;
 
-    public DescriptionEditor(String[] medicine, String[] effectiveness, String intensity, String[] symptoms, List<DurationRequestVo> duration) {
+    public DescriptionEditor(String[] medicine, String[] effectiveness, String intensity, String symptoms, List<DurationRequestVo> duration) {
 
         this.medicine = medicine;
         this.effectiveness = effectiveness;
@@ -42,11 +42,7 @@ public class DescriptionEditor {
 
         jsonObject.addProperty("intensity", intensity);
 
-        JsonArray symptomsArray = new JsonArray();
-        for (String sym : symptoms) {
-            symptomsArray.add(sym);
-        }
-        jsonObject.add("symptoms", symptomsArray);
+        jsonObject.addProperty("symptoms", symptoms);
 
         jsonObject.add("duration", new Gson().toJsonTree(duration));
 
