@@ -14,9 +14,9 @@ public interface MigraineEventRequest {
 
     void setIntensity(String intensity);
 
-    String getSymptoms();
+    String[] getSymptoms();
 
-    void setSymptoms(String symptoms);
+    void setSymptoms(String[] symptoms);
 
     String getMedicine();
 

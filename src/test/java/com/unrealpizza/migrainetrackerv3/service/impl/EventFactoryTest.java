@@ -26,7 +26,7 @@ class EventFactoryTest {
         MigraineEventRequestVo request = new MigraineEventRequestVo();
         request.setDuration(durations);
         request.setIntensity("high");
-        request.setSymptoms("noi,lig,vis");
+        request.setSymptoms(new String[]{"noi", "lig", "vis"});
         request.setMedicine("at,st");
         request.setEffectiveness("no,yes");
         request.setAccessToken("[ACCESS_TOKEN]");
@@ -36,6 +36,6 @@ class EventFactoryTest {
         EventVo event = eventFactory.createEvent(date, request);
 
         // then
-        Assertions.assertEquals(event.getDescription(), "{\"duration\":[{\"start\":\"10\",\"end\":\"17\"}],\"intensity\":\"high\",\"symptoms\":\"noi,lig,vis\",\"medicine\":\"at,st\",\"effectiveness\":\"no,yes\",\"accessToken\":\"[ACCESS_TOKEN]\"}");
+        Assertions.assertEquals(event.getDescription(), "{\"duration\":[{\"start\":\"10\",\"end\":\"17\"}],\"intensity\":\"high\",\"symptoms\":[\"noi\",\"lig\",\"vis\"],\"medicine\":\"at,st\",\"effectiveness\":\"no,yes\",\"accessToken\":\"[ACCESS_TOKEN]\"}");
     }
 }

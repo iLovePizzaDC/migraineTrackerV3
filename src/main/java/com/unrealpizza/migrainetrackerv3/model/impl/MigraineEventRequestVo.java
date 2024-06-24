@@ -8,7 +8,7 @@ public class MigraineEventRequestVo implements MigraineEventRequest {
 
     private List<DurationRequestVo> duration;
     private String intensity;
-    private String symptoms;
+    private String[] symptoms;
     private String medicine;
     private String effectiveness;
     private String accessToken;
@@ -38,13 +38,13 @@ public class MigraineEventRequestVo implements MigraineEventRequest {
     }
 
     @Override
-    public String getSymptoms() {
+    public String[] getSymptoms() {
 
         return symptoms;
     }
 
     @Override
-    public void setSymptoms(String symptoms) {
+    public void setSymptoms(String[] symptoms) {
 
         this.symptoms = symptoms;
     }
