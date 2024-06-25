@@ -43,7 +43,13 @@ public class DescriptionEditor {
 
         jsonObject.addProperty("intensity", intensity);
 
-        jsonObject.addProperty("symptoms", gson.toJson(symptoms));
+        JsonArray symptomsJsonArray = new JsonArray();
+
+        for (String symptom : symptoms) {
+            symptomsJsonArray.add(symptom);
+        }
+
+        jsonObject.add("symptoms", symptomsJsonArray);
 
         jsonObject.add("duration", new Gson().toJsonTree(duration));
 
