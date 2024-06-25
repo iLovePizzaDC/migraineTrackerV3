@@ -54,10 +54,17 @@ public class EventDetailCollector {
 
             JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
             JsonElement eventSymptomsElement = eventDetail.get("symptoms");
-            JsonArray eventSymptoms = JsonParser.parseString(eventSymptomsElement.getAsString()).getAsJsonArray();
 
-            for (JsonElement element : eventSymptoms) {
-                symptoms.add(element.getAsString());
+            if (eventSymptomsElement != null && eventSymptomsElement.isJsonArray()) {
+
+                JsonArray eventSymptoms = eventSymptomsElement.getAsJsonArray();
+
+                for (JsonElement element : eventSymptoms) {
+                    symptoms.add(element.getAsString());
+                }
+            } else {
+
+                throw new IllegalStateException("Symptoms field is not a JSON array or is missing.");
             }
         } else {
 
