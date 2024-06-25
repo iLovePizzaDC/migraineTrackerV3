@@ -30,7 +30,7 @@ class EventDetailCollectorTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String symptoms = "noi,lig,sme,vis,diz";
+        String[] symptoms = {"noi","lig","sme","vis","diz"};
 
         DurationRequestVo duration = new DurationRequestVo();
         duration.setStart("10");
@@ -69,7 +69,7 @@ class EventDetailCollectorTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String symptoms = "noi,lig,sme,vis,diz";
+        String[] symptoms = {"noi","lig","sme","vis","diz"};
 
         DurationRequestVo duration = new DurationRequestVo();
         duration.setStart("10");
@@ -159,7 +159,7 @@ class EventDetailCollectorTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String symptoms = "noi";
+        String[] symptoms = {"noi"};
 
         DurationRequestVo duration = new DurationRequestVo();
         duration.setStart("10");
@@ -188,7 +188,7 @@ class EventDetailCollectorTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String symptoms = "noi,lig,sme";
+        String[] symptoms = {"noi","lig","sme"};
 
         DurationRequestVo duration = new DurationRequestVo();
         duration.setStart("10");
@@ -282,7 +282,7 @@ class EventDetailCollectorTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String symptoms = "noi";
+        String[] symptoms = {"noi"};
 
         DurationRequestVo duration = new DurationRequestVo();
         duration.setStart("10");
@@ -311,7 +311,7 @@ class EventDetailCollectorTest {
         String[] medicine = {"at", "zt-smt"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String symptoms = "noi";
+        String[] symptoms = {"noi"};
 
         DurationRequestVo duration = new DurationRequestVo();
         duration.setStart("10");

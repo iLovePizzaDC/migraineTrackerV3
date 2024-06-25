@@ -42,7 +42,7 @@ class DurationCountServiceTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String symptoms = "noi,lig,sme,vis,diz";
+        String[] symptoms = {"noi","lig","sme","vis","diz"};
 
         DurationRequestVo duration = new DurationRequestVo();
         duration.setStart("10");
@@ -78,7 +78,7 @@ class DurationCountServiceTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String symptoms = "noi,lig,sme,vis,diz";
+        String[] symptoms = {"noi","lig","sme","vis","diz"};
 
         DurationRequestVo duration0 = new DurationRequestVo();
         duration0.setStart("10");
@@ -119,7 +119,7 @@ class DurationCountServiceTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String symptoms = "noi,lig,sme,vis,diz";
+        String[] symptoms = {"noi","lig","sme","vis","diz"};
 
         DurationRequestVo duration = new DurationRequestVo();
         duration.setStart("10.5");
