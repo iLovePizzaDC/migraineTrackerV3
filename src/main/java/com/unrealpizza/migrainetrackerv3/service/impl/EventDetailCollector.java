@@ -54,7 +54,7 @@ public class EventDetailCollector {
 
             JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
             JsonElement eventSymptomsElement = eventDetail.get("symptoms");
-            JsonArray eventSymptoms = eventSymptomsElement.getAsJsonArray();
+            JsonArray eventSymptoms = JsonParser.parseString(eventSymptomsElement.getAsString()).getAsJsonArray();
 
             for (JsonElement element : eventSymptoms) {
                 symptoms.add(element.getAsString());
