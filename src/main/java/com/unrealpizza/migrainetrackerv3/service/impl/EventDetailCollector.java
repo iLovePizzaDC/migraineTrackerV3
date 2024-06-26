@@ -107,6 +107,37 @@ public class EventDetailCollector {
         return medicines;
     }
 
+    public static List<String> collectEffectivenessOfEvent(String description) {
+
+        List<String> effectiveness = new ArrayList<>();
+
+        if (isJsonObject(description)) {
+
+            JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
+            JsonElement eventEffectivenessElement = eventDetail.get("effectiveness");
+
+            if (eventEffectivenessElement.isJsonArray()) {
+
+                JsonArray eventEffectivenessArray = eventEffectivenessElement.getAsJsonArray();
+
+                for (JsonElement effectivenessElement : eventEffectivenessArray) {
+
+                    addItemToList(effectiveness, effectivenessElement.getAsString());
+                }
+            } else if (eventEffectivenessElement.isJsonPrimitive()) {
+
+                addItemToList(effectiveness, eventEffectivenessElement.getAsString());
+            }
+        } else {
+
+            Map<String, String> eventDetail = EventDetailCollector.generateEventDetailMap(description);
+            String eventEffectivenessString = eventDetail.get("EFF");
+            addItemToList(effectiveness, eventEffectivenessString);
+        }
+
+        return effectiveness;
+    }
+
     private static boolean isJsonObject(String json) {
 
         try {
