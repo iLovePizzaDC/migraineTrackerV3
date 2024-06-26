@@ -29,17 +29,23 @@ public class MedicineCountService {
     public int countMedicine() {
 
         List<String> medicineFilterList = getMedicineFilterList();
+        Map<String, String> effectivenessFilterList = getEffectivenessFilterList();
         int medicineCount = 0;
 
         for (EventVo event : events) {
 
             List<String> eventMedicines = EventDetailCollector.collectMedicinesOfEvent(event.getDescription());
+            List<String> eventEffectiveness = EventDetailCollector.collectEffectivenessOfEvent(event.getDescription());
 
-            for (String medicineCode : eventMedicines) {
+            for(int index = 0; index < eventMedicines.size(); index++){
 
-                if (medicineFilterList == null || medicineFilterList.contains(medicineCode)) {
+                if (medicineFilterList == null || medicineFilterList.contains(eventMedicines.get(index))) {
 
-                    medicineCount++;
+                    // TODO warning
+                    if(effectivenessFilterList == null || effectivenessFilterList.get(eventMedicines.get(index)) == eventEffectiveness.get(index)) {
+
+                        medicineCount++;
+                    }
                 }
             }
         }
@@ -62,6 +68,29 @@ public class MedicineCountService {
         if (medicineFilter != null && !medicineFilter.isEmpty()) {
 
             return Arrays.asList(medicineFilter.split(","));
+        }
+
+        return null;
+    }
+
+    private Map<String, String> getEffectivenessFilterList() {
+
+        if (filter == null || filter.isEmpty()) {
+
+            return null;
+        }
+
+        Gson gson = new Gson();
+        Type mapType = new TypeToken<Map<String, String>>() {}.getType();
+        Map<String, String> filters = gson.fromJson(filter, mapType);
+        String effectivenessFilterJson = filters.get("effectiveness");
+
+        if (effectivenessFilterJson != null && !effectivenessFilterJson.isEmpty()) {
+
+            Type effectivenessMapType = new TypeToken<Map<String, String>>() {}.getType();
+
+            System.out.println(effectivenessFilterJson);
+            return gson.fromJson(effectivenessFilterJson, effectivenessMapType);
         }
 
         return null;
