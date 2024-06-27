@@ -5,9 +5,9 @@ import com.google.gson.reflect.TypeToken;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 
 import java.lang.reflect.Type;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class MedicineCountService {
 
@@ -28,7 +28,6 @@ public class MedicineCountService {
 
     public int countMedicine() {
 
-        List<String> medicineFilterList = getMedicineFilterList();
         Map<String, String> effectivenessFilterList = getEffectivenessFilterList();
         int medicineCount = 0;
 
@@ -39,38 +38,14 @@ public class MedicineCountService {
 
             for(int index = 0; index < eventMedicines.size(); index++){
 
-                if (medicineFilterList == null || medicineFilterList.contains(eventMedicines.get(index))) {
+                if(effectivenessFilterList == null || Objects.equals(effectivenessFilterList.get(eventMedicines.get(index)), eventEffectiveness.get(index))) {
 
-                    // TODO warning
-                    if(effectivenessFilterList == null || effectivenessFilterList.get(eventMedicines.get(index)) == eventEffectiveness.get(index)) {
-
-                        medicineCount++;
-                    }
+                    medicineCount++;
                 }
             }
         }
 
         return medicineCount;
-    }
-
-    private List<String> getMedicineFilterList() {
-
-        if (filter == null || filter.isEmpty()) {
-
-            return null;
-        }
-
-        Gson gson = new Gson();
-        Type mapType = new TypeToken<Map<String, String>>(){}.getType();
-        Map<String, String> filters = gson.fromJson(filter, mapType);
-        String medicineFilter = filters.get("medicines");
-
-        if (medicineFilter != null && !medicineFilter.isEmpty()) {
-
-            return Arrays.asList(medicineFilter.split(","));
-        }
-
-        return null;
     }
 
     private Map<String, String> getEffectivenessFilterList() {
@@ -81,16 +56,16 @@ public class MedicineCountService {
         }
 
         Gson gson = new Gson();
-        Type mapType = new TypeToken<Map<String, String>>() {}.getType();
-        Map<String, String> filters = gson.fromJson(filter, mapType);
-        String effectivenessFilterJson = filters.get("effectiveness");
+        Type outerMapType = new TypeToken<Map<String, Object>>(){}.getType();
+        Map<String, Object> filters = gson.fromJson(filter, outerMapType);
 
-        if (effectivenessFilterJson != null && !effectivenessFilterJson.isEmpty()) {
 
-            Type effectivenessMapType = new TypeToken<Map<String, String>>() {}.getType();
+        if(filters.containsKey("effectiveness")){
 
-            System.out.println(effectivenessFilterJson);
-            return gson.fromJson(effectivenessFilterJson, effectivenessMapType);
+            String effectivenessString = filters.get("effectiveness").toString();
+            Type nestedMapType = new TypeToken<Map<String, String>>(){}.getType();
+
+            return gson.fromJson(effectivenessString, nestedMapType);
         }
 
         return null;
