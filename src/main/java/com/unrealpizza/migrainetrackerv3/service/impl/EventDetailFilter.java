@@ -35,22 +35,20 @@ public class EventDetailFilter {
         String intensityFilter = filters.get("intensity");
         String symptomsFilter = filters.get("symptoms");
         String medicinesFilter = filters.get("medicines");
-        String effectivenessFilter = filters.get("effectiveness");
 
-        if(applyFilters(startDateFilter, endDateFilter, durationFilter, intensityFilter, symptomsFilter, medicinesFilter, effectivenessFilter)) {
+        if(applyFilters(startDateFilter, endDateFilter, durationFilter, intensityFilter, symptomsFilter, medicinesFilter)) {
 
             filteredEvents.add(event);
         }
     }
 
-    private boolean applyFilters(String startDateFilter, String endDateFilter, String durationFilter, String intensityFilter, String symptomsFilter, String medicinesFilter, String effectivenessFilter) {
+    private boolean applyFilters(String startDateFilter, String endDateFilter, String durationFilter, String intensityFilter, String symptomsFilter, String medicinesFilter) {
 
         return ((startDateFilter == null && endDateFilter == null) || filterDate(startDateFilter, endDateFilter)) &&
                 (durationFilter == null || filterDuration(durationFilter)) &&
                 (intensityFilter == null || filterIntensity(intensityFilter)) &&
                 (symptomsFilter == null || filterSymptoms(symptomsFilter)) &&
-                (medicinesFilter == null || filterMedicines(medicinesFilter) &&
-                (effectivenessFilter == null || filterEffectiveness(effectivenessFilter)));
+                (medicinesFilter == null || filterMedicines(medicinesFilter));
     }
 
     private boolean filterDate(String startDate, String endDate) {
@@ -116,28 +114,6 @@ public class EventDetailFilter {
         return new HashSet<>(medicines).containsAll(filterMedicines);
     }
 
-    private boolean filterEffectiveness(String filter) {
-
-        String eventDescription = event.getDescription();
-        List<String> eventMedicines = EventDetailCollector.collectMedicinesOfEvent(eventDescription);
-        List<String> eventEffectiveness = EventDetailCollector.collectEffectivenessOfEvent(eventDescription);
-        Map<String, String> effectivenessFilterList = getEffectivenessFilterList(filter);
-
-        System.out.println(eventMedicines);
-        for(int index = 0; index < eventMedicines.size(); index++){
-
-            System.out.println(effectivenessFilterList + " == " + eventEffectiveness.get(index));
-
-            // TODO warning
-            if(effectivenessFilterList.get(eventMedicines.get(index)) == eventEffectiveness.get(index)) {
-
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private static boolean isNumeric(String str) {
 
         try {
@@ -149,19 +125,5 @@ public class EventDetailFilter {
 
             return false;
         }
-    }
-
-    private Map<String, String> getEffectivenessFilterList(String effectivenessFilter) {
-
-        Gson gson = new Gson();
-
-        if (effectivenessFilter != null && !effectivenessFilter.isEmpty()) {
-
-            Type effectivenessMapType = new TypeToken<Map<String, String>>() {}.getType();
-
-            return gson.fromJson(effectivenessFilter, effectivenessMapType);
-        }
-
-        return null;
     }
 }
