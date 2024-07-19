@@ -47,7 +47,41 @@ public class UserCollector {
         } catch (SQLException e) {
 
             LOGGER.log(Level.SEVERE, "Error fetching user data for google_user_id: " + googleUserId, e);
+
             throw new RuntimeException("Error fetching user data", e);
+        }
+
+        return null;
+    }
+
+    public Integer getUserIdByGoogleUserId(String googleUserId) {
+
+        String sql = "SELECT user_id FROM users WHERE google_user_id = ?";
+
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+             PreparedStatement pstmt = connection.prepareStatement(sql)) {
+
+            pstmt.setString(1, googleUserId);
+            LOGGER.log(Level.INFO, "Executing query to fetch user_id with google_user_id: {0}", googleUserId);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+
+                if (rs.next()) {
+
+                    int userId = rs.getInt("user_id");
+                    LOGGER.log(Level.INFO, "User ID {0} found for google_user_id: {1}", new Object[]{userId, googleUserId});
+
+                    return userId;
+                } else {
+
+                    LOGGER.log(Level.WARNING, "User ID not found for google_user_id: {0}", googleUserId);
+                }
+            }
+        } catch (SQLException e) {
+
+            LOGGER.log(Level.SEVERE, "Error fetching user ID for google_user_id: " + googleUserId, e);
+
+            throw new RuntimeException("Error fetching user ID", e);
         }
 
         return null;
