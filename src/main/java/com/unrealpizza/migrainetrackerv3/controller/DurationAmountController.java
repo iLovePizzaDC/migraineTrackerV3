@@ -15,7 +15,6 @@ import java.util.List;
 @CrossOrigin(origins = {"http://localhost:8080", "http://localhost:3000", "https://migrainetracker.ddns.net"})
 public class DurationAmountController {
 
-    // TODO params: migraine events as json + filter -> returns text
     @GetMapping("DurationAmount")
     public double getDurationAmount(
             @RequestParam String accessToken,
