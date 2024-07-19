@@ -37,25 +37,25 @@ public class UserService {
         DbUserVo user = userCollector.getUser(GOOGLE_USER_ID);
         UserInserter userInserter;
 
-        if (user != null) {
+        if (user != null && GOOGLE_USER_ID.equals(user.getGoogleUserId())) {
 
-            if (GOOGLE_USER_ID.equals(user.getGoogleUserId())) {
+            userInserter = new UserInserter(GOOGLE_USER_ID);
+            userInserter.updateLastLoginDate();
 
-                userInserter = new UserInserter(GOOGLE_USER_ID);
-                userInserter.updateLastLoginDate();
-            } else {
-
-                insertUser(user.getEmail(), user.getLastName(), user.getFirstName());
-            }
-        } else {
-
-            insertUser(email, lastName, firstName);
+            return;
         }
+
+        insertUser(email, lastName, firstName);
     }
 
     private void insertUser(String email, String lastName, String firstName) {
 
-        UserInserter userInserter = new UserInserter(GOOGLE_USER_ID, email, lastName, firstName);
-        userInserter.insertUser();
+        DbUserVo user = collectUser();
+
+        if(user == null){
+
+            UserInserter userInserter = new UserInserter(GOOGLE_USER_ID, email, lastName, firstName);
+            userInserter.insertUser();
+        }
     }
 }
