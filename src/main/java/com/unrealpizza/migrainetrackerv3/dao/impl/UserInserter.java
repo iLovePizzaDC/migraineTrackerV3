@@ -20,10 +20,12 @@ public class UserInserter {
     private static final Logger LOGGER = Logger.getLogger(UserInserter.class.getName());
 
     public UserInserter(String googleUserId) {
+
         this.GOOGLE_USER_ID = googleUserId;
     }
 
     public UserInserter(String googleUserId, String email, String lastName, String firstName) {
+
         this.GOOGLE_USER_ID = googleUserId;
         this.email = email;
         this.lastName = lastName;
@@ -40,14 +42,18 @@ public class UserInserter {
 
             setStatementParameters(statement);
             statement.executeUpdate();
+
             LOGGER.log(Level.INFO, "User {0} inserted successfully", GOOGLE_USER_ID);
         } catch (SQLException e) {
+
             LOGGER.log(Level.SEVERE, "Error inserting user " + GOOGLE_USER_ID, e);
+
             throw new RuntimeException("Fehler beim Einfügen des Benutzers", e);
         }
     }
 
     public void updateLastLoginDate() {
+
         String sql = "UPDATE users SET last_login_date = NOW() WHERE google_user_id = ?";
 
         try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
@@ -55,14 +61,38 @@ public class UserInserter {
 
             statement.setString(1, GOOGLE_USER_ID);
             statement.executeUpdate();
+
             LOGGER.log(Level.INFO, "Updated last login date for user {0}", GOOGLE_USER_ID);
         } catch (SQLException e) {
+
             LOGGER.log(Level.SEVERE, "Error updating last login date for user " + GOOGLE_USER_ID, e);
+
             throw new RuntimeException("Error updating last login date", e);
         }
     }
 
+    public void updatePremiumStatus(boolean oldStatus) {
+
+        String sql = "UPDATE users SET isPremiumActive = ? WHERE google_user_id = ?";
+
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, GOOGLE_USER_ID);
+            statement.setBoolean(2, !oldStatus);
+            statement.executeUpdate();
+
+            LOGGER.log(Level.INFO, "Updated premium status for user {0}", GOOGLE_USER_ID);
+        } catch (SQLException e) {
+
+            LOGGER.log(Level.SEVERE, "Error updating premium status for user " + GOOGLE_USER_ID, e);
+
+            throw new RuntimeException("Error premium status date", e);
+        }
+    }
+
     private void setStatementParameters(PreparedStatement statement) throws SQLException {
+
         statement.setString(1, GOOGLE_USER_ID);
         statement.setString(2, email);
         statement.setString(3, lastName);
