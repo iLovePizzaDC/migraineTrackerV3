@@ -76,6 +76,37 @@ public class UserMedicineConnector {
         }
     }
 
+    public void deleteUserMedicine(int medicineId) {
+
+        LOGGER.log(Level.INFO, "Starting deleteUserMedicine for Google User ID: {0} and Medicine ID: {1}", new Object[]{GOOGLE_USER_ID, medicineId});
+
+        Optional<Integer> userIdOpt = getUserId();
+
+        if (userIdOpt.isEmpty()) {
+
+            return;
+        }
+
+        Integer userId = userIdOpt.get();
+        String sql = "DELETE FROM user_medicines WHERE user_id = ? AND medicine_id = ?";
+
+        try (Connection connection = getConnection();
+             PreparedStatement pstmt = connection.prepareStatement(sql)) {
+
+            pstmt.setInt(1, userId);
+            pstmt.setInt(2, medicineId);
+            pstmt.executeUpdate();
+
+            LOGGER.log(Level.INFO, "Successfully executed deleteUserMedicine for User ID: {0} and Medicine ID: {1}", new Object[]{userId, medicineId});
+
+        } catch (SQLException e) {
+
+            LOGGER.log(Level.SEVERE, "Error executing deleteUserMedicine for User ID: " + userId + " and Medicine ID: " + medicineId, e);
+
+            throw new RuntimeException("Error removing user medicine", e);
+        }
+    }
+
     public Map<String, String> collectUserMedicines() {
 
         Optional<Integer> userIdOpt = getUserId();
