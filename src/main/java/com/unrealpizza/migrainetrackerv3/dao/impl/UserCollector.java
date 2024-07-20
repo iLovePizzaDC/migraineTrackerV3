@@ -11,24 +11,29 @@ public class UserCollector {
     private static final String DB_URL = "jdbc:mysql://localhost:3306/MigraineTracker";
     private static final String DB_USER = "root";
     private static final String DB_PASSWORD = "REMOVED";
-
+    private final String GOOGLE_USER_ID;
     private static final Logger LOGGER = Logger.getLogger(UserCollector.class.getName());
 
-    public DbUserVo getUser(String googleUserId) {
+    public UserCollector(String googleUserId) {
+
+        this.GOOGLE_USER_ID = googleUserId;
+    }
+
+    public DbUserVo getUser() {
 
         String sql = "SELECT * FROM users WHERE google_user_id = ?";
 
         try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setString(1, googleUserId);
-            LOGGER.log(Level.INFO, "Executing query to fetch user with google_user_id: {0}", googleUserId);
+            statement.setString(1, GOOGLE_USER_ID);
+            LOGGER.log(Level.INFO, "Executing query to fetch user with google_user_id: {0}", GOOGLE_USER_ID);
 
             try (ResultSet resultSet = statement.executeQuery()) {
 
                 if (resultSet.next()) {
 
-                    LOGGER.log(Level.INFO, "User {0} found", googleUserId);
+                    LOGGER.log(Level.INFO, "User {0} found", GOOGLE_USER_ID);
 
                     return new DbUserVo(
                             resultSet.getInt("user_id"),
@@ -41,12 +46,12 @@ public class UserCollector {
                     );
                 } else {
 
-                    LOGGER.log(Level.WARNING, "User {0} not found", googleUserId);
+                    LOGGER.log(Level.WARNING, "User {0} not found", GOOGLE_USER_ID);
                 }
             }
         } catch (SQLException e) {
 
-            LOGGER.log(Level.SEVERE, "Error fetching user data for google_user_id: " + googleUserId, e);
+            LOGGER.log(Level.SEVERE, "Error fetching user data for google_user_id: " + GOOGLE_USER_ID, e);
 
             throw new RuntimeException("Error fetching user data", e);
         }
@@ -54,36 +59,71 @@ public class UserCollector {
         return null;
     }
 
-    public Integer getUserIdByGoogleUserId(String googleUserId) {
+    public Integer getUserIdByGoogleUserId() {
 
         String sql = "SELECT user_id FROM users WHERE google_user_id = ?";
 
         try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
              PreparedStatement pstmt = connection.prepareStatement(sql)) {
 
-            pstmt.setString(1, googleUserId);
-            LOGGER.log(Level.INFO, "Executing query to fetch user_id with google_user_id: {0}", googleUserId);
+            pstmt.setString(1, GOOGLE_USER_ID);
+            LOGGER.log(Level.INFO, "Executing query to fetch user_id with google_user_id: {0}", GOOGLE_USER_ID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
 
                 if (rs.next()) {
 
                     int userId = rs.getInt("user_id");
-                    LOGGER.log(Level.INFO, "User ID {0} found for google_user_id: {1}", new Object[]{userId, googleUserId});
+                    LOGGER.log(Level.INFO, "User ID {0} found for google_user_id: {1}", new Object[]{userId, GOOGLE_USER_ID});
 
                     return userId;
                 } else {
 
-                    LOGGER.log(Level.WARNING, "User ID not found for google_user_id: {0}", googleUserId);
+                    LOGGER.log(Level.WARNING, "User ID not found for google_user_id: {0}", GOOGLE_USER_ID);
                 }
             }
         } catch (SQLException e) {
 
-            LOGGER.log(Level.SEVERE, "Error fetching user ID for google_user_id: " + googleUserId, e);
+            LOGGER.log(Level.SEVERE, "Error fetching user ID for google_user_id: " + GOOGLE_USER_ID, e);
 
             throw new RuntimeException("Error fetching user ID", e);
         }
 
         return null;
+    }
+
+    public boolean getPremiumStatus() {
+
+        String sql = "SELECT isPremiumActive FROM users WHERE google_user_id = ?";
+
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+             PreparedStatement pstmt = connection.prepareStatement(sql)) {
+
+            pstmt.setString(1, GOOGLE_USER_ID);
+
+            LOGGER.log(Level.INFO, "Executing query to fetch user_id with google_user_id: {0}", GOOGLE_USER_ID);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+
+                if (rs.next()) {
+
+                    boolean hasPremium = rs.getBoolean("isPremiumActive");
+
+                    LOGGER.log(Level.INFO, "User ID {0} found for google_user_id: {1}", new Object[]{hasPremium, GOOGLE_USER_ID});
+
+                    return hasPremium;
+                } else {
+
+                    LOGGER.log(Level.WARNING, "User ID not found for google_user_id: {0}", GOOGLE_USER_ID);
+                }
+            }
+        } catch (SQLException e) {
+
+            LOGGER.log(Level.SEVERE, "Error fetching user ID for google_user_id: " + GOOGLE_USER_ID, e);
+
+            throw new RuntimeException("Error fetching user ID", e);
+        }
+
+        return false;
     }
 }
