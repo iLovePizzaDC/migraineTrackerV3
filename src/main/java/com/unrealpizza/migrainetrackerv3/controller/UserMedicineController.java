@@ -25,4 +25,13 @@ public class UserMedicineController {
         UserMedicineService userMedicineService = new UserMedicineService(googleUserId);
         userMedicineService.insertMedicine(name, abbreviation);
     }
+
+    @DeleteMapping("UserMedicine")
+    public void deleteUserMedicine(@RequestBody String googleUserId,
+                                   @RequestParam String name,
+                                   @RequestParam String abbreviation){
+
+        UserMedicineService userMedicineService = new UserMedicineService(googleUserId);
+        userMedicineService.deleteMedicine(name, abbreviation);
+    }
 }
