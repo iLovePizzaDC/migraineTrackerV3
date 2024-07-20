@@ -25,4 +25,19 @@ public class UserController {
         UserService userService = new UserService(googleUserId, email, lastName, firstName);
         userService.updateUser();
     }
+
+    @GetMapping("PremiumUser")
+    public boolean getPremiumUser(@RequestParam String googleUserId) {
+
+        UserService userService = new UserService(googleUserId);
+
+        return userService.collectPremiumStatus();
+    }
+
+    @PostMapping("PremiumUser")
+    public void postPremiumUser(@RequestBody String googleUserId) {
+
+        UserService userService = new UserService(googleUserId);
+        userService.togglePremium();
+    }
 }
