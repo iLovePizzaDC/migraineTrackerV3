@@ -20,11 +20,6 @@ public class MedicineConnector {
         this.name = name;
     }
 
-    private Connection getConnection() throws SQLException {
-
-        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-    }
-
     public int insertMedicine() {
 
         String sql = "INSERT INTO medicines (name, abbreviation) VALUES (?, ?)";
@@ -91,5 +86,10 @@ public class MedicineConnector {
         }
 
         return 0;
+    }
+
+    private Connection getConnection() throws SQLException {
+
+        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
     }
 }
