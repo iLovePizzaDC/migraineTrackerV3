@@ -27,13 +27,14 @@ public class UserCollector {
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, GOOGLE_USER_ID);
-            LOGGER.log(Level.INFO, "Executing query to fetch user with google_user_id: {0}", GOOGLE_USER_ID);
+
+            LOGGER.log(Level.INFO, "Executing query to fetch user details for google_user_id: {0}", GOOGLE_USER_ID);
 
             try (ResultSet resultSet = statement.executeQuery()) {
 
                 if (resultSet.next()) {
 
-                    LOGGER.log(Level.INFO, "User {0} found", GOOGLE_USER_ID);
+                    LOGGER.log(Level.INFO, "User found for google_user_id: {0}", GOOGLE_USER_ID);
 
                     return new DbUserVo(
                             resultSet.getInt("user_id"),
@@ -46,14 +47,14 @@ public class UserCollector {
                     );
                 } else {
 
-                    LOGGER.log(Level.WARNING, "User {0} not found", GOOGLE_USER_ID);
+                    LOGGER.log(Level.WARNING, "No user found for google_user_id: {0}", GOOGLE_USER_ID);
                 }
             }
         } catch (SQLException e) {
 
-            LOGGER.log(Level.SEVERE, "Error fetching user data for google_user_id: " + GOOGLE_USER_ID, e);
+            LOGGER.log(Level.SEVERE, "Error occurred while fetching user details for google_user_id: " + GOOGLE_USER_ID, e);
 
-            throw new RuntimeException("Error fetching user data", e);
+            throw new RuntimeException("Error fetching user details", e);
         }
 
         return null;
@@ -67,24 +68,26 @@ public class UserCollector {
              PreparedStatement pstmt = connection.prepareStatement(sql)) {
 
             pstmt.setString(1, GOOGLE_USER_ID);
-            LOGGER.log(Level.INFO, "Executing query to fetch user_id with google_user_id: {0}", GOOGLE_USER_ID);
+
+            LOGGER.log(Level.INFO, "Executing query to fetch user_id for google_user_id: {0}", GOOGLE_USER_ID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
 
                 if (rs.next()) {
 
                     int userId = rs.getInt("user_id");
+
                     LOGGER.log(Level.INFO, "User ID {0} found for google_user_id: {1}", new Object[]{userId, GOOGLE_USER_ID});
 
                     return userId;
                 } else {
 
-                    LOGGER.log(Level.WARNING, "User ID not found for google_user_id: {0}", GOOGLE_USER_ID);
+                    LOGGER.log(Level.WARNING, "No user ID found for google_user_id: {0}", GOOGLE_USER_ID);
                 }
             }
         } catch (SQLException e) {
 
-            LOGGER.log(Level.SEVERE, "Error fetching user ID for google_user_id: " + GOOGLE_USER_ID, e);
+            LOGGER.log(Level.SEVERE, "Error occurred while fetching user ID for google_user_id: " + GOOGLE_USER_ID, e);
 
             throw new RuntimeException("Error fetching user ID", e);
         }
@@ -101,7 +104,7 @@ public class UserCollector {
 
             pstmt.setString(1, GOOGLE_USER_ID);
 
-            LOGGER.log(Level.INFO, "Executing query to fetch user_id with google_user_id: {0}", GOOGLE_USER_ID);
+            LOGGER.log(Level.INFO, "Executing query to fetch premium status for google_user_id: {0}", GOOGLE_USER_ID);
 
             try (ResultSet rs = pstmt.executeQuery()) {
 
@@ -109,19 +112,19 @@ public class UserCollector {
 
                     boolean hasPremium = rs.getBoolean("isPremiumActive");
 
-                    LOGGER.log(Level.INFO, "User ID {0} found for google_user_id: {1}", new Object[]{hasPremium, GOOGLE_USER_ID});
+                    LOGGER.log(Level.INFO, "Premium status for google_user_id: {0} is {1}", new Object[]{GOOGLE_USER_ID, hasPremium});
 
                     return hasPremium;
                 } else {
 
-                    LOGGER.log(Level.WARNING, "User ID not found for google_user_id: {0}", GOOGLE_USER_ID);
+                    LOGGER.log(Level.WARNING, "No premium status found for google_user_id: {0}", GOOGLE_USER_ID);
                 }
             }
         } catch (SQLException e) {
 
-            LOGGER.log(Level.SEVERE, "Error fetching user ID for google_user_id: " + GOOGLE_USER_ID, e);
+            LOGGER.log(Level.SEVERE, "Error occurred while fetching premium status for google_user_id: " + GOOGLE_USER_ID, e);
 
-            throw new RuntimeException("Error fetching user ID", e);
+            throw new RuntimeException("Error fetching premium status", e);
         }
 
         return false;
