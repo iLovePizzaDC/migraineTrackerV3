@@ -22,25 +22,6 @@ public class UserMedicineConnector {
         this.userCollector = new UserCollector(googleUserId);
     }
 
-    private Connection getConnection() throws SQLException {
-
-        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-    }
-
-    private Optional<Integer> getUserId() {
-
-        Integer userId = userCollector.getUserIdByGoogleUserId();
-
-        if (userId == null) {
-
-            LOGGER.log(Level.WARNING, "No user found for Google User ID: {0}", GOOGLE_USER_ID);
-
-            return Optional.empty();
-        }
-
-        return Optional.of(userId);
-    }
-
     public void updateUserMedicines(int medicineId) {
 
         LOGGER.log(Level.INFO, "Starting updateUserMedicines for Google User ID: {0} and Medicine ID: {1}", new Object[]{GOOGLE_USER_ID, medicineId});
@@ -148,5 +129,24 @@ public class UserMedicineConnector {
         }
 
         return medicines;
+    }
+
+    private Connection getConnection() throws SQLException {
+
+        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+    }
+
+    private Optional<Integer> getUserId() {
+
+        Integer userId = userCollector.getUserIdByGoogleUserId();
+
+        if (userId == null) {
+
+            LOGGER.log(Level.WARNING, "No user found for Google User ID: {0}", GOOGLE_USER_ID);
+
+            return Optional.empty();
+        }
+
+        return Optional.of(userId);
     }
 }
