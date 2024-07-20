@@ -30,6 +30,14 @@ public class UserMedicineService {
         USER_MEDICINE_CONNECTOR.updateUserMedicines(medicineId);
     }
 
+    public void deleteMedicine(String name, String abbreviation) {
+
+        MedicineConnector medicineConnector = new MedicineConnector(abbreviation, name);
+        int medicineId = medicineConnector.getMedicineIdIfExists();
+
+        USER_MEDICINE_CONNECTOR.deleteUserMedicine(medicineId);
+    }
+
     public Map<String, String> collectMedicine() {
 
         return USER_MEDICINE_CONNECTOR.collectUserMedicines();
