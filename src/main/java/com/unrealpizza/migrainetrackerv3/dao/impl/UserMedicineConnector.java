@@ -19,7 +19,7 @@ public class UserMedicineConnector {
     public UserMedicineConnector(String googleUserId) {
 
         this.GOOGLE_USER_ID = googleUserId;
-        this.userCollector = new UserCollector();
+        this.userCollector = new UserCollector(googleUserId);
     }
 
     private Connection getConnection() throws SQLException {
@@ -29,7 +29,7 @@ public class UserMedicineConnector {
 
     private Optional<Integer> getUserId() {
 
-        Integer userId = userCollector.getUserIdByGoogleUserId(GOOGLE_USER_ID);
+        Integer userId = userCollector.getUserIdByGoogleUserId();
 
         if (userId == null) {
 
