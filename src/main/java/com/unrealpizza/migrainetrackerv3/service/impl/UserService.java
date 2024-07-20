@@ -33,19 +33,8 @@ public class UserService {
 
     public void updateUser() {
 
-        UserCollector userCollector = new UserCollector(GOOGLE_USER_ID);
-        DbUserVo user = userCollector.getUser();
-        UserInserter userInserter;
-
-        if (user != null && GOOGLE_USER_ID.equals(user.getGoogleUserId())) {
-
-            userInserter = new UserInserter(GOOGLE_USER_ID);
-            userInserter.updateLastLoginDate();
-
-            return;
-        }
-
-        insertUser(email, lastName, firstName);
+        UserInserter userInserter = new UserInserter(GOOGLE_USER_ID, email, lastName, firstName);
+        userInserter.upsertUser();
     }
 
     public boolean collectPremiumStatus() {
@@ -60,16 +49,5 @@ public class UserService {
         boolean hasPremium = collectPremiumStatus();
         UserInserter userInserter = new UserInserter(GOOGLE_USER_ID);
         userInserter.updatePremiumStatus(hasPremium);
-    }
-
-    private void insertUser(String email, String lastName, String firstName) {
-
-        DbUserVo user = collectUser();
-
-        if(user == null){
-
-            UserInserter userInserter = new UserInserter(GOOGLE_USER_ID, email, lastName, firstName);
-            userInserter.insertUser();
-        }
     }
 }
