@@ -43,12 +43,12 @@ public class UserInserter {
             setStatementParameters(statement);
             statement.executeUpdate();
 
-            LOGGER.log(Level.INFO, "User {0} inserted successfully", GOOGLE_USER_ID);
+            LOGGER.log(Level.INFO, "User with google_user_id: {0} inserted successfully", GOOGLE_USER_ID);
         } catch (SQLException e) {
 
-            LOGGER.log(Level.SEVERE, "Error inserting user " + GOOGLE_USER_ID, e);
+            LOGGER.log(Level.SEVERE, "Error inserting user with google_user_id: " + GOOGLE_USER_ID, e);
 
-            throw new RuntimeException("Fehler beim Einfügen des Benutzers", e);
+            throw new RuntimeException("Error inserting user", e);
         }
     }
 
@@ -62,10 +62,10 @@ public class UserInserter {
             statement.setString(1, GOOGLE_USER_ID);
             statement.executeUpdate();
 
-            LOGGER.log(Level.INFO, "Updated last login date for user {0}", GOOGLE_USER_ID);
+            LOGGER.log(Level.INFO, "Updated last login date for user with google_user_id: {0}", GOOGLE_USER_ID);
         } catch (SQLException e) {
 
-            LOGGER.log(Level.SEVERE, "Error updating last login date for user " + GOOGLE_USER_ID, e);
+            LOGGER.log(Level.SEVERE, "Error updating last login date for user with google_user_id: " + GOOGLE_USER_ID, e);
 
             throw new RuntimeException("Error updating last login date", e);
         }
@@ -78,16 +78,16 @@ public class UserInserter {
         try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setString(1, GOOGLE_USER_ID);
-            statement.setBoolean(2, !oldStatus);
+            statement.setBoolean(1, !oldStatus);
+            statement.setString(2, GOOGLE_USER_ID);
             statement.executeUpdate();
 
-            LOGGER.log(Level.INFO, "Updated premium status for user {0}", GOOGLE_USER_ID);
+            LOGGER.log(Level.INFO, "Updated premium status for user with google_user_id: {0}", GOOGLE_USER_ID);
         } catch (SQLException e) {
 
-            LOGGER.log(Level.SEVERE, "Error updating premium status for user " + GOOGLE_USER_ID, e);
+            LOGGER.log(Level.SEVERE, "Error updating premium status for user with google_user_id: " + GOOGLE_USER_ID, e);
 
-            throw new RuntimeException("Error premium status date", e);
+            throw new RuntimeException("Error updating premium status", e);
         }
     }
 
