@@ -10,8 +10,8 @@ import java.util.logging.Logger;
 public class UserMedicineConnector {
 
     private static final Logger LOGGER = Logger.getLogger(UserMedicineConnector.class.getName());
-    private static final String DB_URL = "jdbc:mysql://localhost:3306/MigraineTracker";
-    private static final String DB_USER = "root";
+    private static final String DB_URL = "jdbc:mariadb://localhost:3306/MigraineTracker";
+    private static final String DB_USER = "nicob";
     private static final String DB_PASSWORD = "REMOVED";
     private final String GOOGLE_USER_ID;
     private final UserCollector userCollector;

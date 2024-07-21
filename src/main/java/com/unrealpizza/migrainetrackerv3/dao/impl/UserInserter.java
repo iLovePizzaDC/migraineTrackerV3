@@ -6,8 +6,8 @@ import java.util.logging.Logger;
 
 public class UserInserter {
 
-    private static final String DB_URL = "jdbc:mysql://localhost:3306/MigraineTracker";
-    private static final String DB_USER = "root";
+    private static final String DB_URL = "jdbc:mariadb://localhost:3306/MigraineTracker";
+    private static final String DB_USER = "nicob";
     private static final String DB_PASSWORD = "REMOVED";
     private final String googleUserId;
     private String email;
