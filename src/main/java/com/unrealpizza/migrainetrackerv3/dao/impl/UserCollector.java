@@ -8,8 +8,8 @@ import java.util.logging.Logger;
 
 public class UserCollector {
 
-    private static final String DB_URL = "jdbc:mysql://localhost:3306/MigraineTracker";
-    private static final String DB_USER = "root";
+    private static final String DB_URL = "jdbc:mariadb://localhost:3306/MigraineTracker";
+    private static final String DB_USER = "nicob";
     private static final String DB_PASSWORD = "alHi5921niBe";
     private final String GOOGLE_USER_ID;
     private static final Logger LOGGER = Logger.getLogger(UserCollector.class.getName());
@@ -110,7 +110,7 @@ public class UserCollector {
 
                 if (rs.next()) {
 
-                    boolean hasPremium = rs.getBoolean("isPremiumActive");
+                    boolean hasPremium = rs.getBoolean("is_premium_active");
 
                     LOGGER.log(Level.INFO, "Premium status for google_user_id: {0} is {1}", new Object[]{GOOGLE_USER_ID, hasPremium});
 
