@@ -50,7 +50,7 @@ public class UserInserter {
 
     public void updatePremiumStatus(boolean oldStatus) {
 
-        String sql = "UPDATE users SET isPremiumActive = ? WHERE google_user_id = ?";
+        String sql = "UPDATE users SET is_premium_active = ? WHERE google_user_id = ?";
 
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
