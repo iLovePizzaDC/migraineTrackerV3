@@ -97,7 +97,7 @@ public class UserCollector {
 
     public boolean getPremiumStatus() {
 
-        String sql = "SELECT isPremiumActive FROM users WHERE google_user_id = ?";
+        String sql = "SELECT is_premium_active FROM users WHERE google_user_id = ?";
 
         try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
              PreparedStatement pstmt = connection.prepareStatement(sql)) {
