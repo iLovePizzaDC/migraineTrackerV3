@@ -88,6 +88,25 @@ public class MedicineConnector {
         return 0;
     }
 
+    public void deleteMedicine(int medicineId) {
+
+        String sql = "DELETE FROM medicines WHERE medicine_id = ?";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+                statement.setInt(1, medicineId);
+                statement.executeUpdate();
+
+                LOGGER.log(Level.INFO, "Successfully deleted Medicine ID: {0} from medicines table", new Object[]{medicineId});
+        } catch (SQLException e) {
+
+            LOGGER.log(Level.SEVERE, "Error executing deleteUserMedicine for Medicine ID: " + medicineId, e);
+
+            throw new RuntimeException("Error removing medicine", e);
+        }
+    }
+
     private Connection getConnection() throws SQLException {
 
         return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
