@@ -1,0 +1,55 @@
+package com.unrealpizza.migrainetrackerv3.service.impl;
+
+import com.unrealpizza.migrainetrackerv3.dao.impl.MedicineConnector;
+import com.unrealpizza.migrainetrackerv3.dao.impl.UserMedicineConnector;
+
+import java.util.Map;
+
+public class UserMedicineService {
+
+    private final UserMedicineConnector USER_MEDICINE_CONNECTOR;
+
+    public UserMedicineService(String googleUserId) {
+
+        this.USER_MEDICINE_CONNECTOR = new UserMedicineConnector(googleUserId);
+    }
+
+    public void insertMedicine(String name, String abbreviation) {
+
+        MedicineConnector medicineConnector = new MedicineConnector(abbreviation, name);
+        int medicineId = medicineConnector.getMedicineIdIfExists();
+
+        if(medicineId > 0){
+
+            USER_MEDICINE_CONNECTOR.updateUserMedicines(medicineId);
+        }else{
+
+            medicineId = medicineConnector.insertMedicine();
+        }
+
+        USER_MEDICINE_CONNECTOR.updateUserMedicines(medicineId);
+    }
+
+    public void deleteMedicine(String name, String abbreviation) {
+
+        MedicineConnector medicineConnector = new MedicineConnector(abbreviation, name);
+        int medicineId = medicineConnector.getMedicineIdIfExists();
+
+        if (medicineId != -1) {
+
+            USER_MEDICINE_CONNECTOR.deleteUserMedicine(medicineId);
+            boolean existsMedicineIdInUserMedicines = USER_MEDICINE_CONNECTOR.existsMedicineIdInUserMedicines(medicineId);
+
+            if (!existsMedicineIdInUserMedicines) {
+
+                medicineConnector.deleteMedicine(medicineId);
+            }
+        }
+
+    }
+
+    public Map<String, String> collectMedicine() {
+
+        return USER_MEDICINE_CONNECTOR.collectUserMedicines();
+    }
+}

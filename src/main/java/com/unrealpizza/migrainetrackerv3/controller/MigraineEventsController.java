@@ -11,7 +11,6 @@ import java.util.List;
 @RestController
 @CrossOrigin(origins = {"http://localhost:8080", "http://localhost:3000", "https://migrainetracker.ddns.net"})
 public class MigraineEventsController {
-    // TODO init controller -> returns all migraine events
 
     /**
      * e.g. localhost:8080?accessToken=[TOKEN]&filter={startDate:"2024-03-14",endDate:"2024-05-26",symptoms:"vom"}
