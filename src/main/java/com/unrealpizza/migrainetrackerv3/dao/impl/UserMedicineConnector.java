@@ -69,17 +69,16 @@ public class UserMedicineConnector {
         }
 
         Integer userId = userIdOpt.get();
-        String sql = "DELETE FROM user_medicines WHERE user_id = ? AND medicine_id = ?";
+        String deleteUserMedicineSql = "DELETE FROM user_medicines WHERE user_id = ? AND medicine_id = ?";
 
         try (Connection connection = getConnection();
-             PreparedStatement pstmt = connection.prepareStatement(sql)) {
+             PreparedStatement pstmt = connection.prepareStatement(deleteUserMedicineSql)) {
 
-            pstmt.setInt(1, userId);
-            pstmt.setInt(2, medicineId);
-            pstmt.executeUpdate();
+                pstmt.setInt(1, userId);
+                pstmt.setInt(2, medicineId);
+                pstmt.executeUpdate();
 
-            LOGGER.log(Level.INFO, "Successfully executed deleteUserMedicine for User ID: {0} and Medicine ID: {1}", new Object[]{userId, medicineId});
-
+                LOGGER.log(Level.INFO, "Successfully executed deleteUserMedicine for User ID: {0} and Medicine ID: {1}", new Object[]{userId, medicineId});
         } catch (SQLException e) {
 
             LOGGER.log(Level.SEVERE, "Error executing deleteUserMedicine for User ID: " + userId + " and Medicine ID: " + medicineId, e);
@@ -129,6 +128,24 @@ public class UserMedicineConnector {
         }
 
         return medicines;
+    }
+
+    public boolean existsMedicineIdInUserMedicines(int medicineId) {
+
+        String sql = "SELECT COUNT(*) FROM user_medicines WHERE medicine_id = ?";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, medicineId);
+            ResultSet rs = statement.executeQuery();
+
+            return !rs.next() || rs.getInt(1) != 0;
+        } catch (SQLException e) {
+
+            LOGGER.log(Level.SEVERE, "Error executing deleteUserMedicine for Medicine ID: " + medicineId, e);
+
+            throw new RuntimeException("Error selecting Medicine ID in user medicines", e);        }
     }
 
     private Connection getConnection() throws SQLException {
