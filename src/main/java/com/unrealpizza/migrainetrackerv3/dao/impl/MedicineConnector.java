@@ -1,0 +1,114 @@
+package com.unrealpizza.migrainetrackerv3.dao.impl;
+
+import java.sql.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+public class MedicineConnector {
+
+    private static final String DB_URL = "jdbc:mariadb://localhost:3306/MigraineTracker";
+    private static final String DB_USER = "nicob";
+    private static final String DB_PASSWORD = "alHi5921niBe";
+    private static final Logger LOGGER = Logger.getLogger(MedicineConnector.class.getName());
+
+    private final String abbreviation;
+    private final String name;
+
+    public MedicineConnector(String abbreviation, String name) {
+
+        this.abbreviation = abbreviation;
+        this.name = name;
+    }
+
+    public int insertMedicine() {
+
+        String sql = "INSERT INTO medicines (name, abbreviation) VALUES (?, ?)";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            statement.setString(1, name);
+            statement.setString(2, abbreviation);
+
+            int affectedRows = statement.executeUpdate();
+
+            if (affectedRows == 0) {
+
+                LOGGER.log(Level.SEVERE, "Inserting medicine failed, no rows affected.");
+
+                return 0;
+            }
+
+            try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
+
+                if (generatedKeys.next()) {
+
+                    int medicineId = generatedKeys.getInt(1);
+
+                    LOGGER.log(Level.INFO, "Inserted medicine with ID: {0}", medicineId);
+
+                    return medicineId;
+                } else {
+
+                    LOGGER.log(Level.SEVERE, "Inserting medicine failed, no ID obtained.");
+
+                    return 0;
+                }
+            }
+        } catch (SQLException e) {
+
+            LOGGER.log(Level.SEVERE, "SQL Error: {0}", e.getMessage());
+
+            return 0;
+        }
+    }
+
+    public int getMedicineIdIfExists() {
+
+        String sql = "SELECT medicine_id FROM medicines WHERE name = ? AND abbreviation = ?";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, name);
+            statement.setString(2, abbreviation);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                if (resultSet.next()) {
+
+                    return resultSet.getInt("medicine_id");
+                }
+            }
+        } catch (SQLException e) {
+
+            LOGGER.severe("SQL Error: " + e.getMessage());
+        }
+
+        return 0;
+    }
+
+    public void deleteMedicine(int medicineId) {
+
+        String sql = "DELETE FROM medicines WHERE medicine_id = ?";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+                statement.setInt(1, medicineId);
+                statement.executeUpdate();
+
+                LOGGER.log(Level.INFO, "Successfully deleted Medicine ID: {0} from medicines table", new Object[]{medicineId});
+        } catch (SQLException e) {
+
+            LOGGER.log(Level.SEVERE, "Error executing deleteUserMedicine for Medicine ID: " + medicineId, e);
+
+            throw new RuntimeException("Error removing medicine", e);
+        }
+    }
+
+    private Connection getConnection() throws SQLException {
+
+        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+    }
+}

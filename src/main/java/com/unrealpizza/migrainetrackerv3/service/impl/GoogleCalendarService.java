@@ -12,8 +12,8 @@ import java.util.List;
 
 public class GoogleCalendarService {
 
-    private static final String GOOGLE_CALENDAR_MAX_RESULTS = "2500";
     public static final String GOOGLE_CALENDAR_ENDPOINT = "https://www.googleapis.com/calendar/v3/calendars/primary/events?key=%s";
+    private static final String GOOGLE_CALENDAR_MAX_RESULTS = "2500";
 
     public static  List<EventVo> collectEvents(String accessToken){
 
