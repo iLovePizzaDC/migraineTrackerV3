@@ -35,7 +35,17 @@ public class UserMedicineService {
         MedicineConnector medicineConnector = new MedicineConnector(abbreviation, name);
         int medicineId = medicineConnector.getMedicineIdIfExists();
 
-        USER_MEDICINE_CONNECTOR.deleteUserMedicine(medicineId);
+        if (medicineId != -1) {
+
+            USER_MEDICINE_CONNECTOR.deleteUserMedicine(medicineId);
+            boolean existsMedicineIdInUserMedicines = USER_MEDICINE_CONNECTOR.existsMedicineIdInUserMedicines(medicineId);
+
+            if (!existsMedicineIdInUserMedicines) {
+
+                medicineConnector.deleteMedicine(medicineId);
+            }
+        }
+
     }
 
     public Map<String, String> collectMedicine() {
