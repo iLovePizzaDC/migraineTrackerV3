@@ -9,7 +9,7 @@ public class UserInserter {
     private static final String DB_URL = "jdbc:mariadb://localhost:3306/MigraineTracker";
     private static final String DB_USER = "nicob";
     private static final String DB_PASSWORD = "REMOVED";
-    private final String googleUserId;
+    private final String GOOGLE_USER_ID;
     private String email;
     private String lastName;
     private String firstName;
@@ -18,12 +18,12 @@ public class UserInserter {
 
     public UserInserter(String googleUserId) {
 
-        this.googleUserId = googleUserId;
+        this.GOOGLE_USER_ID = googleUserId;
     }
 
     public UserInserter(String googleUserId, String email, String lastName, String firstName) {
 
-        this.googleUserId = googleUserId;
+        this.GOOGLE_USER_ID = googleUserId;
         this.email = email;
         this.lastName = lastName;
         this.firstName = firstName;
@@ -34,15 +34,13 @@ public class UserInserter {
         try (Connection connection = getConnection()) {
 
             if (userExists(connection)) {
-
                 updateUserLastLoginDate(connection);
             } else {
-
                 insertNewUser(connection);
             }
         } catch (SQLException e) {
 
-            LOGGER.log(Level.SEVERE, "Error inserting or updating user with google_user_id: " + googleUserId, e);
+            LOGGER.log(Level.SEVERE, "Error inserting or updating user with google_user_id: " + GOOGLE_USER_ID, e);
 
             throw new RuntimeException("Error inserting or updating user", e);
         }
@@ -56,13 +54,13 @@ public class UserInserter {
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setBoolean(1, !oldStatus);
-            statement.setString(2, googleUserId);
+            statement.setString(2, GOOGLE_USER_ID);
             statement.executeUpdate();
 
-            LOGGER.log(Level.INFO, "Updated premium status for user with google_user_id: {0}", googleUserId);
+            LOGGER.log(Level.INFO, "Updated premium status for user with google_user_id: {0}", GOOGLE_USER_ID);
         } catch (SQLException e) {
 
-            LOGGER.log(Level.SEVERE, "Error updating premium status for user with google_user_id: " + googleUserId, e);
+            LOGGER.log(Level.SEVERE, "Error updating premium status for user with google_user_id: " + GOOGLE_USER_ID, e);
 
             throw new RuntimeException("Error updating premium status", e);
         }
@@ -79,7 +77,7 @@ public class UserInserter {
 
         try (PreparedStatement checkStmt = connection.prepareStatement(checkSql)) {
 
-            checkStmt.setString(1, googleUserId);
+            checkStmt.setString(1, GOOGLE_USER_ID);
             ResultSet rs = checkStmt.executeQuery();
             rs.next();
 
@@ -93,10 +91,10 @@ public class UserInserter {
 
         try (PreparedStatement updateStmt = connection.prepareStatement(updateSql)) {
 
-            updateStmt.setString(1, googleUserId);
+            updateStmt.setString(1, GOOGLE_USER_ID);
             updateStmt.executeUpdate();
 
-            LOGGER.log(Level.INFO, "User with google_user_id: {0} last_login_date updated successfully", googleUserId);
+            LOGGER.log(Level.INFO, "User with google_user_id: {0} last_login_date updated successfully", GOOGLE_USER_ID);
         }
     }
 
@@ -107,13 +105,13 @@ public class UserInserter {
 
         try (PreparedStatement insertStmt = connection.prepareStatement(insertSql)) {
 
-            insertStmt.setString(1, googleUserId);
+            insertStmt.setString(1, GOOGLE_USER_ID);
             insertStmt.setString(2, email);
             insertStmt.setString(3, lastName);
             insertStmt.setString(4, firstName);
             insertStmt.executeUpdate();
 
-            LOGGER.log(Level.INFO, "User with google_user_id: {0} inserted successfully", googleUserId);
+            LOGGER.log(Level.INFO, "User with google_user_id: {0} inserted successfully", GOOGLE_USER_ID);
         }
     }
 }
