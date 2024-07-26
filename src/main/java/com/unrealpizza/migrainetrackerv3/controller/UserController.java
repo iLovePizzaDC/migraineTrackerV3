@@ -5,7 +5,6 @@ import com.unrealpizza.migrainetrackerv3.service.impl.UserService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@CrossOrigin(origins = {"http://localhost:8080", "http://localhost:3000", "https://migrainetracker.ddns.net"})
 public class UserController {
 
     @GetMapping("User")
