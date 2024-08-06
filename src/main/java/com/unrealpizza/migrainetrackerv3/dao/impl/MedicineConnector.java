@@ -7,7 +7,7 @@ import java.util.logging.Logger;
 public class MedicineConnector {
 
     private static final String DB_URL = "jdbc:mariadb://localhost:3306/MigraineTracker";
-    private static final String DB_USER = "nicob";
+    private static final String DB_USER = "admin";
     private static final String DB_PASSWORD = "alHi5921niBe";
     private static final Logger LOGGER = Logger.getLogger(MedicineConnector.class.getName());
 
