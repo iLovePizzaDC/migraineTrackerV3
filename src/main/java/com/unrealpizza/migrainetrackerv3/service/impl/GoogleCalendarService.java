@@ -1,6 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.unrealpizza.migrainetrackerv3.dao.impl.EventInserter;
+import com.unrealpizza.migrainetrackerv3.dao.impl.EventRemover;
 import com.unrealpizza.migrainetrackerv3.dao.impl.EventsCollector;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.MigraineEventRequestVo;
@@ -47,6 +48,32 @@ public class GoogleCalendarService {
         } catch (IOException e) {
 
             throw new RuntimeException(e);
+        }
+    }
+
+    public static void removeEvent(String eventId, String accessToken) {
+
+        try {
+
+            String endpoint = GOOGLE_CALENDAR_ENDPOINT.replace("?key=%s", "");
+            EventRemover eventRemover = new EventRemover(accessToken, endpoint);
+            HttpURLConnection urlConnection = eventRemover.generateHttpUrlConnection(eventId);
+
+            int responseCode = urlConnection.getResponseCode();
+
+            if (responseCode == 204) {
+
+                System.out.println("Event successfully deleted: " + eventId);
+            } else {
+
+                String errorResponse = eventRemover.retrieveResponse(urlConnection);
+                System.err.println("Failed to delete event. Response: " + errorResponse);
+            }
+
+            urlConnection.disconnect();
+        } catch (IOException e) {
+
+            throw new RuntimeException("Failed to remove event", e);
         }
     }
 }
