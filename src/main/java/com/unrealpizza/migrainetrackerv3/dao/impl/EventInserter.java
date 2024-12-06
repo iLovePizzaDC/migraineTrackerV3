@@ -9,7 +9,7 @@ import java.net.URL;
 
 public class EventInserter {
 
-    private static final String API_KEY = "AIzaSyC84oCZuOsj-CQQL3LJAbPOcJIKJVr3MFA";
+    private static final String API_KEY = "REMOVED";
     private static final String OAUTH_HEADER_KEY = "Authorization";
     private static final String OAUTH_HEADER_VALUE_UNCLEAN = "Bearer %s";
     private static final String ACCEPT_HEADER_KEY = "Accept";
