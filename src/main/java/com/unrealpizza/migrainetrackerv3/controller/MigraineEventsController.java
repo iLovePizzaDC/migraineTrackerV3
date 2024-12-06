@@ -35,6 +35,20 @@ public class MigraineEventsController {
             @RequestParam String date,
             @RequestParam String accessToken) {
 
+        List<EventVo> events = GoogleCalendarService.collectEvents(accessToken);
+
+        String filter = String.format("{startDate:\"%s\",endDate:\"%s\"}", date, date);
+
+        EventFilterService eventFilterService = new EventFilterService(events, filter);
+        List<EventVo> foundEvents = eventFilterService.filterMigraineEvents();
+
+        if(!foundEvents.isEmpty()) {
+
+            String eventId = foundEvents.get(0).getId();
+
+            GoogleCalendarService.removeEvent(eventId, accessToken);
+        }
+
         GoogleCalendarService.insertEvent(migraineEventRequest, date, accessToken);
     }
 }
