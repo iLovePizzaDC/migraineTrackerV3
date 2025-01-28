@@ -1,5 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.dao.impl;
 
+import com.unrealpizza.migrainetrackerv3.model.impl.MedicineVo;
+
 import java.sql.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -12,7 +14,12 @@ public class MedicineConnector {
     private static final Logger LOGGER = Logger.getLogger(MedicineConnector.class.getName());
 
     private final String abbreviation;
-    private final String name;
+    private String name = null;
+
+    public MedicineConnector(String abbreviation) {
+
+        this.abbreviation = abbreviation;
+    }
 
     public MedicineConnector(String abbreviation, String name) {
 
@@ -65,13 +72,12 @@ public class MedicineConnector {
 
     public int getMedicineIdIfExists() {
 
-        String sql = "SELECT medicine_id FROM medicines WHERE name = ? AND abbreviation = ?";
+        String sql = "SELECT medicine_id FROM medicines WHERE abbreviation = ?";
 
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
-            statement.setString(1, name);
-            statement.setString(2, abbreviation);
+            statement.setString(1, abbreviation);
 
             try (ResultSet resultSet = statement.executeQuery()) {
 
@@ -86,6 +92,36 @@ public class MedicineConnector {
         }
 
         return 0;
+    }
+
+    public MedicineVo getMedicine() {
+
+        String sql = "SELECT name, abbreviation, type FROM medicines WHERE abbreviation = ?";
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, abbreviation);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                if (resultSet.next()) {
+
+                    MedicineVo medicine = new MedicineVo();
+
+                    medicine.setName(resultSet.getString("name"));
+                    medicine.setAbbreviation(resultSet.getString("abbreviation"));
+                    medicine.setType(resultSet.getString("type"));
+
+                    return medicine;
+                }
+            }
+        } catch (SQLException e) {
+
+            LOGGER.severe("SQL Error: " + e.getMessage());
+        }
+
+        return new MedicineVo();
     }
 
     public void deleteMedicine(int medicineId) {
