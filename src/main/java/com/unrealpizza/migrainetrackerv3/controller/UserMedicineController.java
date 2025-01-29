@@ -1,6 +1,8 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.service.impl.UserMedicineService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -17,12 +19,20 @@ public class UserMedicineController {
     }
 
     @PostMapping("UserMedicine")
-    public void postUserMedicine(@RequestBody String googleUserId,
-                                 @RequestParam String name,
-                                 @RequestParam String abbreviation) {
+    public ResponseEntity<String> postUserMedicine(@RequestBody String googleUserId,
+                                                   @RequestParam String name,
+                                                   @RequestParam String abbreviation) {
 
         UserMedicineService userMedicineService = new UserMedicineService(googleUserId);
-        userMedicineService.insertMedicine(name, abbreviation);
+        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation);
+
+        if(isMedicineInserted) {
+
+            return ResponseEntity.status(HttpStatus.CREATED).body("Medicine inserted successfully");
+        } else {
+
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Medicine with abbreviation already exists");
+        }
     }
 
     @DeleteMapping("UserMedicine")

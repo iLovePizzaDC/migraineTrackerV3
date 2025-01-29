@@ -14,20 +14,21 @@ public class UserMedicineService {
         this.USER_MEDICINE_CONNECTOR = new UserMedicineConnector(googleUserId);
     }
 
-    public void insertMedicine(String name, String abbreviation) {
+    public boolean insertMedicine(String name, String abbreviation) {
 
         MedicineConnector medicineConnector = new MedicineConnector(abbreviation, name);
         int medicineId = medicineConnector.getMedicineIdIfExists();
 
-        if(medicineId > 0){
-
-            USER_MEDICINE_CONNECTOR.updateUserMedicines(medicineId);
-        }else{
-
+        if (medicineId == 0) {
             medicineId = medicineConnector.insertMedicine();
+            USER_MEDICINE_CONNECTOR.updateUserMedicines(medicineId);
+
+            return true;
         }
 
         USER_MEDICINE_CONNECTOR.updateUserMedicines(medicineId);
+
+        return false;
     }
 
     public void deleteMedicine(String name, String abbreviation) {
