@@ -15,6 +15,7 @@ public class MedicineConnector {
 
     private final String abbreviation;
     private String name = null;
+    private String type;
 
     public MedicineConnector(String abbreviation) {
 
@@ -27,15 +28,23 @@ public class MedicineConnector {
         this.name = name;
     }
 
+    public MedicineConnector(String abbreviation, String name, String type) {
+
+        this.abbreviation = abbreviation;
+        this.name = name;
+        this.type = type;
+    }
+
     public int insertMedicine() {
 
-        String sql = "INSERT INTO medicines (name, abbreviation) VALUES (?, ?)";
+        String sql = "INSERT INTO medicines (name, abbreviation, type) VALUES (?, ?, ?)";
 
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             statement.setString(1, name);
             statement.setString(2, abbreviation);
+            statement.setString(3, type);
 
             int affectedRows = statement.executeUpdate();
 
@@ -70,7 +79,7 @@ public class MedicineConnector {
         }
     }
 
-    public int getMedicineIdIfExists() {
+    public Integer getMedicineIdIfExists() {
 
         String sql = "SELECT medicine_id FROM medicines WHERE abbreviation = ?";
 
@@ -85,13 +94,15 @@ public class MedicineConnector {
 
                     return resultSet.getInt("medicine_id");
                 }
+
+                return 0;
             }
         } catch (SQLException e) {
 
             LOGGER.severe("SQL Error: " + e.getMessage());
-        }
 
-        return 0;
+            return null;
+        }
     }
 
     public MedicineVo getMedicine() {

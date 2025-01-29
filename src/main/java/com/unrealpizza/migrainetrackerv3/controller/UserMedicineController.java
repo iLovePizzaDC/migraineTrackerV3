@@ -21,10 +21,11 @@ public class UserMedicineController {
     @PostMapping("UserMedicine")
     public ResponseEntity<String> postUserMedicine(@RequestBody String googleUserId,
                                                    @RequestParam String name,
-                                                   @RequestParam String abbreviation) {
+                                                   @RequestParam String abbreviation,
+                                                   @RequestParam String type) {
 
         UserMedicineService userMedicineService = new UserMedicineService(googleUserId);
-        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation);
+        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type);
 
         if(isMedicineInserted) {
 
