@@ -95,8 +95,42 @@ public class MedicineConnector {
                     return resultSet.getInt("medicine_id");
                 }
 
-                return 0;
+            return 0;
+        } catch (SQLException e) {
+
+            LOGGER.severe("SQL Error: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public Integer getMedicineIdByAbbreviation() {
+
+        String sqlFindByAbbreviation = "SELECT medicine_id FROM medicines WHERE abbreviation = ?";
+
+        try (Connection connection = getConnection()) {
+
+            if (connection == null) {
+
+                LOGGER.severe("Database connection is null.");
+
+                return null;
             }
+
+            try (PreparedStatement statement = connection.prepareStatement(sqlFindByAbbreviation)) {
+
+                statement.setString(1, abbreviation);
+                LOGGER.info("Executing: " + sqlFindByAbbreviation);
+
+                try (ResultSet resultSet = statement.executeQuery()) {
+
+                    if (resultSet.next()) {
+
+                        return resultSet.getObject("medicine_id", Integer.class);
+                    }
+                }
+            }
+
+            return null;
         } catch (SQLException e) {
 
             LOGGER.severe("SQL Error: " + e.getMessage());

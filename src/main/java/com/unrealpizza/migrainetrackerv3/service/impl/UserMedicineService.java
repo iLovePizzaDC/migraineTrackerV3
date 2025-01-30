@@ -38,9 +38,9 @@ public class UserMedicineService {
     public void deleteMedicine(String name, String abbreviation) {
 
         MedicineConnector medicineConnector = new MedicineConnector(abbreviation, name);
-        int medicineId = medicineConnector.getMedicineIdIfExists();
+        Integer medicineId = medicineConnector.getMedicineIdByAbbreviation();
 
-        if (medicineId != -1) {
+        if (medicineId != null && medicineId > 0) {
 
             USER_MEDICINE_CONNECTOR.deleteUserMedicine(medicineId);
             boolean existsMedicineIdInUserMedicines = USER_MEDICINE_CONNECTOR.existsMedicineIdInUserMedicines(medicineId);
@@ -50,7 +50,6 @@ public class UserMedicineService {
                 medicineConnector.deleteMedicine(medicineId);
             }
         }
-
     }
 
     public Map<String, String> collectMedicine() {
