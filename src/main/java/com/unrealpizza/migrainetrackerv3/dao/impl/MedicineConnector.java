@@ -35,7 +35,16 @@ public class MedicineConnector {
         this.type = type;
     }
 
-    public int insertMedicine() {
+    public Integer insertMedicine() {
+
+        if (name == null || name.isEmpty() ||
+                abbreviation == null || abbreviation.isEmpty() ||
+                type == null || type.isEmpty()) {
+
+            LOGGER.log(Level.WARNING, "Insert failed: name, abbreviation, or type is null/empty.");
+
+            return null;
+        }
 
         String sql = "INSERT INTO medicines (name, abbreviation, type) VALUES (?, ?, ?)";
 
@@ -49,18 +58,16 @@ public class MedicineConnector {
             int affectedRows = statement.executeUpdate();
 
             if (affectedRows == 0) {
-
                 LOGGER.log(Level.SEVERE, "Inserting medicine failed, no rows affected.");
 
-                return 0;
+                return null;
             }
 
             try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
 
                 if (generatedKeys.next()) {
 
-                    int medicineId = generatedKeys.getInt(1);
-
+                    Integer medicineId = generatedKeys.getInt(1);
                     LOGGER.log(Level.INFO, "Inserted medicine with ID: {0}", medicineId);
 
                     return medicineId;
@@ -68,32 +75,58 @@ public class MedicineConnector {
 
                     LOGGER.log(Level.SEVERE, "Inserting medicine failed, no ID obtained.");
 
-                    return 0;
+                    return null;
                 }
             }
         } catch (SQLException e) {
 
-            LOGGER.log(Level.SEVERE, "SQL Error: {0}", e.getMessage());
+            LOGGER.log(Level.SEVERE, "SQL Error: " + e);
 
-            return 0;
+            return null;
         }
     }
 
     public Integer getMedicineIdIfExists() {
 
-        String sql = "SELECT medicine_id FROM medicines WHERE abbreviation = ?";
+        String sql = "SELECT medicine_id, name, type FROM medicines WHERE abbreviation = ?";
 
-        try (Connection connection = getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (Connection connection = getConnection()) {
 
-            statement.setString(1, abbreviation);
+            if (connection == null) {
 
-            try (ResultSet resultSet = statement.executeQuery()) {
+                LOGGER.severe("Database connection is null.");
+                return null;
+            }
 
-                if (resultSet.next()) {
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
 
-                    return resultSet.getInt("medicine_id");
+                statement.setString(1, abbreviation);
+                LOGGER.info("Executing: " + sql);
+
+                try (ResultSet resultSet = statement.executeQuery()) {
+
+                    if (resultSet.next()) {
+
+                        Integer medicineId = resultSet.getObject("medicine_id", Integer.class);
+                        String existingName = resultSet.getString("name");
+                        String existingType = resultSet.getString("type");
+
+                        if (!existingName.equals(name)) {
+
+                            LOGGER.warning("Abbreviation exists but with a different name. Returning 0.");
+                            return 0;
+                        }
+
+                        if (!existingType.equals(type)) {
+
+                            LOGGER.warning("Abbreviation already exists but with a different type. Conflict detected.");
+                            return null;
+                        }
+
+                        return medicineId;
+                    }
                 }
+            }
 
             return 0;
         } catch (SQLException e) {

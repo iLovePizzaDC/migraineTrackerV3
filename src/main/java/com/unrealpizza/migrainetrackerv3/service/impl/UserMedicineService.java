@@ -27,12 +27,11 @@ public class UserMedicineService {
         if (medicineId == 0) {
 
             medicineId = medicineConnector.insertMedicine();
-            USER_MEDICINE_CONNECTOR.updateUserMedicines(medicineId);
-
-            return true;
         }
 
-        return false;
+        USER_MEDICINE_CONNECTOR.updateUserMedicines(medicineId);
+
+        return true;
     }
 
     public void deleteMedicine(String name, String abbreviation) {
