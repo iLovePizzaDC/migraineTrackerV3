@@ -2,8 +2,9 @@ package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.unrealpizza.migrainetrackerv3.dao.impl.MedicineConnector;
 import com.unrealpizza.migrainetrackerv3.dao.impl.UserMedicineConnector;
+import com.unrealpizza.migrainetrackerv3.model.impl.MedicineVo;
 
-import java.util.Map;
+import java.util.List;
 
 public class UserMedicineService {
 
@@ -51,7 +52,7 @@ public class UserMedicineService {
         }
     }
 
-    public Map<String, String> collectMedicine() {
+    public List<MedicineVo> collectMedicine() {
 
         return USER_MEDICINE_CONNECTOR.collectUserMedicines();
     }

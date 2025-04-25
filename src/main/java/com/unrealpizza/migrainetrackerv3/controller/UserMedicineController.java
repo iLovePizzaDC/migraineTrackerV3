@@ -1,17 +1,18 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
+import com.unrealpizza.migrainetrackerv3.model.impl.MedicineVo;
 import com.unrealpizza.migrainetrackerv3.service.impl.UserMedicineService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
+import java.util.List;
 
 @RestController
 public class UserMedicineController {
 
     @GetMapping("UserMedicine")
-    public Map<String, String> getUserMedicine(@RequestParam String googleUserId) {
+    public List<MedicineVo> getUserMedicine(@RequestParam String googleUserId) {
 
         UserMedicineService userMedicineService = new UserMedicineService(googleUserId);
 
