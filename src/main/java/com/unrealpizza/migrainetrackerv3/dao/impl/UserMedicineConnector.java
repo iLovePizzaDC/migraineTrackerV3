@@ -1,9 +1,9 @@
 package com.unrealpizza.migrainetrackerv3.dao.impl;
 
+import com.unrealpizza.migrainetrackerv3.model.impl.MedicineVo;
+
 import java.sql.*;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -87,7 +87,7 @@ public class UserMedicineConnector {
         }
     }
 
-    public Map<String, String> collectUserMedicines() {
+    public List<MedicineVo> collectUserMedicines() {
 
         Optional<Integer> userIdOpt = getUserId();
 
@@ -98,8 +98,8 @@ public class UserMedicineConnector {
 
         Integer userId = userIdOpt.get();
 
-        Map<String, String> medicines = new HashMap<>();
-        String sql = "SELECT md.abbreviation, md.name AS medicine_name " +
+        List<MedicineVo> medicines = new ArrayList<>();
+        String sql = "SELECT md.abbreviation, md.name, md.type " +
                 "FROM users u " +
                 "JOIN user_medicines um ON u.user_id = um.user_id " +
                 "JOIN medicines md ON um.medicine_id = md.medicine_id " +
@@ -116,8 +116,15 @@ public class UserMedicineConnector {
                 while (resultSet.next()) {
 
                     String abbreviation = resultSet.getString("abbreviation");
-                    String medicineName = resultSet.getString("medicine_name");
-                    medicines.put(abbreviation, medicineName);
+                    String medicineName = resultSet.getString("name");
+                    String medicineType = resultSet.getString("type");
+
+                    MedicineVo medicine = new MedicineVo();
+                    medicine.setAbbreviation(abbreviation);
+                    medicine.setName(medicineName);
+                    medicine.setType(medicineType);
+
+                    medicines.add(medicine);
                 }
             }
         } catch (SQLException e) {
