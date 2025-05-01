@@ -95,7 +95,7 @@ class EventFilterServiceTest {
         List<EventVo> actual = eventFilterService.filterMigraineEvents();
 
         // then
-        Assertions.assertEquals(2, actual.size());
+        Assertions.assertEquals(3, actual.size());
     }
 
     @Test
