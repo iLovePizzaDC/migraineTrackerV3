@@ -5,30 +5,30 @@ import com.google.gson.reflect.TypeToken;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 
 import java.lang.reflect.Type;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class MedicineCountService {
 
     private final List<EventVo> events;
     private final String filter;
 
-    public MedicineCountService(List<EventVo> events) {
+    private Set<String> medicineFilterSet = null;
+    private Map<String, String> effectivenessFilterMap = null;
 
+    public MedicineCountService(List<EventVo> events) {
         this.events = events;
         this.filter = null;
     }
 
     public MedicineCountService(List<EventVo> events, String filter) {
-
         this.events = events;
         this.filter = filter;
+
+        parseFilter();
     }
 
     public int countMedicine() {
-
-        Map<String, String> effectivenessFilterList = getEffectivenessFilterList();
         int medicineCount = 0;
 
         for (EventVo event : events) {
@@ -36,10 +36,15 @@ public class MedicineCountService {
             List<String> eventMedicines = EventDetailCollector.collectMedicinesOfEvent(event.getDescription());
             List<String> eventEffectiveness = EventDetailCollector.collectEffectivenessOfEvent(event.getDescription());
 
-            for(int index = 0; index < eventMedicines.size(); index++){
+            for (int index = 0; index < eventMedicines.size(); index++) {
 
-                if(effectivenessFilterList == null || Objects.equals(effectivenessFilterList.get(eventMedicines.get(index)), eventEffectiveness.get(index))) {
+                String medicine = eventMedicines.get(index);
+                String effectiveness = eventEffectiveness.get(index);
 
+                boolean matchesMedicineFilter = (medicineFilterSet == null || medicineFilterSet.contains(medicine));
+                boolean matchesEffectivenessFilter = (effectivenessFilterMap == null || Objects.equals(effectivenessFilterMap.get(medicine), effectiveness));
+
+                if (matchesMedicineFilter && matchesEffectivenessFilter) {
                     medicineCount++;
                 }
             }
@@ -48,26 +53,27 @@ public class MedicineCountService {
         return medicineCount;
     }
 
-    private Map<String, String> getEffectivenessFilterList() {
-
+    private void parseFilter() {
         if (filter == null || filter.isEmpty()) {
-
-            return null;
+            return;
         }
 
         Gson gson = new Gson();
-        Type outerMapType = new TypeToken<Map<String, Object>>(){}.getType();
+        Type outerMapType = new TypeToken<Map<String, Object>>() {}.getType();
         Map<String, Object> filters = gson.fromJson(filter, outerMapType);
 
-
-        if(filters.containsKey("effectiveness")){
-
+        if (filters.containsKey("effectiveness")) {
             String effectivenessString = filters.get("effectiveness").toString();
-            Type nestedMapType = new TypeToken<Map<String, String>>(){}.getType();
-
-            return gson.fromJson(effectivenessString, nestedMapType);
+            Type nestedMapType = new TypeToken<Map<String, String>>() {}.getType();
+            effectivenessFilterMap = gson.fromJson(effectivenessString, nestedMapType);
         }
 
-        return null;
+        if (filters.containsKey("medicines")) {
+            String medicinesString = filters.get("medicines").toString();
+            medicineFilterSet = Arrays.stream(medicinesString.split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .collect(Collectors.toSet());
+        }
     }
 }
