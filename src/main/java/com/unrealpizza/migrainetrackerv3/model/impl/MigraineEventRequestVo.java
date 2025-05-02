@@ -11,6 +11,7 @@ public class MigraineEventRequestVo implements MigraineEventRequest {
     private String[] symptoms;
     private String medicine;
     private String effectiveness;
+    private MidasVo midas;
     private String accessToken;
 
     @Override
@@ -71,6 +72,18 @@ public class MigraineEventRequestVo implements MigraineEventRequest {
     public void setEffectiveness(String effectiveness) {
 
         this.effectiveness = effectiveness;
+    }
+
+    @Override
+    public MidasVo getMidas() {
+
+        return midas;
+    }
+
+    @Override
+    public void setMidas(MidasVo midas) {
+
+        this.midas = midas;
     }
 
     @Override

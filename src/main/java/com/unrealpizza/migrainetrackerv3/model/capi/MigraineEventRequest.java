@@ -1,6 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.model.capi;
 
 import com.unrealpizza.migrainetrackerv3.model.impl.DurationRequestVo;
+import com.unrealpizza.migrainetrackerv3.model.impl.MidasVo;
 
 import java.util.List;
 
@@ -25,6 +26,10 @@ public interface MigraineEventRequest {
     String getEffectiveness();
 
     void setEffectiveness(String effectiveness);
+
+    MidasVo getMidas();
+
+    void setMidas(MidasVo midas);
 
     String getAccessToken();
 
