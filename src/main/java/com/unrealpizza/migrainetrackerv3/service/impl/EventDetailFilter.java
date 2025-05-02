@@ -35,20 +35,22 @@ public class EventDetailFilter {
         String intensityFilter = filters.get("intensity");
         String symptomsFilter = filters.get("symptoms");
         String medicinesFilter = filters.get("medicines");
+        String midasFilter = filters.get("midas");
 
-        if(applyFilters(startDateFilter, endDateFilter, durationFilter, intensityFilter, symptomsFilter, medicinesFilter)) {
+        if(applyFilters(startDateFilter, endDateFilter, durationFilter, intensityFilter, symptomsFilter, medicinesFilter, midasFilter)) {
 
             filteredEvents.add(event);
         }
     }
 
-    private boolean applyFilters(String startDateFilter, String endDateFilter, String durationFilter, String intensityFilter, String symptomsFilter, String medicinesFilter) {
+    private boolean applyFilters(String startDateFilter, String endDateFilter, String durationFilter, String intensityFilter, String symptomsFilter, String medicinesFilter, String midasFilter) {
 
         return ((startDateFilter == null && endDateFilter == null) || filterDate(startDateFilter, endDateFilter)) &&
                 (durationFilter == null || filterDuration(durationFilter)) &&
                 (intensityFilter == null || filterIntensity(intensityFilter)) &&
                 (symptomsFilter == null || filterSymptoms(symptomsFilter)) &&
-                (medicinesFilter == null || filterMedicines(medicinesFilter));
+                (medicinesFilter == null || filterMedicines(medicinesFilter)) &&
+                (midasFilter == null || filterMidasCriteria(midasFilter));
     }
 
     private boolean filterDate(String startDate, String endDate) {
@@ -104,6 +106,15 @@ public class EventDetailFilter {
         List<String> filterMedicines = Arrays.asList(filter.split(","));
 
         return medicines.stream().anyMatch(filterMedicines::contains);
+    }
+
+    private boolean filterMidasCriteria(String filter) {
+
+        String eventDescription = event.getDescription();
+        List<String> midasCriteria = EventDetailCollector.collectMidasCriteriaOfEvent(eventDescription);
+        List<String> filterMidasCriteria = Arrays.asList(filter.split(","));
+
+        return midasCriteria.stream().anyMatch(filterMidasCriteria::contains);
     }
 
     private static boolean isNumeric(String str) {

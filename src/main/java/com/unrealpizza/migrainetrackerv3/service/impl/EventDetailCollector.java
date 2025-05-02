@@ -138,6 +138,32 @@ public class EventDetailCollector {
         return effectiveness;
     }
 
+    public static List<String> collectMidasCriteriaOfEvent(String description) {
+
+        List<String> midasCriteria = new ArrayList<>();
+
+        if (isJsonObject(description)) {
+            JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
+            JsonObject eventMidasElement = eventDetail.get("midas").getAsJsonObject();
+
+            if (eventMidasElement != null) {
+
+                for (Map.Entry<String, JsonElement> entry : eventMidasElement.entrySet()) {
+
+                    String key = entry.getKey();
+                    JsonElement value = entry.getValue();
+
+                    if (value.isJsonPrimitive() && value.getAsBoolean()) {
+
+                        addItemToList(midasCriteria, key);
+                    }
+                }
+            }
+        }
+
+        return midasCriteria;
+    }
+
     private static boolean isJsonObject(String json) {
 
         try {
