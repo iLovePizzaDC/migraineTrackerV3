@@ -87,7 +87,7 @@ public class EventDetailFilter {
         String eventDescription = event.getDescription();
         String intensity = EventDetailCollector.collectIntensityOfEvent(eventDescription);
 
-        return filter.equalsIgnoreCase(intensity) || filter.equalsIgnoreCase("all");
+        return filter.equalsIgnoreCase(intensity);
     }
 
     private boolean filterSymptoms(String filter) {
@@ -96,7 +96,7 @@ public class EventDetailFilter {
         List<String> symptoms = EventDetailCollector.collectSymptomsOfEvent(eventDescription);
         List<String> filterSymptoms = Arrays.asList(filter.split(","));
 
-        return new HashSet<>(symptoms).containsAll(filterSymptoms);
+        return symptoms.stream().anyMatch(filterSymptoms::contains);
     }
 
     private boolean filterMedicines(String filter) {
