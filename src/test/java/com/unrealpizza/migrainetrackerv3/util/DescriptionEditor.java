@@ -3,6 +3,9 @@ package com.unrealpizza.migrainetrackerv3.util;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.unrealpizza.migrainetrackerv3.model.impl.DurationRequestVo;
+
+import java.util.List;
 
 public class DescriptionEditor {
 
@@ -10,21 +13,20 @@ public class DescriptionEditor {
     private final String[] effectiveness;
     private final String intensity;
     private final String[] symptoms;
-    private final String startHour;
-    private final String endHour;
+    private final List<DurationRequestVo> duration;
 
-    public DescriptionEditor(String[] medicine, String[] effectiveness, String intensity, String[] symptoms, String startHour, String endHour) {
+    public DescriptionEditor(String[] medicine, String[] effectiveness, String intensity, String[] symptoms, List<DurationRequestVo> duration) {
 
         this.medicine = medicine;
         this.effectiveness = effectiveness;
         this.intensity = intensity;
         this.symptoms = symptoms;
-        this.startHour = startHour;
-        this.endHour = endHour;
+        this.duration = duration;
     }
 
     public String getDescription() {
 
+        Gson gson = new Gson();
         JsonObject jsonObject = new JsonObject();
 
         JsonArray medicineArray = new JsonArray();
@@ -41,18 +43,15 @@ public class DescriptionEditor {
 
         jsonObject.addProperty("intensity", intensity);
 
-        JsonArray symptomsArray = new JsonArray();
-        for (String sym : symptoms) {
-            symptomsArray.add(sym);
+        JsonArray symptomsJsonArray = new JsonArray();
+
+        for (String symptom : symptoms) {
+            symptomsJsonArray.add(symptom);
         }
-        jsonObject.add("symptoms", symptomsArray);
 
-        JsonObject durationObject = new JsonObject();
-        durationObject.addProperty("start", startHour);
-        durationObject.addProperty("end", endHour);
-        jsonObject.add("duration", durationObject);
+        jsonObject.add("symptoms", symptomsJsonArray);
 
-        Gson gson = new Gson();
+        jsonObject.add("duration", new Gson().toJsonTree(duration));
 
         return gson.toJson(jsonObject);
     }

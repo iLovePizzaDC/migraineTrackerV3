@@ -2,6 +2,7 @@ package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public class DurationCountService {
@@ -13,16 +14,17 @@ public class DurationCountService {
         this.events = events;
     }
 
-    public int countDuration() {
+    public double countDuration() {
 
-        int duration = 0;
+        BigDecimal duration = BigDecimal.ZERO;
 
         for (EventVo event : events) {
 
-            int currentDurationString = EventDetailCollector.collectDurationOfEvent(event.getDescription());
-            duration += currentDurationString;
+            double currentDurationString = EventDetailCollector.collectDurationOfEvent(event.getDescription());
+            BigDecimal currentDuration = BigDecimal.valueOf(currentDurationString);
+            duration = duration.add(currentDuration);
         }
 
-        return duration;
+        return duration.doubleValue();
     }
 }

@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
+import com.unrealpizza.migrainetrackerv3.model.impl.DurationRequestVo;
 import com.unrealpizza.migrainetrackerv3.util.DescriptionEditor;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -16,7 +17,7 @@ class EventDetailCollectorTest {
         String description = "MED:\"at\";EFF:\"yes\";INT:\"high\";SYM:\"noi,lig,sme,vis,diz\";PD:\"10h-17h\";";
 
         // when
-        int actual = EventDetailCollector.collectDurationOfEvent(description);
+        double actual = EventDetailCollector.collectDurationOfEvent(description);
 
         // then
         Assertions.assertEquals(7, actual);
@@ -29,15 +30,20 @@ class EventDetailCollectorTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String[] symptoms = {"noi", "lig", "sme", "vis", "diz"};
-        String startHour = "10";
-        String endHour = "17";
+        String[] symptoms = {"noi","lig","sme","vis","diz"};
 
-        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, startHour, endHour);
+        DurationRequestVo duration = new DurationRequestVo();
+        duration.setStart("10");
+        duration.setEnd("17");
+
+        List<DurationRequestVo> durations = new ArrayList<>();
+        durations.add(duration);
+
+        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
         String description = descriptionEditor.getDescription();
 
         // when
-        int actual = EventDetailCollector.collectDurationOfEvent(description);
+        double actual = EventDetailCollector.collectDurationOfEvent(description);
 
         // then
         Assertions.assertEquals(7, actual);
@@ -63,11 +69,16 @@ class EventDetailCollectorTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String[] symptoms = {"noi", "lig", "sme", "vis", "diz"};
-        String startHour = "10";
-        String endHour = "17";
+        String[] symptoms = {"noi","lig","sme","vis","diz"};
 
-        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, startHour, endHour);
+        DurationRequestVo duration = new DurationRequestVo();
+        duration.setStart("10");
+        duration.setEnd("17");
+
+        List<DurationRequestVo> durations = new ArrayList<>();
+        durations.add(duration);
+
+        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
         String description = descriptionEditor.getDescription();
 
         // when
@@ -149,10 +160,15 @@ class EventDetailCollectorTest {
         String[] effectiveness = {"yes"};
         String intensity = "high";
         String[] symptoms = {"noi"};
-        String startHour = "10";
-        String endHour = "17";
 
-        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, startHour, endHour);
+        DurationRequestVo duration = new DurationRequestVo();
+        duration.setStart("10");
+        duration.setEnd("17");
+
+        List<DurationRequestVo> durations = new ArrayList<>();
+        durations.add(duration);
+
+        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
         String description = descriptionEditor.getDescription();
 
         List<String> expected = new ArrayList<>();
@@ -172,11 +188,16 @@ class EventDetailCollectorTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String[] symptoms = {"noi", "lig", "sme"};
-        String startHour = "10";
-        String endHour = "17";
+        String[] symptoms = {"noi","lig","sme"};
 
-        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, startHour, endHour);
+        DurationRequestVo duration = new DurationRequestVo();
+        duration.setStart("10");
+        duration.setEnd("17");
+
+        List<DurationRequestVo> durations = new ArrayList<>();
+        durations.add(duration);
+
+        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
         String description = descriptionEditor.getDescription();
 
         List<String> expected = new ArrayList<>();
@@ -262,10 +283,15 @@ class EventDetailCollectorTest {
         String[] effectiveness = {"yes"};
         String intensity = "high";
         String[] symptoms = {"noi"};
-        String startHour = "10";
-        String endHour = "17";
 
-        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, startHour, endHour);
+        DurationRequestVo duration = new DurationRequestVo();
+        duration.setStart("10");
+        duration.setEnd("17");
+
+        List<DurationRequestVo> durations = new ArrayList<>();
+        durations.add(duration);
+
+        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
         String description = descriptionEditor.getDescription();
 
         List<String> expected = new ArrayList<>();
@@ -286,10 +312,15 @@ class EventDetailCollectorTest {
         String[] effectiveness = {"yes"};
         String intensity = "high";
         String[] symptoms = {"noi"};
-        String startHour = "10";
-        String endHour = "17";
 
-        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, startHour, endHour);
+        DurationRequestVo duration = new DurationRequestVo();
+        duration.setStart("10");
+        duration.setEnd("17");
+
+        List<DurationRequestVo> durations = new ArrayList<>();
+        durations.add(duration);
+
+        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
         String description = descriptionEditor.getDescription();
 
         List<String> expected = new ArrayList<>();
