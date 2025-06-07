@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
+import com.unrealpizza.migrainetrackerv3.model.impl.DurationRequestVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.util.DescriptionEditor;
 import com.unrealpizza.migrainetrackerv3.util.EventEditor;
@@ -28,7 +29,7 @@ class DurationCountServiceTest {
 
         // when
         DurationCountService durationCountService = new DurationCountService(eventList);
-        int actual = durationCountService.countDuration();
+        double actual = durationCountService.countDuration();
 
         // then
         Assertions.assertEquals(8, actual);
@@ -41,11 +42,16 @@ class DurationCountServiceTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String[] symptoms = {"noi", "lig", "sme", "vis", "diz"};
-        String startHour = "10";
-        String endHour = "17";
+        String[] symptoms = {"noi","lig","sme","vis","diz"};
 
-        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, startHour, endHour);
+        DurationRequestVo duration = new DurationRequestVo();
+        duration.setStart("10");
+        duration.setEnd("17");
+
+        List<DurationRequestVo> durations = new ArrayList<>();
+        durations.add(duration);
+
+        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
         String description = descriptionEditor.getDescription();
 
         List<EventVo> eventList = new ArrayList<>();
@@ -59,9 +65,83 @@ class DurationCountServiceTest {
 
         // when
         DurationCountService durationCountService = new DurationCountService(eventList);
-        int actual = durationCountService.countDuration();
+        double actual = durationCountService.countDuration();
 
         // then
         Assertions.assertEquals(14, actual);
+    }
+
+    @Test
+    void countDuration_descriptions_as_json_with_multiple_durations() {
+
+        // given
+        String[] medicine = {"at"};
+        String[] effectiveness = {"yes"};
+        String intensity = "high";
+        String[] symptoms = {"noi","lig","sme","vis","diz"};
+
+        DurationRequestVo duration0 = new DurationRequestVo();
+        duration0.setStart("10");
+        duration0.setEnd("17");
+
+        DurationRequestVo duration1 = new DurationRequestVo();
+        duration1.setStart("18");
+        duration1.setEnd("20");
+
+        List<DurationRequestVo> durations = new ArrayList<>();
+        durations.add(duration0);
+        durations.add(duration1);
+
+        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
+        String description = descriptionEditor.getDescription();
+
+        List<EventVo> eventList = new ArrayList<>();
+        EventVo event0 = new EventVo();
+        event0.setDescription(description);
+        EventVo event1 = new EventVo();
+        event1.setDescription(description);
+
+        eventList.add(event0);
+        eventList.add(event1);
+
+        // when
+        DurationCountService durationCountService = new DurationCountService(eventList);
+        double actual = durationCountService.countDuration();
+
+        // then
+        Assertions.assertEquals(18.0, actual);
+    }
+
+    @Test
+    void countDuration_descriptions_as_json_with_precise_duration() {
+
+        // given
+        String[] medicine = {"at"};
+        String[] effectiveness = {"yes"};
+        String intensity = "high";
+        String[] symptoms = {"noi","lig","sme","vis","diz"};
+
+        DurationRequestVo duration = new DurationRequestVo();
+        duration.setStart("10.5");
+        duration.setEnd("17");
+
+        List<DurationRequestVo> durations = new ArrayList<>();
+        durations.add(duration);
+
+        DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
+        String description = descriptionEditor.getDescription();
+
+        List<EventVo> eventList = new ArrayList<>();
+        EventVo event0 = new EventVo();
+        event0.setDescription(description);
+
+        eventList.add(event0);
+
+        // when
+        DurationCountService durationCountService = new DurationCountService(eventList);
+        double actual = durationCountService.countDuration();
+
+        // then
+        Assertions.assertEquals(6.5, actual);
     }
 }

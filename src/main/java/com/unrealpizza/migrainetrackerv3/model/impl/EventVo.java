@@ -143,7 +143,7 @@ public class EventVo implements Event {
     @Override
     public String getVisibility() {
 
-        return description;
+        return visibility;
     }
 
     @Override

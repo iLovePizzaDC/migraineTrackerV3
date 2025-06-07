@@ -12,7 +12,7 @@ import java.util.List;
 
 public class EventsCollector {
 
-    private static final String API_KEY = "AIzaSyC84oCZuOsj-CQQL3LJAbPOcJIKJVr3MFA";
+    private static final String API_KEY = "REMOVED";
     private static final String ENDPOINT_PARAMETER_MAX_RESULTS = "maxResults";
     private static final String GOOGLE_CALENDAR_HEADER_KEY = "Authorization";
     private static final String GOOGLE_CALENDAR_HEADER_VALUE_UNCLEAN = "Bearer %s";
@@ -40,7 +40,7 @@ public class EventsCollector {
         return urlConnection;
     }
 
-    public List<EventVo> extractEvents(HttpURLConnection urlConnection) throws IOException {
+    public List<EventVo> extractEvents(HttpURLConnection urlConnection) {
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(urlConnection.getInputStream()))) {
 
@@ -53,6 +53,11 @@ public class EventsCollector {
             }
 
             return parseEvents(response.toString());
+        }catch(IOException e) {
+
+            System.out.format("[ERROR] %s", e);
+
+            return null;
         }
     }
 

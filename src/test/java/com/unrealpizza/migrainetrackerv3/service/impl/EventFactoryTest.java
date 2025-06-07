@@ -1,9 +1,13 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
+import com.unrealpizza.migrainetrackerv3.model.impl.DurationRequestVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.MigraineEventRequestVo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 class EventFactoryTest {
 
@@ -11,11 +15,18 @@ class EventFactoryTest {
     void createEvent() {
 
         // given
+        DurationRequestVo durationRequest = new DurationRequestVo();
+        durationRequest.setStart("10");
+        durationRequest.setEnd("17");
+
+        List<DurationRequestVo> durations = new ArrayList<>();
+        durations.add(durationRequest);
+
         String date = "2023-01-01";
         MigraineEventRequestVo request = new MigraineEventRequestVo();
-        request.setDuration("10h-17h");
+        request.setDuration(durations);
         request.setIntensity("high");
-        request.setSymptoms("noi,lig,vis");
+        request.setSymptoms(new String[]{"noi", "lig", "vis"});
         request.setMedicine("at,st");
         request.setEffectiveness("no,yes");
         request.setAccessToken("[ACCESS_TOKEN]");
@@ -25,6 +36,6 @@ class EventFactoryTest {
         EventVo event = eventFactory.createEvent(date, request);
 
         // then
-        Assertions.assertEquals(event.getDescription(), "{\"duration\":\"10h-17h\",\"intensity\":\"high\",\"symptoms\":\"noi,lig,vis\",\"medicine\":\"at,st\",\"effectiveness\":\"no,yes\",\"accessToken\":\"[ACCESS_TOKEN]\"}");
+        Assertions.assertEquals(event.getDescription(), "{\"duration\":[{\"start\":\"10\",\"end\":\"17\"}],\"intensity\":\"high\",\"symptoms\":[\"noi\",\"lig\",\"vis\"],\"medicine\":\"at,st\",\"effectiveness\":\"no,yes\",\"accessToken\":\"[ACCESS_TOKEN]\"}");
     }
 }

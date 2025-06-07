@@ -35,20 +35,22 @@ public class EventDetailFilter {
         String intensityFilter = filters.get("intensity");
         String symptomsFilter = filters.get("symptoms");
         String medicinesFilter = filters.get("medicines");
+        String midasFilter = filters.get("midas");
 
-        if(applyFilters(startDateFilter, endDateFilter, durationFilter, intensityFilter, symptomsFilter, medicinesFilter)) {
+        if(applyFilters(startDateFilter, endDateFilter, durationFilter, intensityFilter, symptomsFilter, medicinesFilter, midasFilter)) {
 
             filteredEvents.add(event);
         }
     }
 
-    private boolean applyFilters(String startDateFilter, String endDateFilter, String durationFilter, String intensityFilter, String symptomsFilter, String medicinesFilter) {
+    private boolean applyFilters(String startDateFilter, String endDateFilter, String durationFilter, String intensityFilter, String symptomsFilter, String medicinesFilter, String midasFilter) {
 
         return ((startDateFilter == null && endDateFilter == null) || filterDate(startDateFilter, endDateFilter)) &&
                 (durationFilter == null || filterDuration(durationFilter)) &&
                 (intensityFilter == null || filterIntensity(intensityFilter)) &&
                 (symptomsFilter == null || filterSymptoms(symptomsFilter)) &&
-                (medicinesFilter == null || filterMedicines(medicinesFilter));
+                (medicinesFilter == null || filterMedicines(medicinesFilter)) &&
+                (midasFilter == null || filterMidasCriteria(midasFilter));
     }
 
     private boolean filterDate(String startDate, String endDate) {
@@ -74,7 +76,7 @@ public class EventDetailFilter {
     private boolean filterDuration(String filter) {
 
         String eventDescription = event.getDescription();
-        int duration = EventDetailCollector.collectDurationOfEvent(eventDescription);
+        double duration = EventDetailCollector.collectDurationOfEvent(eventDescription);
 
         return (isNumeric(filter) && duration <= Integer.parseInt(filter));
     }
@@ -85,7 +87,7 @@ public class EventDetailFilter {
         String eventDescription = event.getDescription();
         String intensity = EventDetailCollector.collectIntensityOfEvent(eventDescription);
 
-        return filter.equalsIgnoreCase(intensity) || filter.equalsIgnoreCase("all");
+        return filter.equalsIgnoreCase(intensity);
     }
 
     private boolean filterSymptoms(String filter) {
@@ -94,7 +96,7 @@ public class EventDetailFilter {
         List<String> symptoms = EventDetailCollector.collectSymptomsOfEvent(eventDescription);
         List<String> filterSymptoms = Arrays.asList(filter.split(","));
 
-        return new HashSet<>(symptoms).containsAll(filterSymptoms);
+        return symptoms.stream().anyMatch(filterSymptoms::contains);
     }
 
     private boolean filterMedicines(String filter) {
@@ -103,7 +105,16 @@ public class EventDetailFilter {
         List<String> medicines = EventDetailCollector.collectMedicinesOfEvent(eventDescription);
         List<String> filterMedicines = Arrays.asList(filter.split(","));
 
-        return new HashSet<>(medicines).containsAll(filterMedicines);
+        return medicines.stream().anyMatch(filterMedicines::contains);
+    }
+
+    private boolean filterMidasCriteria(String filter) {
+
+        String eventDescription = event.getDescription();
+        List<String> midasCriteria = EventDetailCollector.collectMidasCriteriaOfEvent(eventDescription);
+        List<String> filterMidasCriteria = Arrays.asList(filter.split(","));
+
+        return midasCriteria.stream().anyMatch(filterMidasCriteria::contains);
     }
 
     private static boolean isNumeric(String str) {
