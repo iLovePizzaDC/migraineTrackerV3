@@ -37,7 +37,7 @@ public class MidasScoreController {
             LocalDate today = LocalDate.now();
             YearMonth currentMonth = YearMonth.from(today);
 
-            LocalDate startDate = currentMonth.minusMonths(4).atDay(1);
+            LocalDate startDate = currentMonth.minusMonths(3).atDay(1);
             LocalDate endDate = currentMonth.minusMonths(1).atEndOfMonth();
 
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
