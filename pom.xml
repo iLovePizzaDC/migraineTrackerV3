@@ -11,7 +11,7 @@
     <groupId>com.unrealpizza</groupId>
     <artifactId>migraineTrackerV3</artifactId>
     <version>0.0.1</version>
-    <packaging>war</packaging>
+    <packaging>jar</packaging>
     <name>migraineTrackerV3</name>
     <description>migraineTrackerV3</description>
     <properties>
@@ -35,6 +35,10 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>
         <dependency>
             <groupId>com.google.code.gson</groupId>

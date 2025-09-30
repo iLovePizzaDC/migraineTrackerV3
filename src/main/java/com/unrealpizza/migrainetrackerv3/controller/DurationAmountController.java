@@ -2,30 +2,36 @@ package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.service.impl.DurationCountService;
-import com.unrealpizza.migrainetrackerv3.service.impl.EventFilterService;
+import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
+@RequestMapping("/api")
 public class DurationAmountController {
+    private final GoogleCalendarService googleCalendarService;
+
+    public DurationAmountController(GoogleCalendarService googleCalendarService) {
+        this.googleCalendarService = googleCalendarService;
+    }
 
     @GetMapping("DurationAmount")
     public double getDurationAmount(
             @RequestParam String accessToken,
             @RequestParam(required = false) String filter) {
+        List<EventVo> events = googleCalendarService.collectEvents(accessToken);
+        EventFilter eventFilter;
 
-        List<EventVo> events = GoogleCalendarService.collectEvents(accessToken);
-        EventFilterService eventFilterService;
+        eventFilter = (filter == null)
+                ? new EventFilter(events)
+                : new EventFilter(events, filter);
 
-        eventFilterService = (filter == null)
-                ? new EventFilterService(events)
-                : new EventFilterService(events, filter);
-
-        List<EventVo> filteredEvents = eventFilterService.filterMigraineEvents();
+        List<EventVo> filteredEvents = eventFilter.filterMigraineEvents();
         DurationCountService durationCountService = new DurationCountService(filteredEvents);
 
         return durationCountService.countDuration();

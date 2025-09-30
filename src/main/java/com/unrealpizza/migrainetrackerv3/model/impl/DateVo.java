@@ -9,25 +9,21 @@ public class DateVo implements Date {
 
     @Override
     public String getDate() {
-
         return date;
     }
 
     @Override
     public void setDate(String date) {
-
         this.date = date;
     }
 
     @Override
     public String getTimeZone() {
-
         return timeZone;
     }
 
     @Override
     public void setTimeZone(String timeZone) {
-
         this.timeZone = timeZone;
     }
 }
