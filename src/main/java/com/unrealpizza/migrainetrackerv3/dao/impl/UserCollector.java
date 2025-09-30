@@ -1,132 +1,66 @@
 package com.unrealpizza.migrainetrackerv3.dao.impl;
 
 import com.unrealpizza.migrainetrackerv3.model.impl.DbUserVo;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
 
-import java.sql.*;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+@Repository
 public class UserCollector {
-
-    private static final String DB_URL = "jdbc:mariadb://localhost:3306/MigraineTracker";
-    private static final String DB_USER = "admin";
-    private static final String DB_PASSWORD = "alHi5921niBe";
-    private final String GOOGLE_USER_ID;
     private static final Logger LOGGER = Logger.getLogger(UserCollector.class.getName());
+    private final JdbcTemplate jdbcTemplate;
 
-    public UserCollector(String googleUserId) {
-
-        this.GOOGLE_USER_ID = googleUserId;
+    public UserCollector(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
-    public DbUserVo getUser() {
+    private static final RowMapper<DbUserVo> USER_ROW_MAPPER = (rs, rowNum) ->
+        new DbUserVo(
+            rs.getInt("user_id"),
+            rs.getString("google_user_id"),
+            rs.getString("email"),
+            rs.getString("last_name"),
+            rs.getString("first_name"),
+            rs.getDate("user_created_date"),
+            rs.getDate("last_login_date")
+        );
 
+    public Optional<DbUserVo> getUser(String googleUserId) {
         String sql = "SELECT * FROM users WHERE google_user_id = ?";
-
-        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-
-            statement.setString(1, GOOGLE_USER_ID);
-
-            LOGGER.log(Level.INFO, "Executing query to fetch user details for google_user_id: {0}", GOOGLE_USER_ID);
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-
-                if (resultSet.next()) {
-
-                    LOGGER.log(Level.INFO, "User found for google_user_id: {0}", GOOGLE_USER_ID);
-
-                    return new DbUserVo(
-                            resultSet.getInt("user_id"),
-                            resultSet.getString("google_user_id"),
-                            resultSet.getString("email"),
-                            resultSet.getString("last_name"),
-                            resultSet.getString("first_name"),
-                            resultSet.getDate("user_created_date"),
-                            resultSet.getDate("last_login_date")
-                    );
-                } else {
-
-                    LOGGER.log(Level.WARNING, "No user found for google_user_id: {0}", GOOGLE_USER_ID);
-                }
-            }
-        } catch (SQLException e) {
-
-            LOGGER.log(Level.SEVERE, "Error occurred while fetching user details for google_user_id: " + GOOGLE_USER_ID, e);
-
-            throw new RuntimeException("Error fetching user details", e);
+        try {
+            DbUserVo user = jdbcTemplate.queryForObject(sql, USER_ROW_MAPPER, googleUserId);
+            return Optional.ofNullable(user);
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "No user found for google_user_id: {0}", googleUserId);
+            return Optional.empty();
         }
-
-        return null;
     }
 
-    public Integer getUserIdByGoogleUserId() {
-
+    public Optional<Integer> getUserIdByGoogleUserId(String googleUserId) {
         String sql = "SELECT user_id FROM users WHERE google_user_id = ?";
-
-        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-             PreparedStatement pstmt = connection.prepareStatement(sql)) {
-
-            pstmt.setString(1, GOOGLE_USER_ID);
-
-            LOGGER.log(Level.INFO, "Executing query to fetch user_id for google_user_id: {0}", GOOGLE_USER_ID);
-
-            try (ResultSet rs = pstmt.executeQuery()) {
-
-                if (rs.next()) {
-
-                    int userId = rs.getInt("user_id");
-
-                    LOGGER.log(Level.INFO, "User ID {0} found for google_user_id: {1}", new Object[]{userId, GOOGLE_USER_ID});
-
-                    return userId;
-                } else {
-
-                    LOGGER.log(Level.WARNING, "No user ID found for google_user_id: {0}", GOOGLE_USER_ID);
-                }
-            }
-        } catch (SQLException e) {
-
-            LOGGER.log(Level.SEVERE, "Error occurred while fetching user ID for google_user_id: " + GOOGLE_USER_ID, e);
-
-            throw new RuntimeException("Error fetching user ID", e);
+        try {
+            Integer userId = jdbcTemplate.queryForObject(sql, Integer.class, googleUserId);
+            return Optional.ofNullable(userId);
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "No user ID found for google_user_id: {0}", googleUserId);
+            return Optional.empty();
         }
-
-        return null;
     }
 
-    public boolean getPremiumStatus() {
-
+    public boolean getPremiumStatus(String googleUserId) {
         String sql = "SELECT is_premium_active FROM users WHERE google_user_id = ?";
-
-        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-             PreparedStatement pstmt = connection.prepareStatement(sql)) {
-
-            pstmt.setString(1, GOOGLE_USER_ID);
-
-            LOGGER.log(Level.INFO, "Executing query to fetch premium status for google_user_id: {0}", GOOGLE_USER_ID);
-
-            try (ResultSet rs = pstmt.executeQuery()) {
-
-                if (rs.next()) {
-
-                    boolean hasPremium = rs.getBoolean("is_premium_active");
-
-                    LOGGER.log(Level.INFO, "Premium status for google_user_id: {0} is {1}", new Object[]{GOOGLE_USER_ID, hasPremium});
-
-                    return hasPremium;
-                } else {
-
-                    LOGGER.log(Level.WARNING, "No premium status found for google_user_id: {0}", GOOGLE_USER_ID);
-                }
-            }
-        } catch (SQLException e) {
-
-            LOGGER.log(Level.SEVERE, "Error occurred while fetching premium status for google_user_id: " + GOOGLE_USER_ID, e);
-
-            throw new RuntimeException("Error fetching premium status", e);
+        try {
+            Boolean isPremium = jdbcTemplate.queryForObject(sql, Boolean.class, googleUserId);
+            return Boolean.TRUE.equals(isPremium);
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "No premium status found for google_user_id: {0}", googleUserId);
+            return false;
         }
-
-        return false;
     }
 }

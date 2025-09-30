@@ -2,6 +2,8 @@ package com.unrealpizza.migrainetrackerv3.dao.impl;
 
 import com.google.gson.*;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -10,51 +12,42 @@ import java.net.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class EventsCollector {
+    @Value("${google.calendar.api-key}")
+    private String googleCalendarApiKey;
 
-    private static final String API_KEY = "AIzaSyD2kb-qITQ1nSAJh4jE6c4weFsgnML8jZI";
-    private static final String ENDPOINT_PARAMETER_MAX_RESULTS = "maxResults";
-    private static final String GOOGLE_CALENDAR_HEADER_KEY = "Authorization";
-    private static final String GOOGLE_CALENDAR_HEADER_VALUE_UNCLEAN = "Bearer %s";
+    @Value("${google.calendar.max-results.key}")
+    private String maxResultsKey;
 
-    private final String accessToken;
-    private final String endpoint;
-    private final String maxResults;
+    @Value("${google.calendar.oauth-header.key}")
+    private String oauthHeaderKey;
 
-    public EventsCollector(String accessToken, String endpoint, String maxResults) {
+    @Value("${google.calendar.oauth-header.value}")
+    private String oauthHeaderValueUnclean;
 
-        this.accessToken = accessToken;
-        this.endpoint = endpoint;
-        this.maxResults = maxResults;
-    }
-
-    public HttpURLConnection generateHttpUrlConnection() throws IOException, URISyntaxException {
-
-        String uriString = String.format(endpoint, API_KEY);
-        String parsedUrl = addUrlParameter(uriString, ENDPOINT_PARAMETER_MAX_RESULTS, maxResults);
+    public HttpURLConnection generateHttpUrlConnection(String endpoint, String maxResults, String accessToken) throws IOException, URISyntaxException {
+        String uriString = String.format(endpoint, googleCalendarApiKey);
+        String parsedUrl = addUrlParameter(uriString, maxResultsKey, maxResults);
         URI uri = new URI(parsedUrl);
         HttpURLConnection urlConnection = (HttpURLConnection) uri.toURL().openConnection();
         urlConnection.setRequestMethod("GET");
-        urlConnection.setRequestProperty(GOOGLE_CALENDAR_HEADER_KEY, String.format(GOOGLE_CALENDAR_HEADER_VALUE_UNCLEAN, accessToken));
+        urlConnection.setRequestProperty(oauthHeaderKey, String.format(oauthHeaderValueUnclean, accessToken));
 
         return urlConnection;
     }
 
     public List<EventVo> extractEvents(HttpURLConnection urlConnection) {
-
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(urlConnection.getInputStream()))) {
-
             StringBuilder response = new StringBuilder();
             String line;
 
             while ((line = reader.readLine()) != null) {
-
                 response.append(line);
             }
 
             return parseEvents(response.toString());
         }catch(IOException e) {
-
             System.out.format("[ERROR] %s", e);
 
             return null;
@@ -62,19 +55,18 @@ public class EventsCollector {
     }
 
     private String addUrlParameter(String url, String key, String value) {
-
-        return String.format("%s&%s=%s", url, key, value);
+        return url.contains("?")
+                ? String.format("%s&%s=%s", url, key, value)
+                : String.format("%s?%s=%s", url, key, value);
     }
 
     private static List<EventVo> parseEvents(String events) {
-
         JsonObject eventsObject = JsonParser.parseString(events).getAsJsonObject();
         JsonArray eventItems = eventsObject.getAsJsonArray("items");
         List<EventVo> eventVos = new ArrayList<>();
         Gson gson = new Gson();
 
         for (JsonElement eventElement : eventItems) {
-
             EventVo event = gson.fromJson(eventElement, EventVo.class);
             eventVos.add(event);
         }

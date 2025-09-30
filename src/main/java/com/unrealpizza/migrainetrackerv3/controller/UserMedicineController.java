@@ -9,14 +9,17 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@RequestMapping("/api")
 public class UserMedicineController {
+    private final UserMedicineService userMedicineService;
+
+    public UserMedicineController(UserMedicineService userMedicineService) {
+        this.userMedicineService = userMedicineService;
+    }
 
     @GetMapping("UserMedicine")
     public List<MedicineVo> getUserMedicine(@RequestParam String googleUserId) {
-
-        UserMedicineService userMedicineService = new UserMedicineService(googleUserId);
-
-        return userMedicineService.collectMedicine();
+        return userMedicineService.collectMedicine(googleUserId);
     }
 
     @PostMapping("UserMedicine")
@@ -24,9 +27,7 @@ public class UserMedicineController {
                                                    @RequestParam String name,
                                                    @RequestParam String abbreviation,
                                                    @RequestParam String type) {
-
-        UserMedicineService userMedicineService = new UserMedicineService(googleUserId);
-        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type);
+        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type, googleUserId);
 
         if(isMedicineInserted) {
 
@@ -39,10 +40,7 @@ public class UserMedicineController {
 
     @DeleteMapping("UserMedicine")
     public void deleteUserMedicine(@RequestBody String googleUserId,
-                                   @RequestParam String name,
                                    @RequestParam String abbreviation){
-
-        UserMedicineService userMedicineService = new UserMedicineService(googleUserId);
-        userMedicineService.deleteMedicine(name, abbreviation);
+        userMedicineService.deleteMedicine(abbreviation, googleUserId);
     }
 }
