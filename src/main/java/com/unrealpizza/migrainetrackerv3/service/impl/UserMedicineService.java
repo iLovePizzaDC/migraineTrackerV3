@@ -18,14 +18,15 @@ public class UserMedicineService {
     }
 
     public boolean insertMedicine(String name, String abbreviation, String type, String googleUserId) {
-        Integer medicineId = medicineConnector.getMedicineIdIfExists(name, abbreviation, type);
+        String abbreviationLowerCase = abbreviation.toLowerCase();
+        Integer medicineId = medicineConnector.getMedicineIdIfExists(name, abbreviationLowerCase, type);
 
         if (medicineId == null) {
             return false;
         }
 
         if (medicineId == 0) {
-            medicineId = medicineConnector.insertMedicine(name, abbreviation, type);
+            medicineId = medicineConnector.insertMedicine(name, abbreviationLowerCase, type);
         }
 
         userMedicineConnector.updateUserMedicines(medicineId, googleUserId);
@@ -34,7 +35,8 @@ public class UserMedicineService {
     }
 
     public void deleteMedicine(String abbreviation, String googleUserId) {
-        Integer medicineId = medicineConnector.getMedicineIdByAbbreviation(abbreviation);
+        String abbreviationLowerCase = abbreviation.toLowerCase();
+        Integer medicineId = medicineConnector.getMedicineIdByAbbreviation(abbreviationLowerCase);
 
         if (medicineId != null && medicineId > 0) {
             userMedicineConnector.deleteUserMedicine(medicineId, googleUserId);
