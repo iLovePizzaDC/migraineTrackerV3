@@ -5,6 +5,8 @@ import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @RestController
@@ -24,9 +26,12 @@ public class MigraineAmountController {
         List<EventVo> events = googleCalendarService.collectEvents(accessToken);
         EventFilter eventFilter;
 
-        eventFilter = (filter == null)
-                ? new EventFilter(events)
-                : new EventFilter(events, filter);
+        if (filter == null) {
+            eventFilter = new EventFilter(events);
+        } else {
+            String decodedFilter = URLDecoder.decode(filter, StandardCharsets.UTF_8);
+            eventFilter = new EventFilter(events, decodedFilter);
+        }
 
         List<EventVo> filteredEvents = eventFilter.filterMigraineEvents();
 
