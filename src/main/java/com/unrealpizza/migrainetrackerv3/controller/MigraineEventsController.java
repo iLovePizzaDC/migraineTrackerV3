@@ -4,6 +4,8 @@ import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.MigraineEventRequestVo;
 import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URLDecoder;
@@ -26,7 +28,6 @@ public class MigraineEventsController {
     public List<EventVo> getMigraineEvents(
             @RequestParam String accessToken,
             @RequestParam(required = false) String filter) {
-
         List<EventVo> events = googleCalendarService.collectEvents(accessToken);
         EventFilter eventFilter;
 
@@ -41,25 +42,24 @@ public class MigraineEventsController {
     }
 
     @PostMapping("MigraineEvent")
-    public void postMigraineEvent(
+    public ResponseEntity<EventVo> postMigraineEvent(
             @RequestBody MigraineEventRequestVo migraineEventRequest,
             @RequestParam String date,
             @RequestParam String accessToken) {
-
         List<EventVo> events = googleCalendarService.collectEvents(accessToken);
-
         String filter = String.format("{startDate:\"%s\",endDate:\"%s\"}", date, date);
-
         EventFilter eventFilter = new EventFilter(events, filter);
         List<EventVo> foundEvents = eventFilter.filterMigraineEvents();
 
         if(!foundEvents.isEmpty()) {
-
             String eventId = foundEvents.get(0).getId();
-
             googleCalendarService.removeEvent(eventId, accessToken);
         }
 
-        googleCalendarService.insertEvent(migraineEventRequest, date, accessToken);
+        EventVo createdEvent = googleCalendarService.insertEvent(migraineEventRequest, date, accessToken);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(createdEvent);
     }
 }

@@ -17,8 +17,11 @@ import java.util.logging.Logger;
 
 @Service
 public class GoogleCalendarService {
-    @Value("${google.calendar.endpoint}")
-    private String googleCalendarEndpoint;
+    @Value("${google.calendar.endpoint.post}")
+    private String googleCalendarListEndpoint;
+
+    @Value("${google.calendar.endpoint.get}")
+    private String googleCalendarInsertEndpoint;
 
     @Value("${google.calendar.max-results.value}")
     private String googleCalendarMaxResults;
@@ -38,7 +41,7 @@ public class GoogleCalendarService {
         List<EventVo> eventList;
 
         try {
-            HttpURLConnection urlConnection = eventsCollector.generateHttpUrlConnection(googleCalendarEndpoint, googleCalendarMaxResults, accessToken);
+            HttpURLConnection urlConnection = eventsCollector.generateHttpUrlConnection(googleCalendarListEndpoint, googleCalendarMaxResults, accessToken);
             eventList = eventsCollector.extractEvents(urlConnection);
             urlConnection.disconnect();
         } catch (IOException | URISyntaxException e) {
@@ -48,13 +51,22 @@ public class GoogleCalendarService {
         return eventList;
     }
 
-    public void insertEvent(MigraineEventRequestVo migraineEventRequest, String date, String accessToken) {
+    public EventVo insertEvent(MigraineEventRequestVo migraineEventRequest, String date, String accessToken) {
         EventEditorService eventEditorService = new EventEditorService(migraineEventRequest, date);
         EventVo event = eventEditorService.generateInsertEvent();
 
         try {
-            HttpURLConnection urlConnection = eventInserter.generateHttpUrlConnection(googleCalendarEndpoint, accessToken);
+            HttpURLConnection urlConnection = eventInserter.generateHttpUrlConnection(googleCalendarInsertEndpoint, accessToken);
             eventInserter.sendEvent(event, urlConnection);
+
+            int responseCode = urlConnection.getResponseCode();
+            StringBuilder response = eventInserter.retrieveResponse(urlConnection);
+
+            if (responseCode >= 200 && responseCode < 300) {
+                return event;
+            } else {
+                throw new RuntimeException("Error while posting event: " + response);
+            }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -62,8 +74,7 @@ public class GoogleCalendarService {
 
     public void removeEvent(String eventId, String accessToken) {
         try {
-            String endpoint = googleCalendarEndpoint.replace("?key=%s", "");
-            HttpURLConnection urlConnection = eventRemover.generateHttpUrlConnection(endpoint, eventId, accessToken);
+            HttpURLConnection urlConnection = eventRemover.generateHttpUrlConnection(googleCalendarInsertEndpoint, eventId, accessToken);
 
             int responseCode = urlConnection.getResponseCode();
             if (responseCode == 204) {
