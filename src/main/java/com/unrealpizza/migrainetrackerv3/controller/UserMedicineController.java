@@ -13,6 +13,10 @@ import java.util.List;
 public class UserMedicineController {
     private final UserMedicineService userMedicineService;
 
+    public static class UserMedicineRequest {
+        public String googleUserId;
+    }
+
     public UserMedicineController(UserMedicineService userMedicineService) {
         this.userMedicineService = userMedicineService;
     }
@@ -23,11 +27,11 @@ public class UserMedicineController {
     }
 
     @PostMapping("UserMedicine")
-    public ResponseEntity<String> postUserMedicine(@RequestBody String googleUserId,
+    public ResponseEntity<String> postUserMedicine(@RequestBody UserMedicineRequest request,
                                                    @RequestParam String name,
                                                    @RequestParam String abbreviation,
                                                    @RequestParam String type) {
-        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type, googleUserId);
+        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type, request.googleUserId);
 
         if(isMedicineInserted) {
 
@@ -39,8 +43,8 @@ public class UserMedicineController {
     }
 
     @DeleteMapping("UserMedicine")
-    public void deleteUserMedicine(@RequestBody String googleUserId,
+    public void deleteUserMedicine(@RequestBody UserMedicineRequest request,
                                    @RequestParam String abbreviation){
-        userMedicineService.deleteMedicine(abbreviation, googleUserId);
+        userMedicineService.deleteMedicine(abbreviation, request.googleUserId);
     }
 }

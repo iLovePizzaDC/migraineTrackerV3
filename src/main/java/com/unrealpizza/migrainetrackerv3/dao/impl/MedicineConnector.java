@@ -52,7 +52,7 @@ public class MedicineConnector {
     }
 
     public Integer getMedicineIdIfExists(String name, String abbreviation, String type) {
-        String sql = "SELECT medicine_id, name, type FROM medicines WHERE abbreviation = ?";
+        String sql = "SELECT medicine_id, name, abbreviation, type FROM medicines WHERE abbreviation = ?";
 
         List<MedicineVo> medicines = jdbcTemplate.query(sql,
                 (rs, rowNum) -> {
