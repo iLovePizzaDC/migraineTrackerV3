@@ -11,21 +11,25 @@ import java.util.Optional;
 public class UserController {
     private final UserService userService;
 
+    public static class UserRequest {
+        public String googleUserId;
+    }
+
     public UserController(UserService userService) {
         this.userService = userService;
     }
 
     @GetMapping("User")
-    public Optional<DbUserVo> getUser(@RequestBody String googleUserId) {
-        return userService.collectUser(googleUserId);
+    public Optional<DbUserVo> getUser(@RequestBody UserRequest request) {
+        return userService.collectUser(request.googleUserId);
     }
 
     @PostMapping("User")
-    public void postUser(@RequestBody String googleUserId,
+    public void postUser(@RequestBody UserRequest request,
                          @RequestParam (required=false) String email,
                          @RequestParam (required=false) String lastName,
                          @RequestParam (required=false) String firstName) {
-        userService.updateUser(googleUserId, email, lastName, firstName);
+        userService.updateUser(request.googleUserId, email, lastName, firstName);
     }
 
     @GetMapping("PremiumUser")
@@ -34,7 +38,7 @@ public class UserController {
     }
 
     @PostMapping("PremiumUser")
-    public void postPremiumUser(@RequestBody String googleUserId) {
-        userService.togglePremium(googleUserId);
+    public void postPremiumUser(@RequestBody UserRequest request) {
+        userService.togglePremium(request.googleUserId);
     }
 }
