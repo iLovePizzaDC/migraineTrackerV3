@@ -24,8 +24,8 @@ class EventFilterTest {
         eventList.add(event2.getEvent());
 
         // when
-        EventFilter eventFilter = new EventFilter(eventList);
-        List<EventVo> actual = eventFilter.filterMigraineEvents();
+        EventFilter EventFilter = new EventFilter(eventList);
+        List<EventVo> actual = EventFilter.filterMigraineEvents();
 
         // then
         Assertions.assertEquals(3, actual.size());
@@ -45,8 +45,8 @@ class EventFilterTest {
         eventList.add(event2.getEvent());
 
         // when
-        EventFilter eventFilter = new EventFilter(eventList);
-        List<EventVo> actual = eventFilter.filterMigraineEvents();
+        EventFilter EventFilter = new EventFilter(eventList);
+        List<EventVo> actual = EventFilter.filterMigraineEvents();
 
         // then
         Assertions.assertEquals(2, actual.size());
@@ -68,8 +68,8 @@ class EventFilterTest {
         eventList.add(event3.getEvent());
 
         // when
-        EventFilter eventFilter = new EventFilter(eventList, "{\"medicines\": \"at\"}");
-        List<EventVo> actual = eventFilter.filterMigraineEvents();
+        EventFilter EventFilter = new EventFilter(eventList, "{\"medicines\": \"at\"}");
+        List<EventVo> actual = EventFilter.filterMigraineEvents();
 
         // then
         Assertions.assertEquals(3, actual.size());
@@ -91,8 +91,8 @@ class EventFilterTest {
         eventList.add(event3.getEvent());
 
         // when
-        EventFilter eventFilter = new EventFilter(eventList, "{\"medicines\": \"at,zt-smt\"}");
-        List<EventVo> actual = eventFilter.filterMigraineEvents();
+        EventFilter EventFilter = new EventFilter(eventList, "{\"medicines\": \"at,zt-smt\"}");
+        List<EventVo> actual = EventFilter.filterMigraineEvents();
 
         // then
         Assertions.assertEquals(3, actual.size());
@@ -114,8 +114,8 @@ class EventFilterTest {
         eventList.add(event3.getEvent());
 
         // when
-        EventFilter eventFilter = new EventFilter(eventList, "{\"intensity\": \"medium\"}");
-        List<EventVo> actual = eventFilter.filterMigraineEvents();
+        EventFilter EventFilter = new EventFilter(eventList, "{\"intensity\": \"medium\"}");
+        List<EventVo> actual = EventFilter.filterMigraineEvents();
 
         // then
         Assertions.assertEquals(2, actual.size());
@@ -137,8 +137,8 @@ class EventFilterTest {
         eventList.add(event3.getEvent());
 
         // when
-        EventFilter eventFilter = new EventFilter(eventList, "{\"symptoms\": \"vom\"}");
-        List<EventVo> actual = eventFilter.filterMigraineEvents();
+        EventFilter EventFilter = new EventFilter(eventList, "{\"symptoms\": \"vom\"}");
+        List<EventVo> actual = EventFilter.filterMigraineEvents();
 
         // then
         Assertions.assertEquals(2, actual.size());
@@ -160,8 +160,8 @@ class EventFilterTest {
         eventList.add(event3.getEvent());
 
         // when
-        EventFilter eventFilter = new EventFilter(eventList, "{\"symptoms\": \"nau,vom\"}");
-        List<EventVo> actual = eventFilter.filterMigraineEvents();
+        EventFilter EventFilter = new EventFilter(eventList, "{\"symptoms\": \"nau,vom\"}");
+        List<EventVo> actual = EventFilter.filterMigraineEvents();
 
         // then
         Assertions.assertEquals(3, actual.size());
@@ -183,8 +183,8 @@ class EventFilterTest {
         eventList.add(event3.getEvent());
 
         // when
-        EventFilter eventFilter = new EventFilter(eventList, "{\"startDate\": \"2023-01-01\", \"endDate\": \"2023-01-02\"}");
-        List<EventVo> actual = eventFilter.filterMigraineEvents();
+        EventFilter EventFilter = new EventFilter(eventList, "{\"startDate\": \"2023-01-01\", \"endDate\": \"2023-01-02\"}");
+        List<EventVo> actual = EventFilter.filterMigraineEvents();
 
         // then
         Assertions.assertEquals(2, actual.size());
