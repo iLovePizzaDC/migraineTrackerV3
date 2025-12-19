@@ -4,6 +4,7 @@ import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.MigraineEventRequestVo;
 import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
+import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,18 +17,31 @@ import java.util.List;
 @RequestMapping("/api")
 public class MigraineEventsController {
     private final GoogleCalendarService googleCalendarService;
+    private final SessionService sessionService;
 
-    public MigraineEventsController(GoogleCalendarService googleCalendarService) {
+    public MigraineEventsController(GoogleCalendarService googleCalendarService, SessionService sessionService) {
         this.googleCalendarService = googleCalendarService;
+        this.sessionService = sessionService;
     }
 
     /**
      * e.g. localhost:8080?accessToken=[TOKEN]&filter={startDate:"2024-03-14",endDate:"2024-05-26",symptoms:"vom"}
      */
     @GetMapping("MigraineEvents")
-    public List<EventVo> getMigraineEvents(
-            @RequestParam String accessToken,
+    public ResponseEntity<?> getMigraineEvents(
+            @CookieValue(value = "MT_session", required = false) String sessionId,
             @RequestParam(required = false) String filter) {
+        if (sessionId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        var tokens = sessionService.get(sessionId);
+
+        if (tokens == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        String accessToken = tokens.accessToken();
         List<EventVo> events = googleCalendarService.collectEvents(accessToken);
         EventFilter eventFilter;
 
@@ -38,14 +52,25 @@ public class MigraineEventsController {
             eventFilter = new EventFilter(events, decodedFilter);
         }
 
-        return eventFilter.filterMigraineEvents();
+        return ResponseEntity.ok(eventFilter.filterMigraineEvents());
     }
 
     @PostMapping("MigraineEvent")
     public ResponseEntity<EventVo> postMigraineEvent(
             @RequestBody MigraineEventRequestVo migraineEventRequest,
             @RequestParam String date,
-            @RequestParam String accessToken) {
+            @CookieValue(value = "MT_session", required = false) String sessionId) {
+        if (sessionId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        var tokens = sessionService.get(sessionId);
+
+        if (tokens == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        String accessToken = tokens.accessToken();
         List<EventVo> events = googleCalendarService.collectEvents(accessToken);
         String filter = String.format("{startDate:\"%s\",endDate:\"%s\"}", date, date);
         EventFilter eventFilter = new EventFilter(events, filter);

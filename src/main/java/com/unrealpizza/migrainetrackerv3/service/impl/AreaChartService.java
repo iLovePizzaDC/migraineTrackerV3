@@ -34,9 +34,9 @@ public class AreaChartService {
         List<EventVo> events = filterEventsIn(base, interval);
 
         int result = switch (type) {
-            case HEADACHE -> events.size();
-            case CLOCK -> (int) Math.round(new DurationCountService(events).countDuration());
-            case PILL -> new MedicineCountService(events).countMedicine();
+            case MIGRAINE -> events.size();
+            case DURATION -> (int) Math.round(new DurationCountService(events).countDuration());
+            case MEDICINE -> new MedicineCountService(events).countMedicine();
             case MOH -> countMoh(events);
         };
 
@@ -56,6 +56,7 @@ public class AreaChartService {
                 .toList();
     }
 
+    // TODO not dynamically medicines filter should filter user medicines with type painkiller or migraine-painkiller
     private int countMoh(List<EventVo> events) {
         String mohMedicines = URLDecoder.decode(
                 "{medicines:\"st,at,zt-smt,mmz-trpf,et-fta\"}", StandardCharsets.UTF_8

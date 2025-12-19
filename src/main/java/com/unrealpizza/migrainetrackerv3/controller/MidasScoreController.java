@@ -3,10 +3,10 @@ package com.unrealpizza.migrainetrackerv3.controller;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -18,14 +18,27 @@ import java.util.List;
 @RequestMapping("/api")
 public class MidasScoreController {
     private final GoogleCalendarService googleCalendarService;
+    private final SessionService sessionService;
 
-    public MidasScoreController(GoogleCalendarService googleCalendarService) {
+    public MidasScoreController(GoogleCalendarService googleCalendarService, SessionService sessionService) {
         this.googleCalendarService = googleCalendarService;
+        this.sessionService = sessionService;
     }
 
     @GetMapping("MidasScore")
-    public int getMedicineAmount(
-            @RequestParam String accessToken) {
+    public ResponseEntity<?> getMedicineAmount(
+            @CookieValue(value = "MT_session", required = false) String sessionId) {
+        if (sessionId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        var tokens = sessionService.get(sessionId);
+
+        if (tokens == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        String accessToken = tokens.accessToken();
         List<EventVo> events = googleCalendarService.collectEvents(accessToken);
         EventFilter eventFilter;
 
@@ -60,6 +73,6 @@ public class MidasScoreController {
             criteriaScores.add(eventsCountMidasCriteria);
         }
 
-        return criteriaScores.stream().mapToInt(Integer::intValue).sum();
+        return ResponseEntity.ok(criteriaScores.stream().mapToInt(Integer::intValue).sum());
     }
 }
