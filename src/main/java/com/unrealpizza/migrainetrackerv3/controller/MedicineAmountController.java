@@ -4,10 +4,10 @@ import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
 import com.unrealpizza.migrainetrackerv3.service.impl.MedicineCountService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -17,15 +17,28 @@ import java.util.List;
 @RequestMapping("/api")
 public class MedicineAmountController {
     private final GoogleCalendarService googleCalendarService;
+    private final SessionService sessionService;
 
-    public MedicineAmountController(GoogleCalendarService googleCalendarService) {
+    public MedicineAmountController(GoogleCalendarService googleCalendarService, SessionService sessionService) {
         this.googleCalendarService = googleCalendarService;
+        this.sessionService = sessionService;
     }
 
     @GetMapping("MedicineAmount")
-    public int getMedicineAmount(
-            @RequestParam String accessToken,
+    public ResponseEntity<?> getMedicineAmount(
+            @CookieValue(value = "MT_session", required = false) String sessionId,
             @RequestParam(required = false) String filter) {
+        if (sessionId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        var tokens = sessionService.get(sessionId);
+
+        if (tokens == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        String accessToken = tokens.accessToken();
         List<EventVo> events = googleCalendarService.collectEvents(accessToken);
         EventFilter eventFilter;
 
@@ -44,6 +57,6 @@ public class MedicineAmountController {
                 ? new MedicineCountService(filteredEvents)
                 : new MedicineCountService(filteredEvents, filter);
 
-        return medicineCountService.countMedicine();
+        return ResponseEntity.ok(medicineCountService.countMedicine());
     }
 }
