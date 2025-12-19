@@ -31,7 +31,7 @@ public class MigraineTrackerV3Application {
             @Override
             public void addCorsMappings(@NonNull CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("http://localhost:8080", "http://localhost:3000", "https://migrainetracker.de")
+                        .allowedOrigins("http://localhost:8080", "http://localhost:3000", "http://localhost:5173", "https://migrainetracker.de")
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "HEAD", "OPTIONS")
                         .allowCredentials(true)
                         .maxAge(3600);
