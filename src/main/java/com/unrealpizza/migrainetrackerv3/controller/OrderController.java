@@ -4,14 +4,20 @@ import com.unrealpizza.migrainetrackerv3.service.impl.OrderService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("/api")
 public class OrderController {
+    private final OrderService orderService;
 
-    @PostMapping("Order")
-    public void postOrder(@RequestBody String googleUserId,
-                          @RequestParam Integer planId,
-                          @RequestParam String subscriptionId) {
+    public OrderController(OrderService orderService) {
+        this.orderService = orderService;
+    }
 
-        OrderService orderService = new OrderService(googleUserId);
-        orderService.insertOrder(planId, subscriptionId);
+    @PostMapping("/order")
+    public String postOrder(@RequestParam String googleUserId,
+                            @RequestParam Integer planId,
+                            @RequestParam String subscriptionId) {
+
+        boolean success = orderService.insertOrder(googleUserId, planId, subscriptionId);
+        return success ? "Order placed successfully" : "User not found";
     }
 }

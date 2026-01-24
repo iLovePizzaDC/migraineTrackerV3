@@ -7,7 +7,6 @@ import com.unrealpizza.migrainetrackerv3.model.impl.UserVo;
 import java.util.List;
 
 public interface Event {
-
     String getKind();
 
     void setKind(String kind);
