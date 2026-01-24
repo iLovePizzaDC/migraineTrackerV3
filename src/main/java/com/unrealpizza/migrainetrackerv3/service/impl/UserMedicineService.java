@@ -3,57 +3,52 @@ package com.unrealpizza.migrainetrackerv3.service.impl;
 import com.unrealpizza.migrainetrackerv3.dao.impl.MedicineConnector;
 import com.unrealpizza.migrainetrackerv3.dao.impl.UserMedicineConnector;
 import com.unrealpizza.migrainetrackerv3.model.impl.MedicineVo;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Service
 public class UserMedicineService {
+    private final MedicineConnector medicineConnector;
+    private final UserMedicineConnector userMedicineConnector;
 
-    private final UserMedicineConnector USER_MEDICINE_CONNECTOR;
-
-    public UserMedicineService(String googleUserId) {
-
-        this.USER_MEDICINE_CONNECTOR = new UserMedicineConnector(googleUserId);
+    public UserMedicineService(MedicineConnector medicineConnector, UserMedicineConnector userMedicineConnector) {
+        this.medicineConnector = medicineConnector;
+        this.userMedicineConnector = userMedicineConnector;
     }
 
-    public boolean insertMedicine(String name, String abbreviation, String type) {
-
-        MedicineConnector medicineConnector = new MedicineConnector(abbreviation, name, type);
-        Integer medicineId = medicineConnector.getMedicineIdIfExists();
+    public boolean insertMedicine(String name, String abbreviation, String type, String googleUserId) {
+        String abbreviationLowerCase = abbreviation.toLowerCase();
+        Integer medicineId = medicineConnector.getMedicineIdIfExists(name, abbreviationLowerCase, type);
 
         if (medicineId == null) {
-
             return false;
         }
 
         if (medicineId == 0) {
-
-            medicineId = medicineConnector.insertMedicine();
+            medicineId = medicineConnector.insertMedicine(name, abbreviationLowerCase, type);
         }
 
-        USER_MEDICINE_CONNECTOR.updateUserMedicines(medicineId);
+        userMedicineConnector.updateUserMedicines(medicineId, googleUserId);
 
         return true;
     }
 
-    public void deleteMedicine(String name, String abbreviation) {
-
-        MedicineConnector medicineConnector = new MedicineConnector(abbreviation, name);
-        Integer medicineId = medicineConnector.getMedicineIdByAbbreviation();
+    public void deleteMedicine(String abbreviation, String googleUserId) {
+        String abbreviationLowerCase = abbreviation.toLowerCase();
+        Integer medicineId = medicineConnector.getMedicineIdByAbbreviation(abbreviationLowerCase);
 
         if (medicineId != null && medicineId > 0) {
-
-            USER_MEDICINE_CONNECTOR.deleteUserMedicine(medicineId);
-            boolean existsMedicineIdInUserMedicines = USER_MEDICINE_CONNECTOR.existsMedicineIdInUserMedicines(medicineId);
+            userMedicineConnector.deleteUserMedicine(medicineId, googleUserId);
+            boolean existsMedicineIdInUserMedicines = userMedicineConnector.existsMedicineIdInUserMedicines(medicineId);
 
             if (!existsMedicineIdInUserMedicines) {
-
                 medicineConnector.deleteMedicine(medicineId);
             }
         }
     }
 
-    public List<MedicineVo> collectMedicine() {
-
-        return USER_MEDICINE_CONNECTOR.collectUserMedicines();
+    public List<MedicineVo> collectMedicine(String googleUserId) {
+        return userMedicineConnector.collectUserMedicines(googleUserId);
     }
 }
