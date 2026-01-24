@@ -1,5 +1,8 @@
 package com.unrealpizza.migrainetrackerv3.dao.impl;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -7,45 +10,41 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
+@Component
 public class EventRemover {
+    @Value("${google.calendar.api-key}")
+    private String googleCalendarApiKey;
 
-    private static final String API_KEY = "REMOVED";
-    private static final String OAUTH_HEADER_KEY = "Authorization";
-    private static final String OAUTH_HEADER_VALUE_UNCLEAN = "Bearer %s";
-    private static final String ACCEPT_HEADER_KEY = "Accept";
-    private static final String MIME_JSON_TYPE = "application/json";
+    @Value("${google.calendar.oauth-header.key}")
+    private String oauthHeaderKey;
 
-    private final String accessToken;
-    private final String endpoint;
+    @Value("${google.calendar.oauth-header.value}")
+    private String oauthHeaderValueUnclean;
 
-    public EventRemover(String accessToken, String endpoint) {
+    @Value("${google.calendar.accept-header.key}")
+    private String acceptHeaderKey;
 
-        this.accessToken = accessToken;
-        this.endpoint = endpoint;
-    }
+    @Value("${google.calendar.mime-json-type}")
+    private String mimeJsonType;
 
-    public HttpURLConnection generateHttpUrlConnection(String eventId) throws IOException {
-
-        URL uri = new URL(String.format(endpoint, API_KEY) + "/" + eventId);
+    public HttpURLConnection generateHttpUrlConnection(String endpoint, String eventId, String accessToken) throws IOException {
+        URL uri = new URL(String.format(endpoint, googleCalendarApiKey) + "/" + eventId);
         HttpURLConnection urlConnection = (HttpURLConnection) uri.openConnection();
         urlConnection.setDoOutput(false);
         urlConnection.setRequestMethod("DELETE");
-        urlConnection.setRequestProperty(OAUTH_HEADER_KEY, String.format(OAUTH_HEADER_VALUE_UNCLEAN, accessToken));
-        urlConnection.setRequestProperty(ACCEPT_HEADER_KEY, MIME_JSON_TYPE);
+        urlConnection.setRequestProperty(oauthHeaderKey, String.format(oauthHeaderValueUnclean, accessToken));
+        urlConnection.setRequestProperty(acceptHeaderKey, mimeJsonType);
 
         return urlConnection;
     }
 
     public String retrieveResponse(HttpURLConnection urlConnection) throws IOException {
-
         try (InputStream inputStream = getInputStream(urlConnection);
                 BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream))) {
-
             StringBuilder jsonResponse = new StringBuilder();
             String text;
 
             while ((text = bufferedReader.readLine()) != null) {
-
                 jsonResponse.append(text);
             }
 
@@ -54,12 +53,9 @@ public class EventRemover {
     }
 
     private InputStream getInputStream(HttpURLConnection urlConnection) throws IOException {
-
         if (200 <= urlConnection.getResponseCode() && urlConnection.getResponseCode() < 300) {
-
             return urlConnection.getInputStream();
         } else {
-
             return urlConnection.getErrorStream();
         }
     }

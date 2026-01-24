@@ -5,74 +5,87 @@ import com.unrealpizza.migrainetrackerv3.dao.impl.EventRemover;
 import com.unrealpizza.migrainetrackerv3.dao.impl.EventsCollector;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.MigraineEventRequestVo;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
+@Service
 public class GoogleCalendarService {
+    @Value("${google.calendar.endpoint.post}")
+    private String googleCalendarListEndpoint;
 
-    public static final String GOOGLE_CALENDAR_ENDPOINT = "https://www.googleapis.com/calendar/v3/calendars/primary/events?key=%s";
-    private static final String GOOGLE_CALENDAR_MAX_RESULTS = "2500";
+    @Value("${google.calendar.endpoint.get}")
+    private String googleCalendarInsertEndpoint;
 
-    public static  List<EventVo> collectEvents(String accessToken){
+    @Value("${google.calendar.max-results.value}")
+    private String googleCalendarMaxResults;
 
+    private static final Logger LOGGER = Logger.getLogger(GoogleCalendarService.class.getName());
+    private final EventsCollector eventsCollector;
+    private final EventInserter eventInserter;
+    private final EventRemover eventRemover;
+
+    public GoogleCalendarService(EventsCollector eventsCollector, EventInserter eventInserter, EventRemover eventRemover) {
+        this.eventsCollector = eventsCollector;
+        this.eventInserter = eventInserter;
+        this.eventRemover = eventRemover;
+    }
+
+    public List<EventVo> collectEvents(String accessToken){
         List<EventVo> eventList;
 
         try {
-
-            EventsCollector eventsCollector = new EventsCollector(accessToken, GOOGLE_CALENDAR_ENDPOINT, GOOGLE_CALENDAR_MAX_RESULTS);
-            HttpURLConnection urlConnection = eventsCollector.generateHttpUrlConnection();
+            HttpURLConnection urlConnection = eventsCollector.generateHttpUrlConnection(googleCalendarListEndpoint, googleCalendarMaxResults, accessToken);
             eventList = eventsCollector.extractEvents(urlConnection);
             urlConnection.disconnect();
         } catch (IOException | URISyntaxException e) {
-
             throw new RuntimeException(e);
         }
 
         return eventList;
     }
 
-    public static void insertEvent(MigraineEventRequestVo migraineEventRequest, String date, String accessToken) {
-
+    public EventVo insertEvent(MigraineEventRequestVo migraineEventRequest, String date, String accessToken) {
         EventEditorService eventEditorService = new EventEditorService(migraineEventRequest, date);
         EventVo event = eventEditorService.generateInsertEvent();
 
         try {
-
-            EventInserter eventInserter = new EventInserter(accessToken, GOOGLE_CALENDAR_ENDPOINT);
-            HttpURLConnection urlConnection = eventInserter.generateHttpUrlConnection();
+            HttpURLConnection urlConnection = eventInserter.generateHttpUrlConnection(googleCalendarInsertEndpoint, accessToken);
             eventInserter.sendEvent(event, urlConnection);
-            System.out.println(eventInserter.retrieveResponse(urlConnection));
-        } catch (IOException e) {
 
+            int responseCode = urlConnection.getResponseCode();
+            StringBuilder response = eventInserter.retrieveResponse(urlConnection);
+
+            if (responseCode >= 200 && responseCode < 300) {
+                return event;
+            } else {
+                throw new RuntimeException("Error while posting event: " + response);
+            }
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
-    public static void removeEvent(String eventId, String accessToken) {
-
+    public void removeEvent(String eventId, String accessToken) {
         try {
-
-            String endpoint = GOOGLE_CALENDAR_ENDPOINT.replace("?key=%s", "");
-            EventRemover eventRemover = new EventRemover(accessToken, endpoint);
-            HttpURLConnection urlConnection = eventRemover.generateHttpUrlConnection(eventId);
+            HttpURLConnection urlConnection = eventRemover.generateHttpUrlConnection(googleCalendarInsertEndpoint, eventId, accessToken);
 
             int responseCode = urlConnection.getResponseCode();
-
             if (responseCode == 204) {
-
-                System.out.println("Event successfully deleted: " + eventId);
+                LOGGER.log(Level.INFO, "Event successfully deleted: {0}", eventId);
             } else {
-
                 String errorResponse = eventRemover.retrieveResponse(urlConnection);
-                System.err.println("Failed to delete event. Response: " + errorResponse);
+                LOGGER.log(Level.SEVERE, "Failed to delete event. Response: {0}" + errorResponse);
             }
 
             urlConnection.disconnect();
         } catch (IOException e) {
-
             throw new RuntimeException("Failed to remove event", e);
         }
     }

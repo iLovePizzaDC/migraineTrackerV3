@@ -9,24 +9,29 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@RequestMapping("/api")
 public class UserMedicineController {
+    private final UserMedicineService userMedicineService;
+
+    public static class UserMedicineRequest {
+        public String googleUserId;
+    }
+
+    public UserMedicineController(UserMedicineService userMedicineService) {
+        this.userMedicineService = userMedicineService;
+    }
 
     @GetMapping("UserMedicine")
     public List<MedicineVo> getUserMedicine(@RequestParam String googleUserId) {
-
-        UserMedicineService userMedicineService = new UserMedicineService(googleUserId);
-
-        return userMedicineService.collectMedicine();
+        return userMedicineService.collectMedicine(googleUserId);
     }
 
     @PostMapping("UserMedicine")
-    public ResponseEntity<String> postUserMedicine(@RequestBody String googleUserId,
+    public ResponseEntity<String> postUserMedicine(@RequestBody UserMedicineRequest request,
                                                    @RequestParam String name,
                                                    @RequestParam String abbreviation,
                                                    @RequestParam String type) {
-
-        UserMedicineService userMedicineService = new UserMedicineService(googleUserId);
-        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type);
+        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type, request.googleUserId);
 
         if(isMedicineInserted) {
 
@@ -38,11 +43,8 @@ public class UserMedicineController {
     }
 
     @DeleteMapping("UserMedicine")
-    public void deleteUserMedicine(@RequestBody String googleUserId,
-                                   @RequestParam String name,
+    public void deleteUserMedicine(@RequestBody UserMedicineRequest request,
                                    @RequestParam String abbreviation){
-
-        UserMedicineService userMedicineService = new UserMedicineService(googleUserId);
-        userMedicineService.deleteMedicine(name, abbreviation);
+        userMedicineService.deleteMedicine(abbreviation, request.googleUserId);
     }
 }

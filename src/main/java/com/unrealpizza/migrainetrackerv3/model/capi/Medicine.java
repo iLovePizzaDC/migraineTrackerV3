@@ -1,6 +1,9 @@
 package com.unrealpizza.migrainetrackerv3.model.capi;
 
 public interface Medicine {
+    Integer getMedicineId();
+
+    void setMedicineId(Integer medicineId);
 
     String getName();
 
