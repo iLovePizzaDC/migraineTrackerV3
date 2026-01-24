@@ -3,13 +3,14 @@ package com.unrealpizza.migrainetrackerv3.service.impl;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
+import org.springframework.stereotype.Service;
 
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Service
 public class MedicineCountService {
-
     private final List<EventVo> events;
     private final String filter;
 
@@ -32,12 +33,10 @@ public class MedicineCountService {
         int medicineCount = 0;
 
         for (EventVo event : events) {
-
             List<String> eventMedicines = EventDetailCollector.collectMedicinesOfEvent(event.getDescription());
             List<String> eventEffectiveness = EventDetailCollector.collectEffectivenessOfEvent(event.getDescription());
 
             for (int index = 0; index < eventMedicines.size(); index++) {
-
                 String medicine = eventMedicines.get(index);
                 String effectiveness = eventEffectiveness.get(index);
 
