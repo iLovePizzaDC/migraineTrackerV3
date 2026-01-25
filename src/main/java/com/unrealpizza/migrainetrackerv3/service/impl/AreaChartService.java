@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
+import com.unrealpizza.migrainetrackerv3.dao.impl.MedicineConnector;
 import com.unrealpizza.migrainetrackerv3.model.capi.AreaChart;
 import com.unrealpizza.migrainetrackerv3.model.capi.ChartType;
 import com.unrealpizza.migrainetrackerv3.model.capi.FetchType;
@@ -7,17 +8,23 @@ import com.unrealpizza.migrainetrackerv3.model.capi.TimeFrameUnit;
 import com.unrealpizza.migrainetrackerv3.model.common.Interval;
 import com.unrealpizza.migrainetrackerv3.model.impl.AreaChartVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
+import com.unrealpizza.migrainetrackerv3.model.impl.MedicineVo;
 import com.unrealpizza.migrainetrackerv3.utils.DateHelper;
 import org.springframework.stereotype.Service;
 
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class AreaChartService {
+    private final MedicineConnector medicineConnector;
+
+    public AreaChartService(MedicineConnector medicineConnector) {
+        this.medicineConnector = medicineConnector;
+    }
+
     public AreaChart generateAreaChart(List<EventVo> base, FetchType type, String end, Integer timeFrameCount, TimeFrameUnit timeFrameUnit) {
         LocalDate endDate = DateHelper.parseDate(end);
         List<Interval> intervals = DateHelper.buildIntervals(endDate, timeFrameCount, timeFrameUnit);
@@ -56,12 +63,16 @@ public class AreaChartService {
                 .toList();
     }
 
-    // TODO not dynamically medicines filter should filter user medicines with type painkiller or migraine-painkiller
     private int countMoh(List<EventVo> events) {
-        String mohMedicines = URLDecoder.decode(
-                "{medicines:\"st,at,zt-smt,mmz-trpf,et-fta\"}", StandardCharsets.UTF_8
-        );
-        EventFilter filter = new EventFilter(events, mohMedicines);
-        return filter.filterMigraineEvents().size();
+        List<MedicineVo> mohMedicines = medicineConnector.getMohMedicines();
+
+        String medicineString = mohMedicines.stream()
+                .map(MedicineVo::getAbbreviation)
+                .collect(Collectors.joining(","));
+
+        String filter = "{medicines:\"" + medicineString + "\"}";
+
+        EventFilter eventFilter = new EventFilter(events, filter);
+        return eventFilter.filterMigraineEvents().size();
     }
 }
