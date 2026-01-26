@@ -30,7 +30,7 @@ The `.env` file is loaded after you add the file as environment variables to the
 
 ## Deploy new version
 
-**Change the environment manually in application.properties**
+**Change the environment manually in `application.properties` to prod**
 
 ```properties
 spring.profiles.active=prod
