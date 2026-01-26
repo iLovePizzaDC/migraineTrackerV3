@@ -15,7 +15,7 @@ MigraineTrackerV3 is a [**Spring Boot**](https://spring.io/projects/spring-boot)
 
 Create a `.env` file in the project root
 
-```env
+```properties
 DB_URL=jdbc:mariadb://localhost:3306/migrainetracker
 DB_USER=<be-user>
 DB_PASSWORD=<be-pw>
@@ -27,6 +27,41 @@ GOOGLE_CALENDAR_API_KEY=<https://console.cloud.google.com/apis/api/calendar-json
 ```
 
 The `.env` file is loaded after you add the file as environment variables to the `Run Configuration` in IntelliJ.
+
+## Deploy new version
+
+**Change the environment manually in `application.properties` to prod**
+
+```properties
+spring.profiles.active=prod
+```
+
+First run the **clean** maven job. After this run the **package** maven job.
+
+Rename the generated `migraineTrackerV3-x.x.x.war` file in the `target` folder into `ROOT.war`.
+
+Move the **WAR**-File to Luna at `/home/nicob`.
+
+After this run the following commands
+
+```bash
+sudo systemctl stop tomcat
+```
+
+```bash
+sudo rm /opt/tomcat/webapps/ROOT.war
+sudo rm -rf /opt/tomcat/webapps/ROOT
+```
+
+```bash
+sudo mv /home/nicob/ROOT.war /opt/tomcat/webapps/
+sudo chown tomcat:tomcat /opt/tomcat/webapps/ROOT.war
+sudo chmod 640 /opt/tomcat/webapps/ROOT.war
+```
+
+```bash
+sudo systemctl start tomcat
+```
 
 ## MariaDB commands
 
