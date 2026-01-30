@@ -5,7 +5,10 @@ import com.unrealpizza.migrainetrackerv3.dao.impl.EventRemover;
 import com.unrealpizza.migrainetrackerv3.dao.impl.EventsCollector;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.MigraineEventRequestVo;
+import com.unrealpizza.migrainetrackerv3.service.context.UserContext;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -37,26 +40,38 @@ public class GoogleCalendarService {
         this.eventRemover = eventRemover;
     }
 
-    public List<EventVo> collectEvents(String accessToken){
+    @Cacheable(
+            value = "events",
+            key = "#userContext.userId",
+            unless = "#result == null || #result.isEmpty()"
+    )
+    public List<EventVo> collectEvents(UserContext userContext){
         List<EventVo> eventList;
+        HttpURLConnection urlConnection = null;
 
         try {
-            HttpURLConnection urlConnection = eventsCollector.generateHttpUrlConnection(googleCalendarListEndpoint, googleCalendarMaxResults, accessToken);
+            urlConnection = eventsCollector.generateHttpUrlConnection(googleCalendarListEndpoint, googleCalendarMaxResults, userContext.accessToken());
             eventList = eventsCollector.extractEvents(urlConnection);
             urlConnection.disconnect();
         } catch (IOException | URISyntaxException e) {
             throw new RuntimeException(e);
+        } finally {
+            if (urlConnection != null) {
+                urlConnection.disconnect();
+            }
         }
 
         return eventList;
     }
 
-    public EventVo insertEvent(MigraineEventRequestVo migraineEventRequest, String date, String accessToken) {
+    @CacheEvict(value = "events", key = "#userContext.userId")
+    public EventVo insertEvent(UserContext userContext, MigraineEventRequestVo migraineEventRequest, String date) {
         EventEditorService eventEditorService = new EventEditorService(migraineEventRequest, date);
         EventVo event = eventEditorService.generateInsertEvent();
+        HttpURLConnection urlConnection = null;
 
         try {
-            HttpURLConnection urlConnection = eventInserter.generateHttpUrlConnection(googleCalendarInsertEndpoint, accessToken);
+            urlConnection = eventInserter.generateHttpUrlConnection(googleCalendarInsertEndpoint, userContext.accessToken());
             eventInserter.sendEvent(event, urlConnection);
 
             int responseCode = urlConnection.getResponseCode();
@@ -69,12 +84,19 @@ public class GoogleCalendarService {
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
+        } finally {
+            if (urlConnection != null) {
+                urlConnection.disconnect();
+            }
         }
     }
 
-    public void removeEvent(String eventId, String accessToken) {
+    @CacheEvict(value = "events", key = "#userContext.userId")
+    public void removeEvent(UserContext userContext, String eventId) {
+        HttpURLConnection urlConnection = null;
+
         try {
-            HttpURLConnection urlConnection = eventRemover.generateHttpUrlConnection(googleCalendarInsertEndpoint, eventId, accessToken);
+            urlConnection = eventRemover.generateHttpUrlConnection(googleCalendarInsertEndpoint, eventId, userContext.accessToken());
 
             int responseCode = urlConnection.getResponseCode();
             if (responseCode == 204) {
@@ -87,6 +109,10 @@ public class GoogleCalendarService {
             urlConnection.disconnect();
         } catch (IOException e) {
             throw new RuntimeException("Failed to remove event", e);
+        } finally {
+            if (urlConnection != null) {
+                urlConnection.disconnect();
+            }
         }
     }
 }

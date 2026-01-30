@@ -1,6 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
+import com.unrealpizza.migrainetrackerv3.service.context.UserContext;
 import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
 import com.unrealpizza.migrainetrackerv3.service.impl.MedicineCountService;
@@ -28,18 +29,21 @@ public class MedicineAmountController {
     public ResponseEntity<?> getMedicineAmount(
             @CookieValue(value = "MT_session", required = false) String sessionId,
             @RequestParam(required = false) String filter) {
+
         if (sessionId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        var tokens = sessionService.get(sessionId);
+        SessionService.SessionData session = sessionService.get(sessionId);
 
-        if (tokens == null) {
+        if (session == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String accessToken = tokens.accessToken();
-        List<EventVo> events = googleCalendarService.collectEvents(accessToken);
+        Integer userId = session.userId();
+        String accessToken = session.accessToken();
+        UserContext userContext = new UserContext(userId, accessToken);
+        List<EventVo> events = googleCalendarService.collectEvents(userContext);
         EventFilter eventFilter;
 
         if (filter == null) {
