@@ -1,9 +1,9 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.model.capi.AreaChart;
 import com.unrealpizza.migrainetrackerv3.model.capi.FetchType;
 import com.unrealpizza.migrainetrackerv3.model.capi.TimeFrameUnit;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
+import com.unrealpizza.migrainetrackerv3.service.context.UserContext;
 import com.unrealpizza.migrainetrackerv3.service.impl.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,18 +34,21 @@ public class AreaChartController {
             @RequestParam Integer timeFrameCount,
             @RequestParam TimeFrameUnit timeFrameUnit,
             @RequestParam(required = false) String filter) {
+
         if (sessionId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        var tokens = sessionService.get(sessionId);
+        SessionService.SessionData session = sessionService.get(sessionId);
 
-        if (tokens == null) {
+        if (session == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String accessToken = tokens.accessToken();
-        List<EventVo> events = googleCalendarService.collectEvents(accessToken);
+        Integer userId = session.userId();
+        String accessToken = session.accessToken();
+        UserContext userContext = new UserContext(userId, accessToken);
+        List<EventVo> events = googleCalendarService.collectEvents(userContext);
 
         EventFilter eventFilter = (filter == null)
                 ? new EventFilter(events)

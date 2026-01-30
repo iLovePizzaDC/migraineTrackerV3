@@ -2,6 +2,7 @@ package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.MigraineEventRequestVo;
+import com.unrealpizza.migrainetrackerv3.service.context.UserContext;
 import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
 import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
@@ -31,18 +32,21 @@ public class MigraineEventsController {
     public ResponseEntity<?> getMigraineEvents(
             @CookieValue(value = "MT_session", required = false) String sessionId,
             @RequestParam(required = false) String filter) {
+
         if (sessionId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        var tokens = sessionService.get(sessionId);
+        SessionService.SessionData session = sessionService.get(sessionId);
 
-        if (tokens == null) {
+        if (session == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String accessToken = tokens.accessToken();
-        List<EventVo> events = googleCalendarService.collectEvents(accessToken);
+        Integer userId = session.userId();
+        String accessToken = session.accessToken();
+        UserContext userContext = new UserContext(userId, accessToken);
+        List<EventVo> events = googleCalendarService.collectEvents(userContext);
         EventFilter eventFilter;
 
         if (filter == null) {
@@ -60,28 +64,31 @@ public class MigraineEventsController {
             @RequestBody MigraineEventRequestVo migraineEventRequest,
             @RequestParam String date,
             @CookieValue(value = "MT_session", required = false) String sessionId) {
+
         if (sessionId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        var tokens = sessionService.get(sessionId);
+        SessionService.SessionData session = sessionService.get(sessionId);
 
-        if (tokens == null) {
+        if (session == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String accessToken = tokens.accessToken();
-        List<EventVo> events = googleCalendarService.collectEvents(accessToken);
+        Integer userId = session.userId();
+        String accessToken = session.accessToken();
+        UserContext userContext = new UserContext(userId, accessToken);
+        List<EventVo> events = googleCalendarService.collectEvents(userContext);
         String filter = String.format("{startDate:\"%s\",endDate:\"%s\"}", date, date);
         EventFilter eventFilter = new EventFilter(events, filter);
         List<EventVo> foundEvents = eventFilter.filterMigraineEvents();
 
         if(!foundEvents.isEmpty()) {
             String eventId = foundEvents.get(0).getId();
-            googleCalendarService.removeEvent(eventId, accessToken);
+            googleCalendarService.removeEvent(userContext, eventId);
         }
 
-        EventVo createdEvent = googleCalendarService.insertEvent(migraineEventRequest, date, accessToken);
+        EventVo createdEvent = googleCalendarService.insertEvent(userContext, migraineEventRequest, date);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
