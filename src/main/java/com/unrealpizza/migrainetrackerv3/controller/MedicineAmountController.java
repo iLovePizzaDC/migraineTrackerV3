@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 
 @RestController
@@ -28,6 +31,8 @@ public class MedicineAmountController {
     @GetMapping("MedicineAmount")
     public ResponseEntity<?> getMedicineAmount(
             @CookieValue(value = "MT_session", required = false) String sessionId,
+            @RequestParam LocalDate dateMin,
+            @RequestParam LocalDate dateMax,
             @RequestParam(required = false) String filter) {
 
         if (sessionId == null) {
@@ -43,7 +48,13 @@ public class MedicineAmountController {
         Integer userId = session.userId();
         String accessToken = session.accessToken();
         UserContext userContext = new UserContext(userId, accessToken);
-        List<EventVo> events = googleCalendarService.collectEvents(userContext);
+
+        Instant timeMin = dateMin.atStartOfDay(ZoneOffset.UTC).toInstant();
+        Instant timeMax = dateMax.plusDays(1)
+                .atStartOfDay(ZoneOffset.UTC)
+                .toInstant();
+
+        List<EventVo> events = googleCalendarService.collectEvents(userContext, timeMin, timeMax);
         EventFilter eventFilter;
 
         if (filter == null) {

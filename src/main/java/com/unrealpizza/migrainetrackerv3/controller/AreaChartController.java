@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 
 @RestController
@@ -30,7 +33,7 @@ public class AreaChartController {
     public ResponseEntity<?> getAreaChart(
             @CookieValue(value = "MT_session", required = false) String sessionId,
             @RequestParam FetchType type,
-            @RequestParam String end,
+            @RequestParam LocalDate end,
             @RequestParam Integer timeFrameCount,
             @RequestParam TimeFrameUnit timeFrameUnit,
             @RequestParam(required = false) String filter) {
@@ -48,7 +51,18 @@ public class AreaChartController {
         Integer userId = session.userId();
         String accessToken = session.accessToken();
         UserContext userContext = new UserContext(userId, accessToken);
-        List<EventVo> events = googleCalendarService.collectEvents(userContext);
+
+        LocalDate dateMin = switch (timeFrameUnit) {
+            case MONTHS -> end.minusMonths(timeFrameCount - 1).withDayOfMonth(1);
+            case DAYS -> end.minusDays(timeFrameCount - 1);
+        };
+
+        Instant timeMin = dateMin.atStartOfDay(ZoneOffset.UTC).toInstant();
+        Instant timeMax = end.plusDays(1)
+                .atStartOfDay(ZoneOffset.UTC)
+                .toInstant();
+
+        List<EventVo> events = googleCalendarService.collectEvents(userContext, timeMin, timeMax);
 
         EventFilter eventFilter = (filter == null)
                 ? new EventFilter(events)
