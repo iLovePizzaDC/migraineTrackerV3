@@ -6,6 +6,7 @@ import com.unrealpizza.migrainetrackerv3.model.impl.UserVo;
 
 import java.util.List;
 
+// TODO update vo and remove unused and null fields
 public interface Event {
     String getKind();
 
