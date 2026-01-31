@@ -1,6 +1,5 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.service.context.UserContext;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
 import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
