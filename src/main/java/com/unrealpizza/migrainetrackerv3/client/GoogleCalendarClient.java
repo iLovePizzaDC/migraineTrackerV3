@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,13 +49,18 @@ public class GoogleCalendarClient {
                 .block();
     }
 
-    public List<EventVo> collectEvents(String maxResults, String accessToken) {
+    public List<EventVo> collectEvents(String maxResults, String accessToken, Instant timeMin, Instant timeMax) {
 
         String response = webClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path(endpoint)
+                        .path("/calendar/v3/calendars/primary/events")
+                        .queryParam("timeMin", timeMin.toString())
+                        .queryParam("timeMax", timeMax.toString())
+                        .queryParam("singleEvents", true)
+                        .queryParam("maxResults", maxResults)
+                        .queryParam("fields",
+                                "items(id,summary,description,start,end)")
                         .queryParam("key", apiKey)
-                        .queryParam(maxResultsKey, maxResults)
                         .build())
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .accept(MediaType.APPLICATION_JSON)

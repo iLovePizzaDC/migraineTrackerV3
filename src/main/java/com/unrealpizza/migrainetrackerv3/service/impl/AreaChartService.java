@@ -25,8 +25,7 @@ public class AreaChartService {
         this.medicineConnector = medicineConnector;
     }
 
-    public AreaChart generateAreaChart(List<EventVo> base, FetchType type, String end, Integer timeFrameCount, TimeFrameUnit timeFrameUnit) {
-        LocalDate endDate = DateHelper.parseDate(end);
+    public AreaChart generateAreaChart(List<EventVo> base, FetchType type, LocalDate endDate, Integer timeFrameCount, TimeFrameUnit timeFrameUnit) {
         List<Interval> intervals = DateHelper.buildIntervals(endDate, timeFrameCount, timeFrameUnit);
 
         List<Integer> dataPoints = new ArrayList<>(intervals.size());
