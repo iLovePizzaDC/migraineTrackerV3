@@ -9,6 +9,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -27,8 +28,8 @@ public class GoogleCalendarService {
             key = "#userContext.userId",
             unless = "#result == null || #result.isEmpty()"
     )
-    public List<EventVo> collectEvents(UserContext userContext){
-        return googleCalendarClient.collectEvents(googleCalendarMaxResults, userContext.accessToken());
+    public List<EventVo> collectEvents(UserContext userContext, Instant timeMin, Instant timeMax){
+        return googleCalendarClient.collectEvents(googleCalendarMaxResults, userContext.accessToken(), timeMin, timeMax);
     }
 
     @CacheEvict(value = "events", key = "#userContext.userId")
@@ -42,5 +43,15 @@ public class GoogleCalendarService {
     @CacheEvict(value = "events", key = "#userContext.userId")
     public void removeEvent(UserContext userContext, String eventId) {
         googleCalendarClient.deleteEvent(eventId, userContext.accessToken());
+    }
+
+    public int countMigraineEvents(UserContext userContext, Instant timeMin, Instant timeMax, String filter) {
+        List<EventVo> events = collectEvents(userContext, timeMin, timeMax);
+
+        EventFilter eventFilter = (filter == null)
+                ? new EventFilter(events)
+                : new EventFilter(events, filter);
+
+        return eventFilter.filterMigraineEvents().size();
     }
 }

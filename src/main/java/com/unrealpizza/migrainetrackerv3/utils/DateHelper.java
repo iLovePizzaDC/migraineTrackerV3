@@ -9,10 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DateHelper {
-    public static LocalDate parseDate(String d) {
-        return LocalDate.parse(d);
-    }
-
     public static String formatLabel(LocalDate date) {
         return date.format(DateTimeFormatter.ofPattern("MM/yy"));
     }

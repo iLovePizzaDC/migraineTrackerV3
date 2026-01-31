@@ -1,16 +1,16 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.service.context.UserContext;
-import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
 import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,8 +43,6 @@ public class MidasScoreController {
         Integer userId = session.userId();
         String accessToken = session.accessToken();
         UserContext userContext = new UserContext(userId, accessToken);
-        List<EventVo> events = googleCalendarService.collectEvents(userContext);
-        EventFilter eventFilter;
 
         List<String> midasCriterias = new ArrayList<>();
         midasCriterias.add("workMissed");
@@ -66,14 +64,15 @@ public class MidasScoreController {
             String startDateStr = startDate.format(formatter);
             String endDateStr = endDate.format(formatter);
 
-            eventFilter = new EventFilter(
-                    events,
-                    String.format("{\"startDate\": \"%s\", \"endDate\": \"%s\", \"midas\": \"%s\"}", startDateStr, endDateStr, criteria)
-            );
+            Instant timeMin = startDate.atStartOfDay(ZoneOffset.UTC).toInstant();
+            Instant timeMax = endDate.atStartOfDay(ZoneOffset.UTC)
+                    .toInstant();
 
-            List<EventVo> filteredEvents = eventFilter.filterMigraineEvents();
-            int eventsCountMidasCriteria = filteredEvents.size();
-
+            int eventsCountMidasCriteria = googleCalendarService.countMigraineEvents(
+                    userContext,
+                    timeMin,
+                    timeMax,
+                    String.format("{\"startDate\": \"%s\", \"endDate\": \"%s\", \"midas\": \"%s\"}", startDateStr, endDateStr, criteria));
             criteriaScores.add(eventsCountMidasCriteria);
         }
 
