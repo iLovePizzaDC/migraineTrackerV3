@@ -18,14 +18,8 @@ public class GoogleCalendarClient {
 
     private final WebClient webClient;
 
-    @Value("${google.calendar.api-key}")
-    private String apiKey;
-
     @Value("${google.calendar.endpoint.events}")
     private String endpoint;
-
-    @Value("${google.calendar.max-results.key}")
-    private String maxResultsKey;
 
     public GoogleCalendarClient(WebClient webClient) {
         this.webClient = webClient;
@@ -35,7 +29,6 @@ public class GoogleCalendarClient {
         return webClient.post()
                 .uri(uriBuilder -> uriBuilder
                         .path(endpoint)
-                        .queryParam("key", apiKey)
                         .build())
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -60,7 +53,6 @@ public class GoogleCalendarClient {
                         .queryParam("maxResults", maxResults)
                         .queryParam("fields",
                                 "items(id,summary,description,start,end)")
-                        .queryParam("key", apiKey)
                         .build())
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .accept(MediaType.APPLICATION_JSON)
@@ -84,7 +76,6 @@ public class GoogleCalendarClient {
         webClient.delete()
                 .uri(uriBuilder -> uriBuilder
                         .path(endpoint + "/" + eventId)
-                        .queryParam("key", apiKey)
                         .build())
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .accept(MediaType.APPLICATION_JSON)

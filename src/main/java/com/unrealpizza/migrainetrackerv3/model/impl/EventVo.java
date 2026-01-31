@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.model.impl;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.unrealpizza.migrainetrackerv3.model.capi.Date;
 import com.unrealpizza.migrainetrackerv3.model.capi.Event;
 import com.unrealpizza.migrainetrackerv3.model.capi.Reminders;
@@ -8,6 +9,7 @@ import com.unrealpizza.migrainetrackerv3.model.capi.User;
 import java.util.ArrayList;
 import java.util.List;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class EventVo implements Event {
     private String kind;
     private String etag;

@@ -1,7 +1,9 @@
 package com.unrealpizza.migrainetrackerv3.model.impl;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.unrealpizza.migrainetrackerv3.model.capi.User;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class UserVo implements User {
     private String email;
     private boolean self;
