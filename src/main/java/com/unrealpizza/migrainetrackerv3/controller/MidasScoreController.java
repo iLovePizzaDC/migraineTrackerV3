@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -28,7 +27,9 @@ public class MidasScoreController {
 
     @GetMapping("MidasScore")
     public ResponseEntity<?> getMedicineAmount(
-            @CookieValue(value = "MT_session", required = false) String sessionId) {
+            @CookieValue(value = "MT_session", required = false) String sessionId,
+            @RequestParam LocalDate end
+    ) {
 
         if (sessionId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -54,19 +55,15 @@ public class MidasScoreController {
         List<Integer> criteriaScores = new ArrayList<>();
 
         for(String criteria : midasCriterias) {
-            LocalDate today = LocalDate.now();
-            YearMonth currentMonth = YearMonth.from(today);
-
-            LocalDate startDate = currentMonth.minusMonths(3).atDay(1);
-            LocalDate endDate = currentMonth.minusMonths(1).atEndOfMonth();
+            LocalDate startDate = end.minusMonths(3).withDayOfMonth(1);
+            LocalDate endDate = end.withDayOfMonth(end.lengthOfMonth());
 
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
             String startDateStr = startDate.format(formatter);
             String endDateStr = endDate.format(formatter);
 
             Instant timeMin = startDate.atStartOfDay(ZoneOffset.UTC).toInstant();
-            Instant timeMax = endDate.atStartOfDay(ZoneOffset.UTC)
-                    .toInstant();
+            Instant timeMax = endDate.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
 
             int eventsCountMidasCriteria = googleCalendarService.countMigraineEvents(
                     userContext,
