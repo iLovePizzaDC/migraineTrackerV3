@@ -53,14 +53,27 @@ public class AreaChartController {
         UserContext userContext = new UserContext(userId, accessToken);
 
         LocalDate dateMin = switch (timeFrameUnit) {
-            case MONTHS -> end.minusMonths(timeFrameCount - 1).withDayOfMonth(1);
-            case DAYS -> end.minusDays(timeFrameCount - 1);
+            case DAYS ->
+                    end.minusDays(timeFrameCount);
+
+            case MONTHS ->
+                    end.minusMonths(timeFrameCount)
+                            .withDayOfMonth(1);
         };
 
-        Instant timeMin = dateMin.atStartOfDay(ZoneOffset.UTC).toInstant();
-        Instant timeMax = end.plusDays(1)
+        Instant timeMin = dateMin
                 .atStartOfDay(ZoneOffset.UTC)
                 .toInstant();
+
+        Instant timeMax = switch (timeFrameUnit) {
+            case DAYS ->
+                    end.atStartOfDay(ZoneOffset.UTC).toInstant();
+
+            case MONTHS ->
+                    end.plusMonths(1).withDayOfMonth(1)
+                            .atStartOfDay(ZoneOffset.UTC)
+                            .toInstant();
+        };
 
         List<EventVo> events = googleCalendarService.collectEvents(userContext, timeMin, timeMax);
 
