@@ -31,12 +31,12 @@ public class AreaChartService {
         List<Integer> dataPoints = new ArrayList<>(intervals.size());
         List<String> labels = new ArrayList<>(intervals.size());
 
-        intervals.forEach(interval -> computeInterval(base, type, interval, dataPoints, labels));
+        intervals.forEach(interval -> computeInterval(base, type, interval, dataPoints, labels, timeFrameUnit));
 
         return new AreaChartVo(ChartType.AREA, dataPoints, labels);
     }
 
-    private void computeInterval(List<EventVo> base, FetchType type, Interval interval, List<Integer> dataPoints, List<String> labels) {
+    private void computeInterval(List<EventVo> base, FetchType type, Interval interval, List<Integer> dataPoints, List<String> labels, TimeFrameUnit timeFrameUnit) {
         List<EventVo> events = filterEventsIn(base, interval);
 
         int result = switch (type) {
@@ -47,7 +47,7 @@ public class AreaChartService {
         };
 
         dataPoints.add(result);
-        labels.add(DateHelper.formatLabel(interval.start()));
+        labels.add(DateHelper.formatLabel(interval.start(), timeFrameUnit));
     }
 
     private List<EventVo> filterEventsIn(List<EventVo> base, Interval interval) {
