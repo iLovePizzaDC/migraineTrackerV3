@@ -1,15 +1,15 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
-import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
+import com.unrealpizza.migrainetrackerv3.service.context.UserContext;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
 import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,20 +27,23 @@ public class MidasScoreController {
 
     @GetMapping("MidasScore")
     public ResponseEntity<?> getMedicineAmount(
-            @CookieValue(value = "MT_session", required = false) String sessionId) {
+            @CookieValue(value = "MT_session", required = false) String sessionId,
+            @RequestParam LocalDate end
+    ) {
+
         if (sessionId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        var tokens = sessionService.get(sessionId);
+        SessionService.SessionData session = sessionService.get(sessionId);
 
-        if (tokens == null) {
+        if (session == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String accessToken = tokens.accessToken();
-        List<EventVo> events = googleCalendarService.collectEvents(accessToken);
-        EventFilter eventFilter;
+        Integer userId = session.userId();
+        String accessToken = session.accessToken();
+        UserContext userContext = new UserContext(userId, accessToken);
 
         List<String> midasCriterias = new ArrayList<>();
         midasCriterias.add("workMissed");
@@ -52,24 +55,21 @@ public class MidasScoreController {
         List<Integer> criteriaScores = new ArrayList<>();
 
         for(String criteria : midasCriterias) {
-            LocalDate today = LocalDate.now();
-            YearMonth currentMonth = YearMonth.from(today);
-
-            LocalDate startDate = currentMonth.minusMonths(3).atDay(1);
-            LocalDate endDate = currentMonth.minusMonths(1).atEndOfMonth();
+            LocalDate startDate = end.minusMonths(3).withDayOfMonth(1);
+            LocalDate endDate = end.withDayOfMonth(end.lengthOfMonth());
 
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
             String startDateStr = startDate.format(formatter);
             String endDateStr = endDate.format(formatter);
 
-            eventFilter = new EventFilter(
-                    events,
-                    String.format("{\"startDate\": \"%s\", \"endDate\": \"%s\", \"midas\": \"%s\"}", startDateStr, endDateStr, criteria)
-            );
+            Instant timeMin = startDate.atStartOfDay(ZoneOffset.UTC).toInstant();
+            Instant timeMax = endDate.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
 
-            List<EventVo> filteredEvents = eventFilter.filterMigraineEvents();
-            int eventsCountMidasCriteria = filteredEvents.size();
-
+            int eventsCountMidasCriteria = googleCalendarService.countMigraineEvents(
+                    userContext,
+                    timeMin,
+                    timeMax,
+                    String.format("{\"startDate\": \"%s\", \"endDate\": \"%s\", \"midas\": \"%s\"}", startDateStr, endDateStr, criteria));
             criteriaScores.add(eventsCountMidasCriteria);
         }
 
