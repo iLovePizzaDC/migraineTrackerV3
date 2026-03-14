@@ -9,12 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DateHelper {
-    public static LocalDate parseDate(String d) {
-        return LocalDate.parse(d);
-    }
-
-    public static String formatLabel(LocalDate date) {
-        return date.format(DateTimeFormatter.ofPattern("MM/yy"));
+    public static String formatLabel(LocalDate date, TimeFrameUnit unit) {
+        return switch (unit) {
+            case DAYS -> date.format(DateTimeFormatter.ofPattern("dd/MM"));
+            case MONTHS -> date.format(DateTimeFormatter.ofPattern("MM/yy"));
+        };
     }
 
     public static List<Interval> buildIntervals(LocalDate end, int count, TimeFrameUnit unit) {
@@ -30,7 +29,7 @@ public class DateHelper {
                 intervalEnd = month.withDayOfMonth(month.lengthOfMonth());
             } else {
                 intervalStart = end.minusDays(count - 1 - index);
-                intervalEnd = intervalStart.plusDays(1);
+                intervalEnd = intervalStart;
             }
 
             list.add(new Interval(intervalStart, intervalEnd));

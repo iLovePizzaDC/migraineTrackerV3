@@ -14,7 +14,6 @@ import java.time.format.DateTimeFormatter;
 public class EventFactory {
     private static final String DATE_PATTERN = "yyyy-MM-dd";
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern(DATE_PATTERN);
-    private static final String TIME_ZONE = "Europe/Berlin";
     private static final String SUMMARY = "Migraine";
     private static final String COLOR_ID = "3";
     private static final String VISIBILITY = "default";
@@ -47,7 +46,6 @@ public class EventFactory {
     private DateVo createDateVo(String date) {
         DateVo dateVo = new DateVo();
         dateVo.setDate(date);
-        dateVo.setTimeZone(TIME_ZONE);
 
         return dateVo;
     }
