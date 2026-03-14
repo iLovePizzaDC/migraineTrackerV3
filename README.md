@@ -16,6 +16,8 @@ MigraineTrackerV3 is a [**Spring Boot**](https://spring.io/projects/spring-boot)
 Create a `.env` file in the project root
 
 ```properties
+SPRING_PROFILES_ACTIVE=dev
+
 DB_URL=jdbc:mariadb://localhost:3306/migrainetracker
 DB_USER=<be-user>
 DB_PASSWORD=<be-pw>
