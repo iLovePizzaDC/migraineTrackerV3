@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [master, develop]
   workflow_dispatch:
-# TODO passt das? macht man nicht erst die tests und dann baut oder in einem extra job?
+
 jobs:
   build:
     runs-on: self-hosted
@@ -21,6 +21,8 @@ jobs:
           path: ~/.m2
           key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
       - run: ./mvnw clean package
+        env:
+          MAVEN_OPTS: "-Xmx256m -Xms128m"
 
   deploy:
     needs: build
