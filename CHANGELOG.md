@@ -1,0 +1,20 @@
+# Changelog
+
+## 1.0.0 (2026-03-14)
+
+
+### Features
+
+* initial release ([273de4d](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/273de4d69427cc5836915da9c897956c137a5d89))
+
+
+### Bug Fixes
+
+* make mvnw executable ([94577be](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/94577be0971aef1dbdd1405396b06ba4f1997c5e))
+* make mvnw executable ([6d62228](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/6d622283cd5329330b998f181c4e0b6bebbd4a87))
+* upgrade com.google.api-client:google-api-client from 2.5.1 to 2.7.2 ([6e63786](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/6e637861953a6c9ae9a3044e5c346bdaf4c27c07))
+* upgrade com.google.api-client:google-api-client from 2.7.2 to 2.8.1 ([6c4de49](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/6c4de49cb7e0322def40bd1cf8193027c1457f85))
+* upgrade com.google.code.gson:gson from 2.10.1 to 2.12.1 ([bc13776](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/bc137760614332747ee04f272c934b595b84c502))
+* upgrade com.google.code.gson:gson from 2.12.1 to 2.13.2 ([6f94444](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/6f94444aed77c21b59c195e5a097b6a8787d11da))
+* upgrade org.mariadb.jdbc:mariadb-java-client from 3.5.1 to 3.5.3 ([76ec2d9](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/76ec2d9350d943cb54f45eac7f1e214c19c997d9))
+* upgrade org.mariadb.jdbc:mariadb-java-client from 3.5.3 to 3.5.7 ([9b251a3](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/9b251a38515b628aaeb0d53386cb6185670d523b))
