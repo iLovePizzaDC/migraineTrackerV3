@@ -132,3 +132,10 @@ CREATE USER 'tracker'@'localhost' IDENTIFIED BY 'changeme';
 GRANT ALL PRIVILEGES ON migrainetracker.* TO 'tracker'@'localhost';
 FLUSH PRIVILEGES;
 ````
+
+## Commit message convention
+
+- `feat: xxx`  → Minor version  (1.0.0 → 1.1.0)
+- `fix: xxx`   → Patch version  (1.0.0 → 1.0.1)
+- `feat!: xxx` → Major version  (1.0.0 → 2.0.0)
+- `chore: xxx` → no release

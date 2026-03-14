@@ -3,6 +3,8 @@ name: CI & Deploy
 on:
   push:
     branches: [master, develop]
+  pull_request:
+    branches: [master, develop]
   workflow_dispatch:
 
 jobs:
@@ -10,13 +12,17 @@ jobs:
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           java-version: 21
           distribution: temurin
-
-      - run: ./mvnw clean package -DskipTests
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
+      - run: ./mvnw clean package
+        env:
+          MAVEN_OPTS: "-Xmx256m -Xms128m"
 
   deploy:
     needs: build
@@ -25,6 +31,18 @@ jobs:
     steps:
       - name: Copy WAR to Tomcat
         run: cp target/*.war /opt/tomcat/webapps/ROOT.war
-
       - name: Restart Tomcat
         run: sudo systemctl restart tomcat
+
+  release:
+    needs: deploy
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          release-type: simple
