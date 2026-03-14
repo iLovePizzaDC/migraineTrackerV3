@@ -26,4 +26,4 @@ jobs:
         run: cp target/*.war /opt/tomcat/webapps/ROOT.war
 
       - name: Restart Tomcat
-        run: sudo systemctl restart tomcat
+        run: systemctl restart tomcat
