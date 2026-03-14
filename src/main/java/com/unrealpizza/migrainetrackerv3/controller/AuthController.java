@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
+import com.unrealpizza.migrainetrackerv3.dao.impl.UserCollector;
 import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.*;
@@ -11,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @RestController
@@ -34,9 +36,11 @@ public class AuthController {
 
     private final RestTemplate restTemplate = new RestTemplate();
     private final SessionService sessionService;
+    private final UserCollector userCollector;
 
-    public AuthController(SessionService sessionService) {
+    public AuthController(SessionService sessionService, UserCollector userCollector) {
         this.sessionService = sessionService;
+        this.userCollector = userCollector;
     }
 
     private String getRedirectUri() {
@@ -46,10 +50,15 @@ public class AuthController {
     }
 
     @PostMapping("/google")
-    public ResponseEntity<?> googleLogin(@RequestBody Map<String, String> body,
-                                         HttpServletResponse response) {
+    public ResponseEntity<?> googleLogin(
+            @RequestBody Map<String, String> body,
+            HttpServletResponse response) {
 
         String code = body.get("code");
+
+        if (code == null || code.isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
 
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("code", code);
@@ -61,26 +70,18 @@ public class AuthController {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
-        HttpEntity<?> req = new HttpEntity<>(params, headers);
-
         Map tokenResponse = restTemplate.postForObject(
-                "https://oauth2.googleapis.com/token", req, Map.class);
+                "https://oauth2.googleapis.com/token",
+                new HttpEntity<>(params, headers),
+                Map.class
+        );
+
+        if (tokenResponse == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
 
         String accessToken = (String) tokenResponse.get("access_token");
         String refreshToken = (String) tokenResponse.get("refresh_token");
-
-        String sessionId = UUID.randomUUID().toString();
-        sessionService.store(sessionId, accessToken, refreshToken);
-
-        ResponseCookie cookie = ResponseCookie.from("MT_session", sessionId)
-                .httpOnly(true)
-                .secure(true)
-                .sameSite("None")
-                .path("/")
-                .maxAge(60L * 60L * 24L * 30L)
-                .build();
-
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
         HttpHeaders userHeaders = new HttpHeaders();
         userHeaders.setBearerAuth(accessToken);
@@ -93,42 +94,58 @@ public class AuthController {
         );
 
         Map user = userInfoResponse.getBody();
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
 
-        Map<String, Object> responseBody = new HashMap<>();
-        responseBody.put("user", user);
+        String googleUserId = (String) user.get("id");
 
-        return ResponseEntity.ok(responseBody);
+        Optional<Integer> userId = userCollector.getUserIdByGoogleUserId((googleUserId));
+
+        if(userId.isPresent()) {
+            String sessionId = UUID.randomUUID().toString();
+            sessionService.store(
+                    sessionId,
+                    accessToken,
+                    refreshToken,
+                    googleUserId,
+                    userId.get()
+            );
+
+            ResponseCookie cookie = ResponseCookie.from("MT_session", sessionId)
+                    .httpOnly(true)
+                    .secure(true)
+                    .sameSite("None")
+                    .path("/")
+                    .maxAge(60L * 60L * 24L * 30L)
+                    .build();
+
+            response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+
+            return ResponseEntity.ok(Map.of("user", user));
+        }
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
     @GetMapping("/me")
-    public ResponseEntity<?> me(@CookieValue(value = "MT_session", required = false) String sessionId) {
+    public ResponseEntity<?> me(
+            @CookieValue(value = "MT_session", required = false) String sessionId) {
 
         if (sessionId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        var tokens = sessionService.get(sessionId);
-
-        if (tokens == null) {
+        var session = sessionService.get(sessionId);
+        if (session == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth(tokens.accessToken());
+        Map<String, Object> me = new HashMap<>();
+        me.put("id", session.googleUserId());
+        me.put("userId", session.userId());
 
-        try {
-            ResponseEntity<Map> googleResponse = restTemplate.exchange(
-                    "https://www.googleapis.com/oauth2/v2/userinfo",
-                    HttpMethod.GET,
-                    new HttpEntity<>(headers),
-                    Map.class
-            );
-
-            return ResponseEntity.ok(googleResponse.getBody());
-
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+        return ResponseEntity.ok(me);
     }
 
     @PostMapping("/logout")
@@ -141,6 +158,9 @@ public class AuthController {
 
         ResponseCookie delete = ResponseCookie.from("MT_session", "")
                 .path("/")
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("None")
                 .maxAge(0)
                 .build();
 
