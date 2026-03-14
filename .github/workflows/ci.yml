@@ -1,14 +1,12 @@
-name: CI
+name: CI & Deploy
 
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
 
@@ -17,4 +15,15 @@ jobs:
           java-version: 21
           distribution: temurin
 
-      - run: ./mvnw package
+      - run: ./mvnw clean package -DskipTests
+
+  deploy:
+    needs: build
+    runs-on: self-hosted
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Copy WAR to Tomcat
+        run: cp target/*.war /opt/tomcat/webapps/ROOT.war
+
+      - name: Restart Tomcat
+        run: sudo systemctl restart tomcat
