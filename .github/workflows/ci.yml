@@ -31,3 +31,16 @@ jobs:
         run: cp target/*.war /opt/tomcat/webapps/ROOT.war
       - name: Restart Tomcat
         run: sudo systemctl restart tomcat
+
+  release:
+    needs: deploy
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          release-type: simple
