@@ -20,8 +20,7 @@ jobs:
         with:
           path: ~/.m2
           key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
-
-      - run: ./mvnw dependency-check:check
+      - run: ./mvnw dependency-check:check -DnvdApiKey=${{ secrets.NVD_API_KEY }}
 
   build:
     needs: security
@@ -36,7 +35,6 @@ jobs:
         with:
           path: ~/.m2
           key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
-
       - run: ./mvnw clean package
 
   deploy:
@@ -46,6 +44,5 @@ jobs:
     steps:
       - name: Copy WAR to Tomcat
         run: cp target/*.war /opt/tomcat/webapps/ROOT.war
-
       - name: Restart Tomcat
         run: sudo systemctl restart tomcat
