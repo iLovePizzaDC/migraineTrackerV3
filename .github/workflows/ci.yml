@@ -18,11 +18,18 @@ jobs:
           distribution: temurin
       - uses: actions/cache@v4
         with:
-          path: ~/.m2
-          key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
       - run: ./mvnw clean verify
         env:
           MAVEN_OPTS: "-Xmx256m -Xms128m"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: war
+          path: target/*.war
+          retention-days: 1
 
   deploy:
     needs: build
@@ -32,14 +39,18 @@ jobs:
       github.event_name == 'push' &&
       github.actor != 'github-actions[bot]'
     steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: war
       - name: Copy WAR to Tomcat
-        run: cp target/*.war /opt/tomcat/webapps/ROOT.war
-      - name: Restart Tomcat
-        run: sudo systemctl restart tomcat
+        run: cp *.war /opt/tomcat/webapps/ROOT.war.new && mv /opt/tomcat/webapps/ROOT.war.new /opt/tomcat/webapps/ROOT.war
       - name: Health Check
         run: |
-          sleep 30
-          curl --fail http://localhost:8080/actuator/health
+          for i in {1..30}; do
+            curl -f http://localhost:8080/actuator/health && exit 0
+            sleep 2
+          done
+          exit 1
 
   release:
     needs: deploy
