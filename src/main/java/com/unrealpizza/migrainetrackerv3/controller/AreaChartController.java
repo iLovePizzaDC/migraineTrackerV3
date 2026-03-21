@@ -67,7 +67,7 @@ public class AreaChartController {
 
         Instant timeMax = switch (timeFrameUnit) {
             case DAYS ->
-                    end.atStartOfDay(ZoneOffset.UTC).toInstant();
+                    end.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
 
             case MONTHS ->
                     end.plusMonths(1).withDayOfMonth(1)
