@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.0.0...v1.0.1) (2026-03-21)
+
+
+### Bug Fixes
+
+* add missing plusDays ([d593b41](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/d593b4139a30cc4b7ac3464c5d86e30f09d4c5ff))
+* pass down missing filter ([f06a7be](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/f06a7bebdf70c59779bc26ee9ddc904d0b65f10b))
+
 ## 1.0.0 (2026-03-14)
 
 
