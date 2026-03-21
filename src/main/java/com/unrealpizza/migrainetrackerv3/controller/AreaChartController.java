@@ -67,7 +67,7 @@ public class AreaChartController {
 
         Instant timeMax = switch (timeFrameUnit) {
             case DAYS ->
-                    end.atStartOfDay(ZoneOffset.UTC).toInstant();
+                    end.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
 
             case MONTHS ->
                     end.plusMonths(1).withDayOfMonth(1)
@@ -82,6 +82,6 @@ public class AreaChartController {
                 : new EventFilter(events, URLDecoder.decode(filter, StandardCharsets.UTF_8));
 
         List<EventVo> base = eventFilter.filterMigraineEvents();
-        return ResponseEntity.ok(areaChartService.generateAreaChart(base, type, end, timeFrameCount, timeFrameUnit));
+        return ResponseEntity.ok(areaChartService.generateAreaChart(base, type, filter, end, timeFrameCount, timeFrameUnit));
     }
 }
