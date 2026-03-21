@@ -82,6 +82,6 @@ public class AreaChartController {
                 : new EventFilter(events, URLDecoder.decode(filter, StandardCharsets.UTF_8));
 
         List<EventVo> base = eventFilter.filterMigraineEvents();
-        return ResponseEntity.ok(areaChartService.generateAreaChart(base, type, end, timeFrameCount, timeFrameUnit));
+        return ResponseEntity.ok(areaChartService.generateAreaChart(base, type, filter, end, timeFrameCount, timeFrameUnit));
     }
 }
