@@ -25,24 +25,26 @@ public class AreaChartService {
         this.medicineConnector = medicineConnector;
     }
 
-    public AreaChart generateAreaChart(List<EventVo> base, FetchType type, LocalDate endDate, Integer timeFrameCount, TimeFrameUnit timeFrameUnit) {
+    public AreaChart generateAreaChart(List<EventVo> base, FetchType type, String filter, LocalDate endDate, Integer timeFrameCount, TimeFrameUnit timeFrameUnit) {
         List<Interval> intervals = DateHelper.buildIntervals(endDate, timeFrameCount, timeFrameUnit);
 
         List<Integer> dataPoints = new ArrayList<>(intervals.size());
         List<String> labels = new ArrayList<>(intervals.size());
 
-        intervals.forEach(interval -> computeInterval(base, type, interval, dataPoints, labels, timeFrameUnit));
+        intervals.forEach(interval -> computeInterval(base, type, interval, filter, dataPoints, labels, timeFrameUnit));
 
         return new AreaChartVo(ChartType.AREA, dataPoints, labels);
     }
 
-    private void computeInterval(List<EventVo> base, FetchType type, Interval interval, List<Integer> dataPoints, List<String> labels, TimeFrameUnit timeFrameUnit) {
+    private void computeInterval(List<EventVo> base, FetchType type, Interval interval, String filter, List<Integer> dataPoints, List<String> labels, TimeFrameUnit timeFrameUnit) {
         List<EventVo> events = filterEventsIn(base, interval);
 
         int result = switch (type) {
             case MIGRAINE -> events.size();
             case DURATION -> (int) Math.round(new DurationCountService(events).countDuration());
-            case MEDICINE -> new MedicineCountService(events).countMedicine();
+            case MEDICINE -> filter == null
+                ? new MedicineCountService(events).countMedicine()
+                : new MedicineCountService(events, filter).countMedicine();
             case MOH -> countMoh(events);
         };
 
