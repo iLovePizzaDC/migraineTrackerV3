@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.0.1...v1.0.2) (2026-03-24)
+
+
+### Bug Fixes
+
+* auto redirect ([282945d](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/282945d0021c99ebb4ef0df4d80c54036d902017))
+* auto redirect ([56c862a](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/56c862a0b315bde6763f229ebf5f6b07e3b67bd4))
+
 ## [1.0.1](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.0.0...v1.0.1) (2026-03-21)
 
 
