@@ -3,6 +3,7 @@ package com.unrealpizza.migrainetrackerv3.controller;
 import com.unrealpizza.migrainetrackerv3.dao.impl.UserCollector;
 import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -10,7 +11,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.beans.factory.annotation.Value;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -55,7 +55,6 @@ public class AuthController {
             HttpServletResponse response) {
 
         String code = body.get("code");
-
         if (code == null || code.isBlank()) {
             return ResponseEntity.badRequest().build();
         }
@@ -70,12 +69,14 @@ public class AuthController {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
-        Map tokenResponse = restTemplate.postForObject(
+        ResponseEntity<Map<String, Object>> tokenResponseEntity = restTemplate.exchange(
                 "https://oauth2.googleapis.com/token",
+                HttpMethod.POST,
                 new HttpEntity<>(params, headers),
-                Map.class
+                new ParameterizedTypeReference<>() {}
         );
 
+        Map<String, Object> tokenResponse = tokenResponseEntity.getBody();
         if (tokenResponse == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -86,30 +87,31 @@ public class AuthController {
         HttpHeaders userHeaders = new HttpHeaders();
         userHeaders.setBearerAuth(accessToken);
 
-        ResponseEntity<Map> userInfoResponse = restTemplate.exchange(
+        ResponseEntity<Map<String, Object>> userInfoResponse = restTemplate.exchange(
                 "https://www.googleapis.com/oauth2/v2/userinfo",
                 HttpMethod.GET,
                 new HttpEntity<>(userHeaders),
-                Map.class
+                new ParameterizedTypeReference<>() {
+                }
         );
 
-        Map user = userInfoResponse.getBody();
+        Map<String, Object> user = userInfoResponse.getBody();
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
         String googleUserId = (String) user.get("id");
+        Optional<Integer> userId = userCollector.getUserIdByGoogleUserId(googleUserId);
 
-        Optional<Integer> userId = userCollector.getUserIdByGoogleUserId((googleUserId));
-
-        if(userId.isPresent()) {
+        if (userId.isPresent()) {
             String sessionId = UUID.randomUUID().toString();
             sessionService.store(
                     sessionId,
                     accessToken,
                     refreshToken,
                     googleUserId,
-                    userId.get()
+                    userId.get(),
+                    user
             );
 
             ResponseCookie cookie = ResponseCookie.from("MT_session", sessionId)
@@ -121,7 +123,6 @@ public class AuthController {
                     .build();
 
             response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-
             return ResponseEntity.ok(Map.of("user", user));
         }
 
@@ -141,10 +142,7 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        Map<String, Object> me = new HashMap<>();
-        me.put("id", session.googleUserId());
-        me.put("userId", session.userId());
-
+        Map<String, Object> me = session.user();
         return ResponseEntity.ok(me);
     }
 
