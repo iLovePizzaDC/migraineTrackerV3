@@ -11,7 +11,8 @@ public class SessionService {
             String accessToken,
             String refreshToken,
             String googleUserId,
-            Integer userId
+            Integer userId,
+            Map<String, Object> user
     ) {}
 
     private final Map<String, SessionData> storage = new ConcurrentHashMap<>();
@@ -21,10 +22,11 @@ public class SessionService {
             String accessToken,
             String refreshToken,
             String googleUserId,
-            Integer userId) {
+            Integer userId,
+            Map<String, Object> user) {
 
         storage.put(sessionId,
-                new SessionData(accessToken, refreshToken, googleUserId, userId)
+                new SessionData(accessToken, refreshToken, googleUserId, userId, user)
         );
     }
 
