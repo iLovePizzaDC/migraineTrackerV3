@@ -3,7 +3,6 @@ package com.unrealpizza.migrainetrackerv3.controller;
 import com.unrealpizza.migrainetrackerv3.model.capi.FetchType;
 import com.unrealpizza.migrainetrackerv3.model.capi.TimeFrameUnit;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
-import com.unrealpizza.migrainetrackerv3.service.context.UserContext;
 import com.unrealpizza.migrainetrackerv3.service.impl.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -48,10 +47,6 @@ public class AreaChartController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        Integer userId = session.userId();
-        String accessToken = session.accessToken();
-        UserContext userContext = new UserContext(userId, accessToken);
-
         LocalDate dateMin = switch (timeFrameUnit) {
             case DAYS ->
                     end.minusDays(timeFrameCount);
@@ -61,10 +56,10 @@ public class AreaChartController {
                             .withDayOfMonth(1);
         };
 
+        Integer userId = session.userId();
         Instant timeMin = dateMin
                 .atStartOfDay(ZoneOffset.UTC)
                 .toInstant();
-
         Instant timeMax = switch (timeFrameUnit) {
             case DAYS ->
                     end.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
@@ -75,7 +70,7 @@ public class AreaChartController {
                             .toInstant();
         };
 
-        List<EventVo> events = googleCalendarService.collectEvents(userContext, timeMin, timeMax);
+        List<EventVo> events = googleCalendarService.collectEvents(userId, timeMin, timeMax);
 
         EventFilter eventFilter = (filter == null)
                 ? new EventFilter(events)
