@@ -32,7 +32,7 @@ public class UserMedicineController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        return ResponseEntity.ok(userMedicineService.collectMedicine(session.googleUserId()));
+        return ResponseEntity.ok(userMedicineService.collectMedicine(session.userId()));
     }
 
     @PostMapping("UserMedicine")
@@ -51,7 +51,7 @@ public class UserMedicineController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type, session.googleUserId());
+        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type, session.userId());
 
         if(isMedicineInserted) {
 
@@ -76,9 +76,8 @@ public class UserMedicineController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        userMedicineService.deleteMedicine(abbreviation, session.googleUserId());
+        userMedicineService.deleteMedicine(abbreviation, session.userId());
 
         return ResponseEntity.status(HttpStatus.OK).build();
-
     }
 }

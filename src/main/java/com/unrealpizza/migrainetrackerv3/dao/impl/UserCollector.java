@@ -29,13 +29,13 @@ public class UserCollector {
             rs.getDate("last_login_date")
         );
 
-    public Optional<DbUserVo> getUser(String googleUserId) {
-        String sql = "SELECT * FROM users WHERE google_user_id = ?";
+    public Optional<DbUserVo> getUser(String userId) {
+        String sql = "SELECT * FROM users WHERE user_id = ?";
         try {
-            DbUserVo user = jdbcTemplate.queryForObject(sql, USER_ROW_MAPPER, googleUserId);
+            DbUserVo user = jdbcTemplate.queryForObject(sql, USER_ROW_MAPPER, userId);
             return Optional.ofNullable(user);
         } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "No user found for google_user_id: {0}", googleUserId);
+            LOGGER.log(Level.WARNING, "No user found for user_id: {0}", userId);
             return Optional.empty();
         }
     }
@@ -44,7 +44,7 @@ public class UserCollector {
         String sql = "SELECT user_id FROM users WHERE google_user_id = ?";
         try {
             Integer userId = jdbcTemplate.queryForObject(sql, Integer.class, googleUserId);
-            return Optional.ofNullable(userId);
+            return Optional.of(userId);
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "No user ID found for google_user_id: {0}", googleUserId);
             return Optional.empty();
@@ -54,8 +54,7 @@ public class UserCollector {
     public boolean getPremiumStatus(String googleUserId) {
         String sql = "SELECT is_premium_active FROM users WHERE google_user_id = ?";
         try {
-            Boolean isPremium = jdbcTemplate.queryForObject(sql, Boolean.class, googleUserId);
-            return Boolean.TRUE.equals(isPremium);
+            return jdbcTemplate.queryForObject(sql, Boolean.class, googleUserId);
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "No premium status found for google_user_id: {0}", googleUserId);
             return false;

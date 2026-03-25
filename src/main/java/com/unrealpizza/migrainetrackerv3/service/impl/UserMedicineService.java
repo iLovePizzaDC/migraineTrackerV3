@@ -17,7 +17,7 @@ public class UserMedicineService {
         this.userMedicineConnector = userMedicineConnector;
     }
 
-    public boolean insertMedicine(String name, String abbreviation, String type, String googleUserId) {
+    public boolean insertMedicine(String name, String abbreviation, String type, Integer userId) {
         String abbreviationLowerCase = abbreviation.toLowerCase();
         Integer medicineId = medicineConnector.getMedicineIdIfExists(name, abbreviationLowerCase, type);
 
@@ -29,17 +29,17 @@ public class UserMedicineService {
             medicineId = medicineConnector.insertMedicine(name, abbreviationLowerCase, type);
         }
 
-        userMedicineConnector.updateUserMedicines(medicineId, googleUserId);
+        userMedicineConnector.updateUserMedicines(medicineId, userId);
 
         return true;
     }
 
-    public void deleteMedicine(String abbreviation, String googleUserId) {
+    public void deleteMedicine(String abbreviation, Integer userId) {
         String abbreviationLowerCase = abbreviation.toLowerCase();
         Integer medicineId = medicineConnector.getMedicineIdByAbbreviation(abbreviationLowerCase);
 
         if (medicineId != null && medicineId > 0) {
-            userMedicineConnector.deleteUserMedicine(medicineId, googleUserId);
+            userMedicineConnector.deleteUserMedicine(medicineId, userId);
             boolean existsMedicineIdInUserMedicines = userMedicineConnector.existsMedicineIdInUserMedicines(medicineId);
 
             if (!existsMedicineIdInUserMedicines) {
@@ -48,7 +48,7 @@ public class UserMedicineService {
         }
     }
 
-    public List<MedicineVo> collectMedicine(String googleUserId) {
-        return userMedicineConnector.collectUserMedicines(googleUserId);
+    public List<MedicineVo> collectMedicine(Integer userId) {
+        return userMedicineConnector.collectUserMedicines(userId);
     }
 }
