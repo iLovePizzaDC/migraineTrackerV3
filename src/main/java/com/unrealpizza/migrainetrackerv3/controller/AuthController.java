@@ -2,6 +2,7 @@ package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.dao.impl.GoogleTokenCollector;
 import com.unrealpizza.migrainetrackerv3.dao.impl.UserCollector;
+import com.unrealpizza.migrainetrackerv3.dao.impl.UserInserter;
 import com.unrealpizza.migrainetrackerv3.model.impl.DbUserVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.GoogleTokenVo;
 import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
@@ -40,11 +41,13 @@ public class AuthController {
     private final RestTemplate restTemplate = new RestTemplate();
     private final SessionService sessionService;
     private final UserCollector userCollector;
+    private final UserInserter userInserter;
     private final GoogleTokenCollector googleTokenCollector;
 
-    public AuthController(SessionService sessionService, UserCollector userCollector, GoogleTokenCollector googleTokenCollector) {
+    public AuthController(SessionService sessionService, UserCollector userCollector, UserInserter userInserter, GoogleTokenCollector googleTokenCollector) {
         this.sessionService = sessionService;
         this.userCollector = userCollector;
+        this.userInserter = userInserter;
         this.googleTokenCollector = googleTokenCollector;
     }
 
@@ -82,11 +85,15 @@ public class AuthController {
         );
 
         Map<String, Object> tokenResponse = tokenResponseEntity.getBody();
-        if (tokenResponse == null) {
+        if (tokenResponse == null || tokenResponse.get("access_token") == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String accessToken = (String) tokenResponse.get("access_token");
+        Object accessTokenObj = tokenResponse.get("access_token");
+        if (!(accessTokenObj instanceof String accessToken)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
         String refreshToken = (String) tokenResponse.get("refresh_token");
 
         HttpHeaders userHeaders = new HttpHeaders();
@@ -105,45 +112,57 @@ public class AuthController {
         }
 
         String googleUserId = (String) user.get("id");
-        Optional<Integer> userId = userCollector.getUserIdByGoogleUserId(googleUserId);
+        String email = (String) user.get("email");
 
-        if (userId.isPresent()) {
-            GoogleTokenVo token = new GoogleTokenVo();
-            token.setUserId(userId.get());
-            token.setAccessToken(accessToken);
-
-            if (refreshToken != null) {
-                token.setRefreshToken(refreshToken);
-            }
-
-            token.setExpiresAt(System.currentTimeMillis() + ((Number) tokenResponse.get("expires_in")).longValue() * 1000);
-
-            googleTokenCollector.save(token);
-
-            String sessionId = UUID.randomUUID().toString();
-            sessionService.store(sessionId, userId.get());
-
-            ResponseCookie cookie = ResponseCookie.from("MT_session", sessionId)
-                    .httpOnly(true)
-                    .secure(true)
-                    .sameSite("Lax")
-                    .path("/")
-                    .maxAge(60L * 60L * 24L * 30L)
-                    .build();
-
-            response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-            return ResponseEntity.ok(Map.of(
-                    "user", Map.of(
-                            "id", userId.get(),
-                            "email", user.get("email"),
-                            "name", user.get("name"),
-                            "given_name", user.get("given_name"),
-                            "family_name", user.get("family_name")
-                    )
-            ));
+        if (googleUserId == null || email == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        Optional<Integer> userIdOpt = userCollector.getUserIdByGoogleUserId(googleUserId);
+        Integer userId = userIdOpt.orElseGet(() -> userInserter.insertNewUser(
+                googleUserId,
+                (String) user.get("email"),
+                (String) user.get("family_name"),
+                (String) user.get("given_name")
+        ));
+
+        userInserter.updateUserLastLoginDate(userId);
+
+        GoogleTokenVo token = new GoogleTokenVo();
+        token.setUserId(userId);
+        token.setAccessToken(accessToken);
+
+        if (refreshToken != null) {
+            token.setRefreshToken(refreshToken);
+        }
+
+        token.setExpiresAt(System.currentTimeMillis() + ((Number) tokenResponse.get("expires_in")).longValue() * 1000);
+
+        googleTokenCollector.save(token);
+
+        String sessionId = UUID.randomUUID().toString();
+        sessionService.store(sessionId, userId);
+
+        ResponseCookie cookie = ResponseCookie.from("MT_session", sessionId)
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(60L * 60L * 24L * 30L)
+                .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+
+        DbUserVo dbUser = userCollector.getUser(userId)
+                .orElseThrow(() -> new RuntimeException("User not found after login"));
+
+        return ResponseEntity.ok(Map.of(
+                "id", dbUser.getId(),
+                "email", dbUser.getEmail(),
+                "family_name", dbUser.getLastName(),
+                "given_name", dbUser.getFirstName(),
+                "name", dbUser.getFirstName() + " " + dbUser.getLastName()
+        ));
     }
 
     @GetMapping("/me")
@@ -160,17 +179,18 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        Optional<DbUserVo> user = userCollector.getUser(userId);
-        return user
-            .map(u -> Map.of(
-                    "id", u.getId(),
-                    "email", u.getEmail(),
-                    "family_name", u.getLastName(),
-                    "given_name", u.getFirstName(),
-                    "name", u.getFirstName() + " " + u.getLastName()
-            ))
-            .map(ResponseEntity::ok)
-            .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+        userInserter.updateUserLastLoginDate(userId);
+
+        DbUserVo dbUser = userCollector.getUser(userId)
+                .orElseThrow(() -> new RuntimeException("User not found after insert"));
+
+        return ResponseEntity.ok(Map.of(
+                "id", dbUser.getId(),
+                "email", dbUser.getEmail(),
+                "family_name", dbUser.getLastName(),
+                "given_name", dbUser.getFirstName(),
+                "name", dbUser.getFirstName() + " " + dbUser.getLastName()
+        ));
     }
 
     @PostMapping("/logout")
