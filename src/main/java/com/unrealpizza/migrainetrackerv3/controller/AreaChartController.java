@@ -41,12 +41,6 @@ public class AreaChartController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        SessionService.SessionData session = sessionService.get(sessionId);
-
-        if (session == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
         LocalDate dateMin = switch (timeFrameUnit) {
             case DAYS ->
                     end.minusDays(timeFrameCount);
@@ -56,7 +50,12 @@ public class AreaChartController {
                             .withDayOfMonth(1);
         };
 
-        Integer userId = session.userId();
+        Integer userId = sessionService.getUserId(sessionId);
+
+        if (userId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
         Instant timeMin = dateMin
                 .atStartOfDay(ZoneOffset.UTC)
                 .toInstant();
