@@ -1,6 +1,5 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.service.context.UserContext;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
 import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
 import org.springframework.http.HttpStatus;
@@ -38,14 +37,13 @@ public class MigraineAmountController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        UserContext userContext = new UserContext(session.userId(), session.accessToken());
-
+        Integer userId = session.userId();
         Instant timeMin = dateMin.atStartOfDay(ZoneOffset.UTC).toInstant();
         Instant timeMax = dateMax.plusDays(1)
                 .atStartOfDay(ZoneOffset.UTC)
                 .toInstant();
 
-        int count = googleCalendarService.countMigraineEvents(userContext, timeMin, timeMax, filter);
+        int count = googleCalendarService.countMigraineEvents(userId, timeMin, timeMax, filter);
         return ResponseEntity.ok(count);
     }
 }

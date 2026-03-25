@@ -6,7 +6,6 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -14,52 +13,25 @@ import java.util.logging.Logger;
 public class UserMedicineConnector {
     private static final Logger LOGGER = Logger.getLogger(UserMedicineConnector.class.getName());
     private final JdbcTemplate jdbcTemplate;
-    private final UserCollector userCollector;
 
-    public UserMedicineConnector(JdbcTemplate jdbcTemplate, UserCollector userCollector) {
+    public UserMedicineConnector(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
-        this.userCollector = userCollector;
     }
 
-    public void updateUserMedicines(int medicineId, String googleUserId) {
-        Optional<Integer> userIdOpt = userCollector.getUserIdByGoogleUserId(googleUserId);
-
-        if (userIdOpt.isEmpty()) {
-            LOGGER.log(Level.WARNING, "Cannot update medicines. User not found: {0}", googleUserId);
-            return;
-        }
-
-        Integer userId = userIdOpt.get();
+    public void updateUserMedicines(int medicineId, Integer userId) {
         String sql = "INSERT INTO user_medicines (user_id, medicine_id) VALUES (?, ?) " +
                 "ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), medicine_id = VALUES(medicine_id)";
         jdbcTemplate.update(sql, userId, medicineId);
         LOGGER.log(Level.INFO, "Updated medicine {0} for user {1}", new Object[]{medicineId, userId});
     }
 
-    public void deleteUserMedicine(int medicineId, String googleUserId) {
-        Optional<Integer> userIdOpt = userCollector.getUserIdByGoogleUserId(googleUserId);
-
-        if (userIdOpt.isEmpty()) {
-            LOGGER.log(Level.WARNING, "Cannot delete medicine. User not found: {0}", googleUserId);
-            return;
-        }
-
-        Integer userId = userIdOpt.get();
+    public void deleteUserMedicine(int medicineId, Integer userId) {
         String sql = "DELETE FROM user_medicines WHERE user_id = ? AND medicine_id = ?";
         jdbcTemplate.update(sql, userId, medicineId);
         LOGGER.log(Level.INFO, "Deleted medicine {0} for user {1}", new Object[]{medicineId, userId});
     }
 
-    public List<MedicineVo> collectUserMedicines(String googleUserId) {
-        Optional<Integer> userIdOpt = userCollector.getUserIdByGoogleUserId(googleUserId);
-
-        if (userIdOpt.isEmpty()) {
-            LOGGER.log(Level.WARNING, "Cannot fetch medicines. User not found: {0}", googleUserId);
-            return List.of();
-        }
-
-        Integer userId = userIdOpt.get();
-
+    public List<MedicineVo> collectUserMedicines(Integer userId) {
         String sql = "SELECT md.abbreviation, md.name, md.type " +
                 "FROM user_medicines um " +
                 "JOIN medicines md ON um.medicine_id = md.medicine_id " +
@@ -81,6 +53,6 @@ public class UserMedicineConnector {
     public boolean existsMedicineIdInUserMedicines(int medicineId) {
         String sql = "SELECT COUNT(*) FROM user_medicines WHERE medicine_id = ?";
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, medicineId);
-        return count != null && count > 0;
+        return count > 0;
     }
 }
