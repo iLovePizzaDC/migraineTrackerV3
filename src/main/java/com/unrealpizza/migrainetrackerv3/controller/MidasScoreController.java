@@ -1,6 +1,5 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.service.context.UserContext;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
 import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
 import org.springframework.http.HttpStatus;
@@ -42,9 +41,6 @@ public class MidasScoreController {
         }
 
         Integer userId = session.userId();
-        String accessToken = session.accessToken();
-        UserContext userContext = new UserContext(userId, accessToken);
-
         List<String> midasCriterias = new ArrayList<>();
         midasCriterias.add("workMissed");
         midasCriterias.add("workImpaired");
@@ -66,7 +62,7 @@ public class MidasScoreController {
             Instant timeMax = endDate.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
 
             int eventsCountMidasCriteria = googleCalendarService.countMigraineEvents(
-                    userContext,
+                    userId,
                     timeMin,
                     timeMax,
                     String.format("{\"startDate\": \"%s\", \"endDate\": \"%s\", \"midas\": \"%s\"}", startDateStr, endDateStr, criteria));
