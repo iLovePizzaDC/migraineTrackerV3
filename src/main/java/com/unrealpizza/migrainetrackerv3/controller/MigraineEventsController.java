@@ -2,7 +2,6 @@ package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.MigraineEventRequestVo;
-import com.unrealpizza.migrainetrackerv3.service.context.UserContext;
 import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
 import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
@@ -47,14 +46,13 @@ public class MigraineEventsController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        UserContext userContext = new UserContext(session.userId(), session.accessToken());
-
+        Integer userId = session.userId();
         Instant timeMin = dateMin.atStartOfDay(ZoneOffset.UTC).toInstant();
         Instant timeMax = dateMax.plusDays(1)
                 .atStartOfDay(ZoneOffset.UTC)
                 .toInstant();
 
-        List<EventVo> events = googleCalendarService.collectEvents(userContext, timeMin, timeMax);
+        List<EventVo> events = googleCalendarService.collectEvents(userId, timeMin, timeMax);
         EventFilter eventFilter;
 
         if (filter == null) {
@@ -82,21 +80,20 @@ public class MigraineEventsController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        UserContext userContext = new UserContext(session.userId(), session.accessToken());
-
+        Integer userId = session.userId();
         Instant timeMin = date.atStartOfDay(ZoneOffset.UTC).toInstant();
         Instant timeMax = date.plusDays(1)
                 .atStartOfDay(ZoneOffset.UTC)
                 .toInstant();
 
-        List<EventVo> foundEvents = googleCalendarService.collectEvents(userContext, timeMin, timeMax);
+        List<EventVo> foundEvents = googleCalendarService.collectEvents(userId, timeMin, timeMax);
 
         if(!foundEvents.isEmpty()) {
-            String eventId = foundEvents.get(0).getId();
-            googleCalendarService.removeEvent(userContext, eventId);
+            String eventId = foundEvents.getFirst().getId();
+            googleCalendarService.removeEvent(userId, eventId);
         }
 
-        EventVo createdEvent = googleCalendarService.insertEvent(userContext, migraineEventRequest, date.toString());
+        EventVo createdEvent = googleCalendarService.insertEvent(userId, migraineEventRequest, date.toString());
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
