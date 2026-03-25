@@ -16,26 +16,26 @@ public class UserInserter {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public void upsertUser(String googleUserId, String email, String lastName, String firstName) {
-        if (userExists(googleUserId)) {
-            updateUserLastLoginDate(googleUserId);
+    public void upsertUser(Integer userId, String googleUserId, String email, String lastName, String firstName) {
+        if (userExists(userId)) {
+            updateUserLastLoginDate(userId);
         } else {
             insertNewUser(googleUserId, email, lastName, firstName);
         }
     }
 
-    private boolean userExists(String googleUserId) {
-        String sql = "SELECT COUNT(*) FROM users WHERE google_user_id = ?";
-        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, googleUserId);
-        boolean exists = count != null && count > 0;
-        LOGGER.log(Level.INFO, "User exists check for {0}: {1}", new Object[]{googleUserId, exists});
+    private boolean userExists(Integer userId) {
+        String sql = "SELECT COUNT(*) FROM users WHERE user_id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, userId);
+        boolean exists = count > 0;
+        LOGGER.log(Level.INFO, "User exists check for {0}: {1}", new Object[]{userId, exists});
         return exists;
     }
 
-    private void updateUserLastLoginDate(String googleUserId) {
-        String sql = "UPDATE users SET last_login_date = NOW() WHERE google_user_id = ?";
-        jdbcTemplate.update(sql, googleUserId);
-        LOGGER.log(Level.INFO, "Updated last_login_date for user {0}", googleUserId);
+    private void updateUserLastLoginDate(Integer userId) {
+        String sql = "UPDATE users SET last_login_date = NOW() WHERE user_id = ?";
+        jdbcTemplate.update(sql, userId);
+        LOGGER.log(Level.INFO, "Updated last_login_date for user {0}", userId);
     }
 
     private void insertNewUser(String googleUserId, String email, String lastName, String firstName) {
@@ -45,9 +45,9 @@ public class UserInserter {
         LOGGER.log(Level.INFO, "Inserted new user {0}", googleUserId);
     }
 
-    public void updatePremiumStatus(String googleUserId, boolean oldStatus) {
-        String sql = "UPDATE users SET is_premium_active = ? WHERE google_user_id = ?";
-        jdbcTemplate.update(sql, !oldStatus, googleUserId);
-        LOGGER.log(Level.INFO, "Updated premium status for user {0} to {1}", new Object[]{googleUserId, !oldStatus});
+    public void updatePremiumStatus(Integer userId, boolean oldStatus) {
+        String sql = "UPDATE users SET is_premium_active = ? WHERE user_id = ?";
+        jdbcTemplate.update(sql, !oldStatus, userId);
+        LOGGER.log(Level.INFO, "Updated premium status for user {0} to {1}", new Object[]{userId, !oldStatus});
     }
 }
