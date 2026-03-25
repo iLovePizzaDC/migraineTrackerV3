@@ -1,7 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
-import com.unrealpizza.migrainetrackerv3.service.context.UserContext;
 import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
 import com.unrealpizza.migrainetrackerv3.service.impl.MedicineCountService;
@@ -46,15 +45,12 @@ public class MedicineAmountController {
         }
 
         Integer userId = session.userId();
-        String accessToken = session.accessToken();
-        UserContext userContext = new UserContext(userId, accessToken);
-
         Instant timeMin = dateMin.atStartOfDay(ZoneOffset.UTC).toInstant();
         Instant timeMax = dateMax.plusDays(1)
                 .atStartOfDay(ZoneOffset.UTC)
                 .toInstant();
 
-        List<EventVo> events = googleCalendarService.collectEvents(userContext, timeMin, timeMax);
+        List<EventVo> events = googleCalendarService.collectEvents(userId, timeMin, timeMax);
         EventFilter eventFilter;
 
         if (filter == null) {

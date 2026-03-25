@@ -1,6 +1,9 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
+import com.unrealpizza.migrainetrackerv3.dao.impl.GoogleTokenCollector;
 import com.unrealpizza.migrainetrackerv3.dao.impl.UserCollector;
+import com.unrealpizza.migrainetrackerv3.model.impl.DbUserVo;
+import com.unrealpizza.migrainetrackerv3.model.impl.GoogleTokenVo;
 import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.core.ParameterizedTypeReference;
@@ -37,10 +40,12 @@ public class AuthController {
     private final RestTemplate restTemplate = new RestTemplate();
     private final SessionService sessionService;
     private final UserCollector userCollector;
+    private final GoogleTokenCollector googleTokenCollector;
 
-    public AuthController(SessionService sessionService, UserCollector userCollector) {
+    public AuthController(SessionService sessionService, UserCollector userCollector, GoogleTokenCollector googleTokenCollector) {
         this.sessionService = sessionService;
         this.userCollector = userCollector;
+        this.googleTokenCollector = googleTokenCollector;
     }
 
     private String getRedirectUri() {
@@ -91,8 +96,7 @@ public class AuthController {
                 "https://www.googleapis.com/oauth2/v2/userinfo",
                 HttpMethod.GET,
                 new HttpEntity<>(userHeaders),
-                new ParameterizedTypeReference<>() {
-                }
+                new ParameterizedTypeReference<>() {}
         );
 
         Map<String, Object> user = userInfoResponse.getBody();
@@ -104,20 +108,25 @@ public class AuthController {
         Optional<Integer> userId = userCollector.getUserIdByGoogleUserId(googleUserId);
 
         if (userId.isPresent()) {
+            GoogleTokenVo token = new GoogleTokenVo();
+            token.setUserId(userId.get());
+            token.setAccessToken(accessToken);
+
+            if (refreshToken != null) {
+                token.setRefreshToken(refreshToken);
+            }
+
+            token.setExpiresAt(System.currentTimeMillis() + ((Number) tokenResponse.get("expires_in")).longValue() * 1000);
+
+            googleTokenCollector.save(token);
+
             String sessionId = UUID.randomUUID().toString();
-            sessionService.store(
-                    sessionId,
-                    accessToken,
-                    refreshToken,
-                    googleUserId,
-                    userId.get(),
-                    user
-            );
+            sessionService.store(sessionId, userId.get());
 
             ResponseCookie cookie = ResponseCookie.from("MT_session", sessionId)
                     .httpOnly(true)
                     .secure(true)
-                    .sameSite("None")
+                    .sameSite("Lax")
                     .path("/")
                     .maxAge(60L * 60L * 24L * 30L)
                     .build();
@@ -142,8 +151,17 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        Map<String, Object> me = session.user();
-        return ResponseEntity.ok(me);
+        Optional<DbUserVo> user = userCollector.getUser(session.userId().toString());
+        return user
+            .map(u -> Map.of(
+                    "id", u.getId(), // TODO on first login id is googleUserId on second auto login is id internal user id
+                    "email", u.getEmail(),
+                    "family_name", u.getLastName(),
+                    "given_name", u.getFirstName(),
+                    "name", u.getFirstName() + " " + u.getLastName()
+            ))
+            .map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
     @PostMapping("/logout")
@@ -158,7 +176,7 @@ public class AuthController {
                 .path("/")
                 .httpOnly(true)
                 .secure(true)
-                .sameSite("None")
+                .sameSite("Lax")
                 .maxAge(0)
                 .build();
 
