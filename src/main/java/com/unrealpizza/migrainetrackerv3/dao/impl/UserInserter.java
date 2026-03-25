@@ -1,8 +1,12 @@
 package com.unrealpizza.migrainetrackerv3.dao.impl;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -16,38 +20,35 @@ public class UserInserter {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public void upsertUser(Integer userId, String googleUserId, String email, String lastName, String firstName) {
-        if (userExists(userId)) {
-            updateUserLastLoginDate(userId);
-        } else {
-            insertNewUser(googleUserId, email, lastName, firstName);
-        }
-    }
-
-    private boolean userExists(Integer userId) {
-        String sql = "SELECT COUNT(*) FROM users WHERE user_id = ?";
-        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, userId);
-        boolean exists = count > 0;
-        LOGGER.log(Level.INFO, "User exists check for {0}: {1}", new Object[]{userId, exists});
-        return exists;
-    }
-
-    private void updateUserLastLoginDate(Integer userId) {
+    public void updateUserLastLoginDate(Integer userId) {
         String sql = "UPDATE users SET last_login_date = NOW() WHERE user_id = ?";
         jdbcTemplate.update(sql, userId);
         LOGGER.log(Level.INFO, "Updated last_login_date for user {0}", userId);
     }
 
-    private void insertNewUser(String googleUserId, String email, String lastName, String firstName) {
-        String sql = "INSERT INTO users (google_user_id, email, last_name, first_name, user_created_date, last_login_date) " +
-                "VALUES (?, ?, ?, ?, NOW(), NOW())";
-        jdbcTemplate.update(sql, googleUserId, email, lastName, firstName);
-        LOGGER.log(Level.INFO, "Inserted new user {0}", googleUserId);
-    }
+    public Integer insertNewUser(String googleUserId, String email, String lastName, String firstName) {
+        String sql = """
+            INSERT INTO users (google_user_id, email, last_name, first_name, user_created_date, last_login_date)
+            VALUES (?, ?, ?, ?, NOW(), NOW())
+        """;
 
-    public void updatePremiumStatus(Integer userId, boolean oldStatus) {
-        String sql = "UPDATE users SET is_premium_active = ? WHERE user_id = ?";
-        jdbcTemplate.update(sql, !oldStatus, userId);
-        LOGGER.log(Level.INFO, "Updated premium status for user {0} to {1}", new Object[]{userId, !oldStatus});
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, googleUserId);
+            ps.setString(2, email);
+            ps.setString(3, lastName);
+            ps.setString(4, firstName);
+            return ps;
+        }, keyHolder);
+
+        Number key = keyHolder.getKey();
+
+        if (key == null) {
+            throw new RuntimeException("Failed to retrieve generated user ID");
+        }
+
+        return key.intValue();
     }
 }

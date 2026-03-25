@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.service;
+package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.unrealpizza.migrainetrackerv3.dao.impl.GoogleTokenCollector;
 import com.unrealpizza.migrainetrackerv3.model.impl.GoogleTokenVo;
@@ -63,6 +63,14 @@ public class GoogleTokenService {
         );
 
         Map<String, Object> body = response.getBody();
+
+        if (body == null || body.get("access_token") == null) {
+            throw new RuntimeException("Failed to refresh token");
+        }
+
+        if (token.getRefreshToken() == null) {
+            throw new RuntimeException("No refresh token available");
+        }
 
         token.setAccessToken((String) body.get("access_token"));
         token.setExpiresAt(System.currentTimeMillis() + ((Number) body.get("expires_in")).longValue() * 1000);
