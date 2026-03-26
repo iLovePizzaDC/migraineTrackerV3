@@ -2,6 +2,7 @@ package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.dao.impl.GoogleTokenCollector;
 import com.unrealpizza.migrainetrackerv3.dao.impl.UserCollector;
+import com.unrealpizza.migrainetrackerv3.dao.impl.UserInserter;
 import com.unrealpizza.migrainetrackerv3.model.impl.DbUserVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.GoogleTokenVo;
 import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
@@ -40,11 +41,13 @@ public class AuthController {
     private final RestTemplate restTemplate = new RestTemplate();
     private final SessionService sessionService;
     private final UserCollector userCollector;
+    private final UserInserter userInserter;
     private final GoogleTokenCollector googleTokenCollector;
 
-    public AuthController(SessionService sessionService, UserCollector userCollector, GoogleTokenCollector googleTokenCollector) {
+    public AuthController(SessionService sessionService, UserCollector userCollector, UserInserter userInserter, GoogleTokenCollector googleTokenCollector) {
         this.sessionService = sessionService;
         this.userCollector = userCollector;
+        this.userInserter = userInserter;
         this.googleTokenCollector = googleTokenCollector;
     }
 
@@ -52,6 +55,18 @@ public class AuthController {
         return "prod".equalsIgnoreCase(activeProfile)
                 ? redirectUriProd
                 : redirectUriDev;
+    }
+
+    private Map<String, Object> mapUser(DbUserVo user) {
+        return Map.of(
+            "user", Map.of(
+                "id", user.getId(),
+                "email", user.getEmail(),
+                "family_name", user.getLastName(),
+                "given_name", user.getFirstName(),
+                "name", user.getFirstName() + " " + user.getLastName()
+            )
+        );
     }
 
     @PostMapping("/google")
@@ -107,43 +122,48 @@ public class AuthController {
         String googleUserId = (String) user.get("id");
         Optional<Integer> userId = userCollector.getUserIdByGoogleUserId(googleUserId);
 
+        DbUserVo dbUser;
         if (userId.isPresent()) {
-            GoogleTokenVo token = new GoogleTokenVo();
-            token.setUserId(userId.get());
-            token.setAccessToken(accessToken);
+            dbUser = userCollector.getUser(userId.get()).orElseThrow();
+        } else {
+            String email = (String) user.get("email");
+            String firstName = (String) user.get("given_name");
+            String lastName = (String) user.get("family_name");
 
-            if (refreshToken != null) {
-                token.setRefreshToken(refreshToken);
-            }
-
-            token.setExpiresAt(System.currentTimeMillis() + ((Number) tokenResponse.get("expires_in")).longValue() * 1000);
-
-            googleTokenCollector.save(token);
-
-            String sessionId = UUID.randomUUID().toString();
-            sessionService.store(sessionId, userId.get());
-
-            ResponseCookie cookie = ResponseCookie.from("MT_session", sessionId)
-                    .httpOnly(true)
-                    .secure(true)
-                    .sameSite("Lax")
-                    .path("/")
-                    .maxAge(60L * 60L * 24L * 30L)
-                    .build();
-
-            response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-            return ResponseEntity.ok(Map.of(
-                    "user", Map.of(
-                            "id", userId.get(),
-                            "email", user.get("email"),
-                            "name", user.get("name"),
-                            "given_name", user.get("given_name"),
-                            "family_name", user.get("family_name")
-                    )
-            ));
+            userInserter.upsertUser(null, googleUserId, email, lastName, firstName);
+            dbUser = userCollector.getUserIdByGoogleUserId(googleUserId)
+                    .flatMap(userCollector::getUser)
+                    .orElseThrow();
         }
 
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        userInserter.updateUserLastLoginDate(dbUser.getId());
+
+        GoogleTokenVo token = new GoogleTokenVo();
+        token.setUserId(dbUser.getId());
+        token.setAccessToken(accessToken);
+
+        if (refreshToken != null) {
+            token.setRefreshToken(refreshToken);
+        }
+
+        token.setExpiresAt(System.currentTimeMillis() + ((Number) tokenResponse.get("expires_in")).longValue() * 1000);
+
+        googleTokenCollector.save(token);
+
+        String sessionId = UUID.randomUUID().toString();
+        sessionService.store(sessionId, dbUser.getId());
+
+        ResponseCookie cookie = ResponseCookie.from("MT_session", sessionId)
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(60L * 60L * 24L * 30L)
+                .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+
+        return ResponseEntity.ok(mapUser(dbUser));
     }
 
     @GetMapping("/me")
@@ -160,17 +180,11 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
+        userInserter.updateUserLastLoginDate(userId);
+
         Optional<DbUserVo> user = userCollector.getUser(userId);
         return user
-            .map(u -> Map.of(
-                "user", Map.of(
-                        "id", u.getId(),
-                        "email", u.getEmail(),
-                        "family_name", u.getLastName(),
-                        "given_name", u.getFirstName(),
-                        "name", u.getFirstName() + " " + u.getLastName()
-                )
-            ))
+            .map(this::mapUser)
             .map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }

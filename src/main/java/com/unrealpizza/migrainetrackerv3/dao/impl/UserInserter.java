@@ -32,7 +32,7 @@ public class UserInserter {
         return exists;
     }
 
-    private void updateUserLastLoginDate(Integer userId) {
+    public void updateUserLastLoginDate(Integer userId) {
         String sql = "UPDATE users SET last_login_date = NOW() WHERE user_id = ?";
         jdbcTemplate.update(sql, userId);
         LOGGER.log(Level.INFO, "Updated last_login_date for user {0}", userId);
@@ -43,11 +43,5 @@ public class UserInserter {
                 "VALUES (?, ?, ?, ?, NOW(), NOW())";
         jdbcTemplate.update(sql, googleUserId, email, lastName, firstName);
         LOGGER.log(Level.INFO, "Inserted new user {0}", googleUserId);
-    }
-
-    public void updatePremiumStatus(Integer userId, boolean oldStatus) {
-        String sql = "UPDATE users SET is_premium_active = ? WHERE user_id = ?";
-        jdbcTemplate.update(sql, !oldStatus, userId);
-        LOGGER.log(Level.INFO, "Updated premium status for user {0} to {1}", new Object[]{userId, !oldStatus});
     }
 }
