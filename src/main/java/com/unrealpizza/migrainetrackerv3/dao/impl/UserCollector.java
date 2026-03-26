@@ -50,25 +50,4 @@ public class UserCollector {
             return Optional.empty();
         }
     }
-
-    public Optional<String> getGoogleUserIdByUserId(Integer userId) {
-        String sql = "SELECT user_id FROM users WHERE user_id = ?";
-        try {
-            String googleUserId = jdbcTemplate.queryForObject(sql, String.class, userId);
-            return Optional.of(googleUserId);
-        } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "No user ID found for google_user_id: {0}", userId);
-            return Optional.empty();
-        }
-    }
-
-    public boolean getPremiumStatus(Integer userId) {
-        String sql = "SELECT is_premium_active FROM users WHERE user_id = ?";
-        try {
-            return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, userId));
-        } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "No premium status found for user_id: {0}", userId);
-            return false;
-        }
-    }
 }
