@@ -130,10 +130,8 @@ public class AuthController {
             String firstName = (String) user.get("given_name");
             String lastName = (String) user.get("family_name");
 
-            userInserter.upsertUser(null, googleUserId, email, lastName, firstName);
-            dbUser = userCollector.getUserIdByGoogleUserId(googleUserId)
-                    .flatMap(userCollector::getUser)
-                    .orElseThrow();
+            int newUserId = userInserter.upsertUser(null, googleUserId, email, lastName, firstName);
+            dbUser = userCollector.getUser(newUserId).orElseThrow();
         }
 
         userInserter.updateUserLastLoginDate(dbUser.getId());
