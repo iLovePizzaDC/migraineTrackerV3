@@ -17,20 +17,21 @@ public class UserService {
         this.userInserter = userInserter;
     }
 
-    public Optional<DbUserVo> collectUser(String googleUserId) {
-        return userCollector.getUser(googleUserId);
+    public Optional<DbUserVo> collectUser(Integer userId) {
+        return userCollector.getUser(userId);
     }
 
-    public void updateUser(String googleUserId, String email, String lastName, String firstname) {
-        userInserter.upsertUser(googleUserId, email, lastName, firstname);
+    public void updateUser(Integer userId, String email, String lastName, String firstname) {
+        Optional<String> googleUserId = userCollector.getGoogleUserIdByUserId(userId);
+        googleUserId.ifPresent(googleId -> userInserter.upsertUser(userId, googleId, email, lastName, firstname));
     }
 
-    public boolean collectPremiumStatus(String googleUserId) {
-        return userCollector.getPremiumStatus(googleUserId);
+    public boolean collectPremiumStatus(Integer userId) {
+        return userCollector.getPremiumStatus(userId);
     }
 
-    public void togglePremium(String googleUserId) {
-        boolean hasPremium = collectPremiumStatus(googleUserId);
-        userInserter.updatePremiumStatus(googleUserId, hasPremium);
+    public void togglePremium(Integer userId) {
+        boolean hasPremium = collectPremiumStatus(userId);
+        userInserter.updatePremiumStatus(userId, hasPremium);
     }
 }

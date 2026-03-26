@@ -32,12 +32,12 @@ public class MigraineAmountController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        SessionService.SessionData session = sessionService.get(sessionId);
-        if (session == null) {
+        Integer userId = sessionService.getUserId(sessionId);
+
+        if (userId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        Integer userId = session.userId();
         Instant timeMin = dateMin.atStartOfDay(ZoneOffset.UTC).toInstant();
         Instant timeMax = dateMax.plusDays(1)
                 .atStartOfDay(ZoneOffset.UTC)
