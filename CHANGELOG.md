@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.1.1...v1.1.2) (2026-03-26)
+
+
+### Bug Fixes
+
+* login flow ([bed5b9e](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/bed5b9e11ec79d0bd9aae1c28ac920141e6950f2))
+
 ## [1.1.1](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.1.0...v1.1.1) (2026-03-25)
 
 
