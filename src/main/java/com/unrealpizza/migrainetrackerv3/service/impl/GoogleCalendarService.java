@@ -3,7 +3,6 @@ package com.unrealpizza.migrainetrackerv3.service.impl;
 import com.unrealpizza.migrainetrackerv3.client.GoogleCalendarClient;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.MigraineEventRequestVo;
-import com.unrealpizza.migrainetrackerv3.service.GoogleTokenService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
