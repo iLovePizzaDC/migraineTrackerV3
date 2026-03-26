@@ -26,13 +26,13 @@ public class UserMedicineController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        SessionService.SessionData session = sessionService.get(sessionId);
+        Integer userId = sessionService.getUserId(sessionId);
 
-        if (session == null) {
+        if (userId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        return ResponseEntity.ok(userMedicineService.collectMedicine(session.userId()));
+        return ResponseEntity.ok(userMedicineService.collectMedicine(userId));
     }
 
     @PostMapping("UserMedicine")
@@ -45,13 +45,13 @@ public class UserMedicineController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        SessionService.SessionData session = sessionService.get(sessionId);
+        Integer userId = sessionService.getUserId(sessionId);
 
-        if (session == null) {
+        if (userId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type, session.userId());
+        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type, userId);
 
         if(isMedicineInserted) {
 
@@ -70,13 +70,13 @@ public class UserMedicineController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        SessionService.SessionData session = sessionService.get(sessionId);
+        Integer userId = sessionService.getUserId(sessionId);
 
-        if (session == null) {
+        if (userId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        userMedicineService.deleteMedicine(abbreviation, session.userId());
+        userMedicineService.deleteMedicine(abbreviation, userId);
 
         return ResponseEntity.status(HttpStatus.OK).build();
     }

@@ -132,7 +132,15 @@ public class AuthController {
                     .build();
 
             response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-            return ResponseEntity.ok(Map.of("user", user));
+            return ResponseEntity.ok(Map.of(
+                    "user", Map.of(
+                            "id", userId.get(),
+                            "email", user.get("email"),
+                            "name", user.get("name"),
+                            "given_name", user.get("given_name"),
+                            "family_name", user.get("family_name")
+                    )
+            ));
         }
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -146,19 +154,22 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        var session = sessionService.get(sessionId);
-        if (session == null) {
+        Integer userId = sessionService.getUserId(sessionId);
+
+        if (userId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        Optional<DbUserVo> user = userCollector.getUser(session.userId().toString());
+        Optional<DbUserVo> user = userCollector.getUser(userId);
         return user
             .map(u -> Map.of(
-                    "id", u.getId(), // TODO on first login id is googleUserId on second auto login is id internal user id
-                    "email", u.getEmail(),
-                    "family_name", u.getLastName(),
-                    "given_name", u.getFirstName(),
-                    "name", u.getFirstName() + " " + u.getLastName()
+                "user", Map.of(
+                        "id", u.getId(),
+                        "email", u.getEmail(),
+                        "family_name", u.getLastName(),
+                        "given_name", u.getFirstName(),
+                        "name", u.getFirstName() + " " + u.getLastName()
+                )
             ))
             .map(ResponseEntity::ok)
             .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
