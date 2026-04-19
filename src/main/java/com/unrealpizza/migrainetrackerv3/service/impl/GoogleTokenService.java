@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.service;
+package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.unrealpizza.migrainetrackerv3.dao.impl.GoogleTokenCollector;
 import com.unrealpizza.migrainetrackerv3.model.impl.GoogleTokenVo;
