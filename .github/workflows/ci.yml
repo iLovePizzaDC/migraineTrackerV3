@@ -42,15 +42,23 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: war
+      - name: Backup current deployment
+        run: cp /opt/tomcat/webapps/ROOT.war /opt/tomcat/webapps/ROOT.war.bak || true
       - name: Copy WAR to Tomcat
         run: cp *.war /opt/tomcat/webapps/ROOT.war.new && mv /opt/tomcat/webapps/ROOT.war.new /opt/tomcat/webapps/ROOT.war
       - name: Health Check
+        id: healthcheck
         run: |
           for i in {1..30}; do
             curl -f http://localhost:8080/actuator/health && exit 0
             sleep 2
           done
           exit 1
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          cp /opt/tomcat/webapps/ROOT.war.bak /opt/tomcat/webapps/ROOT.war
+          echo "Rollback completed"
 
   release:
     needs: deploy
