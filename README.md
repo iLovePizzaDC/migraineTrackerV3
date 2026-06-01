@@ -118,7 +118,7 @@ sudo mariadb -u root -p
 create the `migrainetracker` database,
 
 ```bash
-CREATE DATABASE DB_NAME;
+CREATE DATABASE migrainetracker;
 ```
 
 and import the dump from the projects root via
