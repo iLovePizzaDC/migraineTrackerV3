@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.1.2...v1.2.0) (2026-06-01)
+
+
+### Features
+
+* add refresh endpoint ([#53](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/53)) ([a09d1ad](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/a09d1ad9c146bbbe0bd3e5581721c96f7e093919))
+
 ## [1.1.2](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.1.1...v1.1.2) (2026-03-26)
 
 
