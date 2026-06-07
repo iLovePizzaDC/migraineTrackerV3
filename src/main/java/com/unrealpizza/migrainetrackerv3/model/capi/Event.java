@@ -16,6 +16,10 @@ public interface Event {
 
     void setDescription(String description);
 
+    String getEventType();
+
+    void setEventType(String eventType);
+
     String getVisibility();
 
     void setVisibility(String visibility);

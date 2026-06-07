@@ -9,6 +9,7 @@ public class EventVo implements Event {
     private String id;
     private String summary;
     private String description;
+    private String eventType;
     private String visibility;
     private String colorId;
     private String transparency;
@@ -42,6 +43,16 @@ public class EventVo implements Event {
     @Override
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    @Override
+    public String getEventType() {
+        return eventType;
+    }
+
+    @Override
+    public void setEventType(String eventType) {
+        this.eventType = eventType;
     }
 
     @Override
