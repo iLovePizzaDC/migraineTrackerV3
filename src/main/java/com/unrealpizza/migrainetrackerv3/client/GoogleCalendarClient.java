@@ -51,8 +51,7 @@ public class GoogleCalendarClient {
                         .queryParam("timeMax", timeMax.toString())
                         .queryParam("singleEvents", true)
                         .queryParam("maxResults", maxResults)
-                        .queryParam("fields",
-                                "items(id,summary,description,start,end)")
+                        .queryParam("fields", "items(id,summary,description,start,end,eventType)")
                         .build())
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .accept(MediaType.APPLICATION_JSON)

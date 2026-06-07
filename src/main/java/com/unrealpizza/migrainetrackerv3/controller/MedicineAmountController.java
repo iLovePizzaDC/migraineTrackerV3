@@ -13,7 +13,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.util.List;
 
 @RestController
@@ -44,10 +44,10 @@ public class MedicineAmountController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        Instant timeMin = dateMin.atStartOfDay(ZoneOffset.UTC).toInstant();
-        Instant timeMax = dateMax.plusDays(1)
-                .atStartOfDay(ZoneOffset.UTC)
-                .toInstant();
+        ZoneId zone = ZoneId.of("Europe/Berlin");
+
+        Instant timeMin = dateMin.atStartOfDay(zone).toInstant();
+        Instant timeMax = dateMax.plusDays(1).atStartOfDay(zone).toInstant();
 
         List<EventVo> events = googleCalendarService.collectEvents(userId, timeMin, timeMax);
         EventFilter eventFilter;
