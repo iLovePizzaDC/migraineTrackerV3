@@ -12,7 +12,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.util.List;
 
 @RestController
@@ -56,16 +56,18 @@ public class AreaChartController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
+        ZoneId zone = ZoneId.of("Europe/Berlin");
+
         Instant timeMin = dateMin
-                .atStartOfDay(ZoneOffset.UTC)
+                .atStartOfDay(zone)
                 .toInstant();
         Instant timeMax = switch (timeFrameUnit) {
             case DAYS ->
-                    end.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
+                    end.plusDays(1).atStartOfDay(zone).toInstant();
 
             case MONTHS ->
                     end.plusMonths(1).withDayOfMonth(1)
-                            .atStartOfDay(ZoneOffset.UTC)
+                            .atStartOfDay(zone)
                             .toInstant();
         };
 
