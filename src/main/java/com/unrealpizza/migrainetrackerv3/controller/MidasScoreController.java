@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,8 +57,10 @@ public class MidasScoreController {
             String startDateStr = startDate.format(formatter);
             String endDateStr = endDate.format(formatter);
 
-            Instant timeMin = startDate.atStartOfDay(ZoneOffset.UTC).toInstant();
-            Instant timeMax = endDate.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
+            ZoneId zone = ZoneId.of("Europe/Berlin");
+
+            Instant timeMin = startDate.atStartOfDay(zone).toInstant();
+            Instant timeMax = endDate.plusDays(1).atStartOfDay(zone).toInstant();
 
             int eventsCountMidasCriteria = googleCalendarService.countMigraineEvents(
                     userId,
