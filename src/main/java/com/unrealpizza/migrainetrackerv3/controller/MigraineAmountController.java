@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 
 @RestController
 @RequestMapping("/api")
@@ -38,10 +38,10 @@ public class MigraineAmountController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        Instant timeMin = dateMin.atStartOfDay(ZoneOffset.UTC).toInstant();
-        Instant timeMax = dateMax.plusDays(1)
-                .atStartOfDay(ZoneOffset.UTC)
-                .toInstant();
+        ZoneId zone = ZoneId.of("Europe/Berlin");
+
+        Instant timeMin = dateMin.atStartOfDay(zone).toInstant();
+        Instant timeMax = dateMax.plusDays(1).atStartOfDay(zone).toInstant();
 
         int count = googleCalendarService.countMigraineEvents(userId, timeMin, timeMax, filter);
         return ResponseEntity.ok(count);
