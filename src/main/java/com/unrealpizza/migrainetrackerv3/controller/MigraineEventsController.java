@@ -90,7 +90,7 @@ public class MigraineEventsController {
 
         if (!foundEvents.isEmpty()) {
             foundEvents.stream()
-                    .filter(e -> !"birthday".equals(e.getEventType()))
+                    .filter(e -> "Migraine".equals(e.getSummary()))
                     .findFirst()
                     .ifPresent(e -> googleCalendarService.removeEvent(userId, e.getId()));
         }
