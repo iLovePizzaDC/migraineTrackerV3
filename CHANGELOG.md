@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.1](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.2.0...v1.2.1) (2026-06-07)
+
+
+### Bug Fixes
+
+* add event ([#56](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/56)) ([83728f3](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/83728f3d6e9c29686850bbdf8bd5e22c40d324bb))
+* add event ([#56](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/56)) ([85da265](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/85da26514fc829889e20d73d705da21f6fe22c3c))
+
 ## [1.2.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.1.2...v1.2.0) (2026-06-01)
 
 
