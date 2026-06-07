@@ -13,7 +13,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.util.List;
 
 @RestController
@@ -47,10 +47,10 @@ public class MigraineEventsController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        Instant timeMin = dateMin.atStartOfDay(ZoneOffset.UTC).toInstant();
-        Instant timeMax = dateMax.plusDays(1)
-                .atStartOfDay(ZoneOffset.UTC)
-                .toInstant();
+        ZoneId zone = ZoneId.of("Europe/Berlin");
+
+        Instant timeMin = dateMin.atStartOfDay(zone).toInstant();
+        Instant timeMax = dateMax.plusDays(1).atStartOfDay(zone).toInstant();
 
         List<EventVo> events = googleCalendarService.collectEvents(userId, timeMin, timeMax);
         EventFilter eventFilter;
@@ -81,16 +81,18 @@ public class MigraineEventsController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        Instant timeMin = date.atStartOfDay(ZoneOffset.UTC).toInstant();
-        Instant timeMax = date.plusDays(1)
-                .atStartOfDay(ZoneOffset.UTC)
-                .toInstant();
+        ZoneId zone = ZoneId.of("Europe/Berlin");
+
+        Instant timeMin = date.atStartOfDay(zone).toInstant();
+        Instant timeMax = date.plusDays(1).atStartOfDay(zone).toInstant();
 
         List<EventVo> foundEvents = googleCalendarService.collectEvents(userId, timeMin, timeMax);
 
-        if(!foundEvents.isEmpty()) {
-            String eventId = foundEvents.getFirst().getId();
-            googleCalendarService.removeEvent(userId, eventId);
+        if (!foundEvents.isEmpty()) {
+            foundEvents.stream()
+                    .filter(e -> !"birthday".equals(e.getEventType()))
+                    .findFirst()
+                    .ifPresent(e -> googleCalendarService.removeEvent(userId, e.getId()));
         }
 
         EventVo createdEvent = googleCalendarService.insertEvent(userId, migraineEventRequest, date.toString());
