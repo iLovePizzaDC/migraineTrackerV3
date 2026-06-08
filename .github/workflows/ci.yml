@@ -37,7 +37,8 @@ jobs:
     if: |
       github.ref == 'refs/heads/master' &&
       github.event_name == 'push' &&
-      github.actor != 'github-actions[bot]'
+      github.actor != 'github-actions[bot]' &&
+      github.actor != 'google-release-please[bot]'
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -63,7 +64,10 @@ jobs:
   release:
     needs: deploy
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    if: |
+      github.ref == 'refs/heads/master' &&
+      github.event_name == 'push' &&
+      needs.deploy.result == 'success'
     permissions:
       contents: write
       pull-requests: write
