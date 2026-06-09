@@ -20,6 +20,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          
+          git fetch origin
+          
           git checkout develop
-          git merge origin/master --ff-only || git merge origin/master -m "Sync master → develop"
+          git reset --hard origin/develop
+          
+          git merge origin/master --no-edit
+          
           git push origin develop
