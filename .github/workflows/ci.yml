@@ -2,10 +2,14 @@ name: CI & Deploy
 
 on:
   push:
-    branches: [master, develop]
+    branches: [main]
+    tags:
+      - "v*"
   pull_request:
-    branches: [master, develop]
-  workflow_dispatch:
+    branches: [main, develop]
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -34,18 +38,18 @@ jobs:
   deploy:
     needs: build
     runs-on: self-hosted
-    if: |
-      github.ref == 'refs/heads/master' &&
-      github.event_name == 'push' &&
-      github.actor == 'google-release-please[bot]'
+    if: startsWith(github.ref, 'refs/tags/v')
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: war
-      - name: Backup current deployment
+
+      - name: Backup
         run: cp /opt/tomcat/webapps/ROOT.war /opt/tomcat/webapps/ROOT.war.bak || true
-      - name: Copy WAR to Tomcat
+
+      - name: Deploy
         run: cp *.war /opt/tomcat/webapps/ROOT.war.new && mv /opt/tomcat/webapps/ROOT.war.new /opt/tomcat/webapps/ROOT.war
+
       - name: Health Check
         id: healthcheck
         run: |
@@ -54,26 +58,9 @@ jobs:
             sleep 2
           done
           exit 1
+
       - name: Rollback on failure
         if: failure()
         run: |
           cp /opt/tomcat/webapps/ROOT.war.bak /opt/tomcat/webapps/ROOT.war
           echo "Rollback completed"
-
-  release:
-    needs: deploy
-    runs-on: ubuntu-latest
-    if: |
-      always() &&
-      needs.deploy.result == 'success'
-    permissions:
-      contents: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: googleapis/release-please-action@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          release-type: simple
