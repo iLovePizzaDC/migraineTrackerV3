@@ -1,7 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.dao.impl;
 
-import com.unrealpizza.migrainetrackerv3.model.capi.GoogleToken;
-import com.unrealpizza.migrainetrackerv3.model.impl.GoogleTokenVo;
+import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenDto;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -14,7 +13,7 @@ public class GoogleTokenCollector {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public void save(GoogleToken token) {
+    public void save(GoogleTokenDto token) {
         jdbcTemplate.update("""
             INSERT INTO google_tokens (user_id, access_token, refresh_token, expires_at)
             VALUES (?, ?, ?, ?)
@@ -30,13 +29,13 @@ public class GoogleTokenCollector {
         );
     }
 
-    public GoogleToken get(Integer userId) {
+    public GoogleTokenDto get(Integer userId) {
         return jdbcTemplate.query("""
             SELECT * FROM google_tokens WHERE user_id = ?
             """, rs -> {
                 if (!rs.next()) return null;
 
-                GoogleToken token = new GoogleTokenVo();
+                GoogleTokenDto token = new GoogleTokenDto();
                 token.setAccessToken(rs.getString("access_token"));
                 token.setExpiresAt(rs.getLong("expires_at"));
 

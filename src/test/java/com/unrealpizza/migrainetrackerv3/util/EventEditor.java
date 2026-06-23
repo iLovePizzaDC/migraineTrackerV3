@@ -1,9 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.util;
 
-import com.unrealpizza.migrainetrackerv3.model.capi.Date;
-import com.unrealpizza.migrainetrackerv3.model.capi.Event;
-import com.unrealpizza.migrainetrackerv3.model.impl.DateVo;
-import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
+import com.unrealpizza.migrainetrackerv3.dto.DateDto;
+import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 
 public class EventEditor {
 
@@ -26,12 +24,12 @@ public class EventEditor {
         this.duration = duration;
     }
 
-    public Event getEvent() {
-        Event event = new EventVo();
+    public EventDto getEvent() {
+        EventDto event = new EventDto();
 
         event.setSummary(summary);
 
-        Date startEndDate = new DateVo();
+        DateDto startEndDate = new DateDto();
         startEndDate.setDate(date);
 
         event.setStart(startEndDate);

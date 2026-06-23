@@ -1,7 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.model.capi.DbUser;
-import com.unrealpizza.migrainetrackerv3.model.capi.GoogleTokenResponse;
+import com.unrealpizza.migrainetrackerv3.dto.DbUserDto;
+import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenResponseDto;
 import com.unrealpizza.migrainetrackerv3.service.impl.AuthCookieService;
 import com.unrealpizza.migrainetrackerv3.service.impl.AuthUserService;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleOAuthService;
@@ -38,7 +38,7 @@ public class AuthController {
         this.sessionService = sessionService;
     }
 
-    private Map<String, Object> mapUser(DbUser user) {
+    private Map<String, Object> mapUser(DbUserDto user) {
         return Map.of(
                 "user", Map.of(
                         "id", user.getId(),
@@ -60,7 +60,7 @@ public class AuthController {
             return ResponseEntity.badRequest().build();
         }
 
-        GoogleTokenResponse tokenResponse = googleOAuthService.exchangeCodeForTokens(code);
+        GoogleTokenResponseDto tokenResponse = googleOAuthService.exchangeCodeForTokens(code);
         if (tokenResponse == null || tokenResponse.getAccessToken() == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -70,7 +70,7 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        DbUser user = authUserService.findOrCreateUser(googleProfile);
+        DbUserDto user = authUserService.findOrCreateUser(googleProfile);
         authUserService.saveInitialTokens(user.getId(), tokenResponse);
 
         String sessionId = UUID.randomUUID().toString();
@@ -111,7 +111,7 @@ public class AuthController {
 
         authUserService.touchLastLogin(userId);
 
-        Optional<DbUser> user = authUserService.findById(userId);
+        Optional<DbUserDto> user = authUserService.findById(userId);
         return user
                 .map(this::mapUser)
                 .map(ResponseEntity::ok)
@@ -137,7 +137,7 @@ public class AuthController {
         }
 
         try {
-            GoogleTokenResponse tokenResponse = googleOAuthService.refreshAccessToken(refreshToken);
+            GoogleTokenResponseDto tokenResponse = googleOAuthService.refreshAccessToken(refreshToken);
             if (tokenResponse == null || tokenResponse.getAccessToken() == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }

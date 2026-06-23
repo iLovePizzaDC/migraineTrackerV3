@@ -1,7 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
-import com.unrealpizza.migrainetrackerv3.model.capi.GoogleTokenResponse;
-import com.unrealpizza.migrainetrackerv3.model.impl.GoogleTokenResponseVo;
+import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenResponseDto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
@@ -41,7 +40,7 @@ public class GoogleOAuthService {
                 : redirectUriDev;
     }
 
-    public GoogleTokenResponse exchangeCodeForTokens(String code) {
+    public GoogleTokenResponseDto exchangeCodeForTokens(String code) {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("code", code);
         params.add("client_id", clientId);
@@ -54,10 +53,10 @@ public class GoogleOAuthService {
             return null;
         }
 
-        return GoogleTokenResponseVo.fromMap(body);
+        return GoogleTokenResponseDto.fromMap(body);
     }
 
-    public GoogleTokenResponse refreshAccessToken(String refreshToken) {
+    public GoogleTokenResponseDto refreshAccessToken(String refreshToken) {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("client_id", clientId);
         params.add("client_secret", clientSecret);
@@ -69,7 +68,7 @@ public class GoogleOAuthService {
             return null;
         }
 
-        return GoogleTokenResponseVo.fromMap(body);
+        return GoogleTokenResponseDto.fromMap(body);
     }
 
     public Map<String, Object> fetchUserInfo(String accessToken) {
