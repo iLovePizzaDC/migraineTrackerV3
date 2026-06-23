@@ -2,7 +2,7 @@ package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
-import com.unrealpizza.migrainetrackerv3.model.capi.Event;
+import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import org.springframework.stereotype.Service;
 
 import java.lang.reflect.Type;
@@ -10,11 +10,11 @@ import java.util.*;
 
 @Service
 public class EventDetailFilter {
-    private final Event event;
-    private final List<Event> filteredEvents;
+    private final EventDto event;
+    private final List<EventDto> filteredEvents;
     private final String filter;
 
-    public EventDetailFilter(Event event, List<Event> filteredEvents, String filter) {
+    public EventDetailFilter(EventDto event, List<EventDto> filteredEvents, String filter) {
         this.event = event;
         this.filteredEvents = filteredEvents;
         this.filter = filter;

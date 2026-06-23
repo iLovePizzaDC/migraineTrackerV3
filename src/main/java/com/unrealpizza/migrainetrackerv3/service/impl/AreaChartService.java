@@ -1,9 +1,13 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.unrealpizza.migrainetrackerv3.dao.impl.MedicineConnector;
-import com.unrealpizza.migrainetrackerv3.model.capi.*;
-import com.unrealpizza.migrainetrackerv3.model.common.Interval;
-import com.unrealpizza.migrainetrackerv3.model.impl.AreaChartVo;
+import com.unrealpizza.migrainetrackerv3.dto.AreaChartDto;
+import com.unrealpizza.migrainetrackerv3.dto.EventDto;
+import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
+import com.unrealpizza.migrainetrackerv3.enums.ChartType;
+import com.unrealpizza.migrainetrackerv3.enums.FetchType;
+import com.unrealpizza.migrainetrackerv3.enums.TimeFrameUnit;
+import com.unrealpizza.migrainetrackerv3.dto.IntervalDto;
 import com.unrealpizza.migrainetrackerv3.utils.DateHelper;
 import org.springframework.stereotype.Service;
 
@@ -20,19 +24,19 @@ public class AreaChartService {
         this.medicineConnector = medicineConnector;
     }
 
-    public AreaChart generateAreaChart(List<Event> base, FetchType type, String filter, LocalDate endDate, Integer timeFrameCount, TimeFrameUnit timeFrameUnit) {
-        List<Interval> intervals = DateHelper.buildIntervals(endDate, timeFrameCount, timeFrameUnit);
+    public AreaChartDto generateAreaChart(List<EventDto> base, FetchType type, String filter, LocalDate endDate, Integer timeFrameCount, TimeFrameUnit timeFrameUnit) {
+        List<IntervalDto> intervals = DateHelper.buildIntervals(endDate, timeFrameCount, timeFrameUnit);
 
         List<Integer> dataPoints = new ArrayList<>(intervals.size());
         List<String> labels = new ArrayList<>(intervals.size());
 
         intervals.forEach(interval -> computeInterval(base, type, interval, filter, dataPoints, labels, timeFrameUnit));
 
-        return new AreaChartVo(ChartType.AREA, dataPoints, labels);
+        return new AreaChartDto(ChartType.AREA, dataPoints, labels);
     }
 
-    private void computeInterval(List<Event> base, FetchType type, Interval interval, String filter, List<Integer> dataPoints, List<String> labels, TimeFrameUnit timeFrameUnit) {
-        List<Event> events = filterEventsIn(base, interval);
+    private void computeInterval(List<EventDto> base, FetchType type, IntervalDto interval, String filter, List<Integer> dataPoints, List<String> labels, TimeFrameUnit timeFrameUnit) {
+        List<EventDto> events = filterEventsIn(base, interval);
 
         int result = switch (type) {
             case MIGRAINE -> events.size();
@@ -47,7 +51,7 @@ public class AreaChartService {
         labels.add(DateHelper.formatLabel(interval.start(), timeFrameUnit));
     }
 
-    private List<Event> filterEventsIn(List<Event> base, Interval interval) {
+    private List<EventDto> filterEventsIn(List<EventDto> base, IntervalDto interval) {
         LocalDate start = interval.start();
         LocalDate end = interval.end();
 
@@ -59,11 +63,11 @@ public class AreaChartService {
                 .toList();
     }
 
-    private int countMoh(List<Event> events) {
-        List<Medicine> mohMedicines = medicineConnector.getMohMedicines();
+    private int countMoh(List<EventDto> events) {
+        List<MedicineDto> mohMedicines = medicineConnector.getMohMedicines();
 
         String medicineString = mohMedicines.stream()
-                .map(Medicine::getAbbreviation)
+                .map(MedicineDto::getAbbreviation)
                 .collect(Collectors.joining(","));
 
         String filter = "{medicines:\"" + medicineString + "\"}";

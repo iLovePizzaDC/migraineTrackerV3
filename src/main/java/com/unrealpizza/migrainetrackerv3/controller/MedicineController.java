@@ -1,6 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.model.capi.Medicine;
+import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
 import com.unrealpizza.migrainetrackerv3.service.impl.MedicineService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ public class MedicineController {
     }
 
     @GetMapping("Medicine")
-    public Medicine getMedicine(@RequestParam String medicineAbbreviation) {
+    public MedicineDto getMedicine(@RequestParam String medicineAbbreviation) {
         return medicineService.getMedicineByAbbreviation(medicineAbbreviation);
     }
 }

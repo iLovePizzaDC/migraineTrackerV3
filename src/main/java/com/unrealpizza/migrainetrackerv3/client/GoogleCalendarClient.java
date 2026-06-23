@@ -1,7 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.client;
 
 import com.google.gson.*;
-import com.unrealpizza.migrainetrackerv3.model.capi.Event;
+import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
@@ -25,7 +25,7 @@ public class GoogleCalendarClient {
         this.webClient = webClient;
     }
 
-    public Event insertEvent(String accessToken, Event event) {
+    public EventDto insertEvent(String accessToken, EventDto event) {
         return webClient.post()
                 .uri(uriBuilder -> uriBuilder
                         .path(endpoint)
@@ -38,11 +38,11 @@ public class GoogleCalendarClient {
                 .onStatus(HttpStatusCode::isError,
                         resp -> resp.bodyToMono(String.class)
                                 .map(body -> new RuntimeException("Google Calendar insert failed: " + body)))
-                .bodyToMono(Event.class)
+                .bodyToMono(EventDto.class)
                 .block();
     }
 
-    public List<Event> collectEvents(String maxResults, String accessToken, Instant timeMin, Instant timeMax) {
+    public List<EventDto> collectEvents(String maxResults, String accessToken, Instant timeMin, Instant timeMax) {
 
         String response = webClient.get()
                 .uri(uriBuilder -> uriBuilder
@@ -86,15 +86,15 @@ public class GoogleCalendarClient {
                 .block();
     }
 
-    private List<Event> parseEvents(String json) {
+    private List<EventDto> parseEvents(String json) {
         JsonObject eventsObject = JsonParser.parseString(json).getAsJsonObject();
         JsonArray eventItems = eventsObject.getAsJsonArray("items");
 
-        List<Event> result = new ArrayList<>();
+        List<EventDto> result = new ArrayList<>();
         Gson gson = new Gson();
 
         for (JsonElement element : eventItems) {
-            result.add(gson.fromJson(element, Event.class));
+            result.add(gson.fromJson(element, EventDto.class));
         }
 
         return result;

@@ -1,8 +1,8 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.unrealpizza.migrainetrackerv3.client.GoogleCalendarClient;
-import com.unrealpizza.migrainetrackerv3.model.capi.Event;
-import com.unrealpizza.migrainetrackerv3.model.capi.MigraineEventRequest;
+import com.unrealpizza.migrainetrackerv3.dto.EventDto;
+import com.unrealpizza.migrainetrackerv3.dto.MigraineEventRequestDto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -22,16 +22,16 @@ public class GoogleCalendarService {
         this.googleCalendarClient = googleCalendarClient;
     }
 
-    public List<Event> collectEvents(Integer userId, Instant timeMin, Instant timeMax){
+    public List<EventDto> collectEvents(Integer userId, Instant timeMin, Instant timeMax){
         String accessToken = googleTokenService.getValidAccessToken(userId);
 
         return googleCalendarClient.collectEvents(googleCalendarMaxResults, accessToken, timeMin, timeMax);
     }
 
-    public Event insertEvent(Integer userId, MigraineEventRequest migraineEventRequest, String date) {
+    public EventDto insertEvent(Integer userId, MigraineEventRequestDto migraineEventRequest, String date) {
         String accessToken = googleTokenService.getValidAccessToken(userId);
         EventEditorService eventEditorService = new EventEditorService(migraineEventRequest, date);
-        Event event = eventEditorService.generateInsertEvent();
+        EventDto event = eventEditorService.generateInsertEvent();
 
         return googleCalendarClient.insertEvent(accessToken, event);
     }
@@ -43,7 +43,7 @@ public class GoogleCalendarService {
     }
 
     public int countMigraineEvents(Integer userId, Instant timeMin, Instant timeMax, String filter) {
-        List<Event> events = collectEvents(userId, timeMin, timeMax);
+        List<EventDto> events = collectEvents(userId, timeMin, timeMax);
 
         EventFilter eventFilter = (filter == null)
                 ? new EventFilter(events)
