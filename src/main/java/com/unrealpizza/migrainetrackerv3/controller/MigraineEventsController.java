@@ -4,7 +4,6 @@ import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.dto.MigraineEventRequestDto;
 import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
-import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,11 +19,9 @@ import java.util.List;
 @RequestMapping("/api")
 public class MigraineEventsController {
     private final GoogleCalendarService googleCalendarService;
-    private final SessionService sessionService;
 
-    public MigraineEventsController(GoogleCalendarService googleCalendarService, SessionService sessionService) {
+    public MigraineEventsController(GoogleCalendarService googleCalendarService) {
         this.googleCalendarService = googleCalendarService;
-        this.sessionService = sessionService;
     }
 
     /**
@@ -32,20 +29,10 @@ public class MigraineEventsController {
      */
     @GetMapping("MigraineEvents")
     public ResponseEntity<?> getMigraineEvents(
-            @CookieValue(value = "MT_session", required = false) String sessionId,
+            @RequestAttribute("userId") Integer userId,
             @RequestParam LocalDate dateMin,
             @RequestParam LocalDate dateMax,
             @RequestParam(required = false) String filter) {
-
-        if (sessionId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
-        Integer userId = sessionService.getUserId(sessionId);
-
-        if (userId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
 
         ZoneId zone = ZoneId.of("Europe/Berlin");
 
@@ -69,17 +56,7 @@ public class MigraineEventsController {
     public ResponseEntity<EventDto> postMigraineEvent(
             @RequestBody MigraineEventRequestDto migraineEventRequest,
             @RequestParam LocalDate date,
-            @CookieValue(value = "MT_session", required = false) String sessionId) {
-
-        if (sessionId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
-        Integer userId = sessionService.getUserId(sessionId);
-
-        if (userId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
+            @RequestAttribute("userId") Integer userId) {
 
         ZoneId zone = ZoneId.of("Europe/Berlin");
 
