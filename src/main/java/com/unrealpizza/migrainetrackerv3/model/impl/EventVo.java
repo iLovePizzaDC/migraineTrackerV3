@@ -3,6 +3,7 @@ package com.unrealpizza.migrainetrackerv3.model.impl;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.unrealpizza.migrainetrackerv3.model.capi.Date;
 import com.unrealpizza.migrainetrackerv3.model.capi.Event;
+import com.unrealpizza.migrainetrackerv3.model.capi.Reminders;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class EventVo implements Event {
@@ -13,9 +14,9 @@ public class EventVo implements Event {
     private String visibility;
     private String colorId;
     private String transparency;
-    private RemindersVo reminders;
-    private DateVo start;
-    private DateVo end;
+    private Reminders reminders;
+    private Date start;
+    private Date end;
 
     @Override
     public String getId() {
@@ -80,10 +81,10 @@ public class EventVo implements Event {
     }
 
     @Override
-    public RemindersVo getReminders() { return reminders; }
+    public Reminders getReminders() { return reminders; }
 
     @Override
-    public void setReminders(RemindersVo reminders) {
+    public void setReminders(Reminders reminders) {
         this.reminders = reminders;
     }
 
@@ -93,7 +94,7 @@ public class EventVo implements Event {
     }
 
     @Override
-    public void setStart(DateVo start) {
+    public void setStart(Date start) {
         this.start = start;
     }
 
@@ -103,7 +104,7 @@ public class EventVo implements Event {
     }
 
     @Override
-    public void setEnd(DateVo end) {
+    public void setEnd(Date end) {
         this.end = end;
     }
 }

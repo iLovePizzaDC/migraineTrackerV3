@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.dao.impl;
 
+import com.unrealpizza.migrainetrackerv3.model.capi.DbUser;
 import com.unrealpizza.migrainetrackerv3.model.impl.DbUserVo;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -18,7 +19,7 @@ public class UserCollector {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    private static final RowMapper<DbUserVo> USER_ROW_MAPPER = (rs, rowNum) ->
+    private static final RowMapper<DbUser> USER_ROW_MAPPER = (rs, rowNum) ->
         new DbUserVo(
             rs.getInt("user_id"),
             rs.getString("google_user_id"),
@@ -29,10 +30,10 @@ public class UserCollector {
             rs.getDate("last_login_date")
         );
 
-    public Optional<DbUserVo> getUser(Integer userId) {
+    public Optional<DbUser> getUser(Integer userId) {
         String sql = "SELECT * FROM users WHERE user_id = ?";
         try {
-            DbUserVo user = jdbcTemplate.queryForObject(sql, USER_ROW_MAPPER, userId);
+            DbUser user = jdbcTemplate.queryForObject(sql, USER_ROW_MAPPER, userId);
             return Optional.ofNullable(user);
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "No user found for user_id: {0}", userId);

@@ -48,6 +48,7 @@ public class GoogleTokenVo implements GoogleToken {
         this.expiresAt = expiresAt;
     }
 
+    @Override
     public boolean isExpired() {
         return System.currentTimeMillis() > expiresAt - 60000;
     }

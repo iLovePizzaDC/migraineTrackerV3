@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.dao.impl;
 
+import com.unrealpizza.migrainetrackerv3.model.capi.Medicine;
 import com.unrealpizza.migrainetrackerv3.model.impl.MedicineVo;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -31,21 +32,21 @@ public class UserMedicineConnector {
         LOGGER.log(Level.INFO, "Deleted medicine {0} for user {1}", new Object[]{medicineId, userId});
     }
 
-    public List<MedicineVo> collectUserMedicines(Integer userId) {
+    public List<Medicine> collectUserMedicines(Integer userId) {
         String sql = "SELECT md.abbreviation, md.name, md.type " +
                 "FROM user_medicines um " +
                 "JOIN medicines md ON um.medicine_id = md.medicine_id " +
                 "WHERE um.user_id = ?";
 
-        RowMapper<MedicineVo> rowMapper = (rs, rowNum) -> {
-            MedicineVo m = new MedicineVo();
+        RowMapper<Medicine> rowMapper = (rs, rowNum) -> {
+            Medicine m = new MedicineVo();
             m.setAbbreviation(rs.getString("abbreviation"));
             m.setName(rs.getString("name"));
             m.setType(rs.getString("type"));
             return m;
         };
 
-        List<MedicineVo> medicines = jdbcTemplate.query(sql, rowMapper, userId);
+        List<Medicine> medicines = jdbcTemplate.query(sql, rowMapper, userId);
         LOGGER.log(Level.INFO, "Fetched {0} medicines for user {1}", new Object[]{medicines.size(), userId});
         return medicines;
     }

@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.dao.impl;
 
+import com.unrealpizza.migrainetrackerv3.model.capi.Medicine;
 import com.unrealpizza.migrainetrackerv3.model.impl.MedicineVo;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -54,9 +55,9 @@ public class MedicineConnector {
     public Integer getMedicineIdIfExists(String name, String abbreviation, String type) {
         String sql = "SELECT medicine_id, name, abbreviation, type FROM medicines WHERE abbreviation = ?";
 
-        List<MedicineVo> medicines = jdbcTemplate.query(sql,
+        List<Medicine> medicines = jdbcTemplate.query(sql,
                 (rs, rowNum) -> {
-                    MedicineVo m = new MedicineVo();
+                    Medicine m = new MedicineVo();
                     m.setMedicineId(rs.getInt("medicine_id"));
                     m.setName(rs.getString("name"));
                     m.setAbbreviation(rs.getString("abbreviation"));
@@ -67,7 +68,7 @@ public class MedicineConnector {
 
         if (medicines.isEmpty()) return 0;
 
-        MedicineVo existing = medicines.get(0);
+        Medicine existing = medicines.get(0);
 
         if (!existing.getName().equals(name)) {
             LOGGER.warning("Abbreviation exists but with a different name. Returning 0.");
@@ -88,10 +89,10 @@ public class MedicineConnector {
         return ids.isEmpty() ? null : ids.get(0);
     }
 
-    public MedicineVo getMedicine(String abbreviation) {
+    public Medicine getMedicine(String abbreviation) {
         String sql = "SELECT medicine_id, name, abbreviation, type FROM medicines WHERE abbreviation = ?";
-        List<MedicineVo> medicines = jdbcTemplate.query(sql, (rs, rowNum) -> {
-            MedicineVo m = new MedicineVo();
+        List<Medicine> medicines = jdbcTemplate.query(sql, (rs, rowNum) -> {
+            Medicine m = new MedicineVo();
             m.setMedicineId(rs.getInt("medicine_id"));
             m.setName(rs.getString("name"));
             m.setAbbreviation(rs.getString("abbreviation"));
@@ -108,11 +109,11 @@ public class MedicineConnector {
         LOGGER.log(Level.INFO, "Successfully deleted Medicine ID: {0} from medicines table", medicineId);
     }
 
-    public List<MedicineVo> getMohMedicines() {
+    public List<Medicine> getMohMedicines() {
         String sql = "SELECT medicine_id, name, abbreviation, type FROM medicines WHERE type = 'painkiller' OR type = 'migraine-painkiller'";
 
         return jdbcTemplate.query(sql, (rs, rowNum) -> {
-            MedicineVo m = new MedicineVo();
+            Medicine m = new MedicineVo();
             m.setMedicineId(rs.getInt("medicine_id"));
             m.setName(rs.getString("name"));
             m.setAbbreviation(rs.getString("abbreviation"));

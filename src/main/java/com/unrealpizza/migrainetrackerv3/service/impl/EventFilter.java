@@ -1,28 +1,28 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
-import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
+import com.unrealpizza.migrainetrackerv3.model.capi.Event;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class EventFilter {
-    private final List<EventVo> events;
+    private final List<Event> events;
     private String filter = null;
 
-    public EventFilter(List<EventVo> events) {
+    public EventFilter(List<Event> events) {
         this.events = events;
     }
 
-    public EventFilter(List<EventVo> events, String filter) {
+    public EventFilter(List<Event> events, String filter) {
         this.events = events;
         this.filter = filter;
     }
 
-    public List<EventVo> filterMigraineEvents() {
-        List<EventVo> filteredEvents = new ArrayList<>();
+    public List<Event> filterMigraineEvents() {
+        List<Event> filteredEvents = new ArrayList<>();
 
         if(events != null){
-            for (EventVo event : events) {
+            for (Event event : events) {
                 if (event.getSummary() != null && event.getSummary().contains("Migraine")) {
                     if(filter == null) {
                         filteredEvents.add(event);

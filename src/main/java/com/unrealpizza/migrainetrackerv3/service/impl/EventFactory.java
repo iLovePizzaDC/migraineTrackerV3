@@ -1,9 +1,12 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.google.gson.Gson;
+import com.unrealpizza.migrainetrackerv3.model.capi.Date;
+import com.unrealpizza.migrainetrackerv3.model.capi.Event;
+import com.unrealpizza.migrainetrackerv3.model.capi.MigraineEventRequest;
+import com.unrealpizza.migrainetrackerv3.model.capi.Reminders;
 import com.unrealpizza.migrainetrackerv3.model.impl.DateVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
-import com.unrealpizza.migrainetrackerv3.model.impl.MigraineEventRequestVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.RemindersVo;
 import org.springframework.stereotype.Service;
 
@@ -25,12 +28,12 @@ public class EventFactory {
         this.gson = new Gson();
     }
 
-    public EventVo createEvent(String startDate, MigraineEventRequestVo request) {
+    public Event createEvent(String startDate, MigraineEventRequest request) {
         LocalDate localDate = LocalDate.parse(startDate, FORMATTER);
         LocalDate endLocalDate = localDate.plusDays(1);
         String endDate = endLocalDate.format(FORMATTER);
 
-        EventVo event = new EventVo();
+        Event event = new EventVo();
         event.setSummary(SUMMARY);
         event.setColorId(COLOR_ID);
         event.setVisibility(VISIBILITY);
@@ -43,15 +46,15 @@ public class EventFactory {
         return event;
     }
 
-    private DateVo createDateVo(String date) {
-        DateVo dateVo = new DateVo();
+    private Date createDateVo(String date) {
+        Date dateVo = new DateVo();
         dateVo.setDate(date);
 
         return dateVo;
     }
 
-    private RemindersVo createDefaultReminders() {
-        RemindersVo reminders = new RemindersVo();
+    private Reminders createDefaultReminders() {
+        Reminders reminders = new RemindersVo();
         reminders.setUseDefault(true);
 
         return reminders;
