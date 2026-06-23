@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.model.capi;
+package com.unrealpizza.migrainetrackerv3.enums;
 
 public enum FetchType {
     MIGRAINE,

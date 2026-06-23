@@ -1,13 +1,10 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.google.gson.Gson;
-import com.unrealpizza.migrainetrackerv3.model.capi.Date;
-import com.unrealpizza.migrainetrackerv3.model.capi.Event;
-import com.unrealpizza.migrainetrackerv3.model.capi.MigraineEventRequest;
-import com.unrealpizza.migrainetrackerv3.model.capi.Reminders;
-import com.unrealpizza.migrainetrackerv3.model.impl.DateVo;
-import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
-import com.unrealpizza.migrainetrackerv3.model.impl.RemindersVo;
+import com.unrealpizza.migrainetrackerv3.dto.DateDto;
+import com.unrealpizza.migrainetrackerv3.dto.EventDto;
+import com.unrealpizza.migrainetrackerv3.dto.MigraineEventRequestDto;
+import com.unrealpizza.migrainetrackerv3.dto.RemindersDto;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -28,12 +25,12 @@ public class EventFactory {
         this.gson = new Gson();
     }
 
-    public Event createEvent(String startDate, MigraineEventRequest request) {
+    public EventDto createEvent(String startDate, MigraineEventRequestDto request) {
         LocalDate localDate = LocalDate.parse(startDate, FORMATTER);
         LocalDate endLocalDate = localDate.plusDays(1);
         String endDate = endLocalDate.format(FORMATTER);
 
-        Event event = new EventVo();
+        EventDto event = new EventDto();
         event.setSummary(SUMMARY);
         event.setColorId(COLOR_ID);
         event.setVisibility(VISIBILITY);
@@ -46,15 +43,15 @@ public class EventFactory {
         return event;
     }
 
-    private Date createDateVo(String date) {
-        Date dateVo = new DateVo();
+    private DateDto createDateVo(String date) {
+        DateDto dateVo = new DateDto();
         dateVo.setDate(date);
 
         return dateVo;
     }
 
-    private Reminders createDefaultReminders() {
-        Reminders reminders = new RemindersVo();
+    private RemindersDto createDefaultReminders() {
+        RemindersDto reminders = new RemindersDto();
         reminders.setUseDefault(true);
 
         return reminders;

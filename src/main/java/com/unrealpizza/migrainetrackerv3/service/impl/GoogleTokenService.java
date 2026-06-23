@@ -1,7 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.unrealpizza.migrainetrackerv3.dao.impl.GoogleTokenCollector;
-import com.unrealpizza.migrainetrackerv3.model.capi.GoogleToken;
+import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenDto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
@@ -31,7 +31,7 @@ public class GoogleTokenService {
     }
 
     public String getValidAccessToken(Integer userId) {
-        GoogleToken token = googleTokenCollector.get(userId);
+        GoogleTokenDto token = googleTokenCollector.get(userId);
 
         if (token == null) {
             throw new RuntimeException("No token found");
@@ -45,7 +45,7 @@ public class GoogleTokenService {
         return token.getAccessToken();
     }
 
-    private void refresh(GoogleToken token) {
+    private void refresh(GoogleTokenDto token) {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("client_id", clientId);
         params.add("client_secret", clientSecret);

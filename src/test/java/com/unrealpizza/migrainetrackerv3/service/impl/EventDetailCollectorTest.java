@@ -1,7 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
-import com.unrealpizza.migrainetrackerv3.model.capi.DurationRequest;
-import com.unrealpizza.migrainetrackerv3.model.impl.DurationRequestVo;
+import com.unrealpizza.migrainetrackerv3.dto.DurationRequestDto;
 import com.unrealpizza.migrainetrackerv3.util.DescriptionEditor;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -33,11 +32,11 @@ class EventDetailCollectorTest {
         String intensity = "high";
         String[] symptoms = {"noi","lig","sme","vis","diz"};
 
-        DurationRequest duration = new DurationRequestVo();
+        DurationRequestDto duration = new DurationRequestDto();
         duration.setStart("10");
         duration.setEnd("17");
 
-        List<DurationRequest> durations = new ArrayList<>();
+        List<DurationRequestDto> durations = new ArrayList<>();
         durations.add(duration);
 
         DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
@@ -72,11 +71,11 @@ class EventDetailCollectorTest {
         String intensity = "high";
         String[] symptoms = {"noi","lig","sme","vis","diz"};
 
-        DurationRequest duration = new DurationRequestVo();
+        DurationRequestDto duration = new DurationRequestDto();
         duration.setStart("10");
         duration.setEnd("17");
 
-        List<DurationRequest> durations = new ArrayList<>();
+        List<DurationRequestDto> durations = new ArrayList<>();
         durations.add(duration);
 
         DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
@@ -162,11 +161,11 @@ class EventDetailCollectorTest {
         String intensity = "high";
         String[] symptoms = {"noi"};
 
-        DurationRequest duration = new DurationRequestVo();
+        DurationRequestDto duration = new DurationRequestDto();
         duration.setStart("10");
         duration.setEnd("17");
 
-        List<DurationRequest> durations = new ArrayList<>();
+        List<DurationRequestDto> durations = new ArrayList<>();
         durations.add(duration);
 
         DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
@@ -191,11 +190,11 @@ class EventDetailCollectorTest {
         String intensity = "high";
         String[] symptoms = {"noi","lig","sme"};
 
-        DurationRequest duration = new DurationRequestVo();
+        DurationRequestDto duration = new DurationRequestDto();
         duration.setStart("10");
         duration.setEnd("17");
 
-        List<DurationRequest> durations = new ArrayList<>();
+        List<DurationRequestDto> durations = new ArrayList<>();
         durations.add(duration);
 
         DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
@@ -285,11 +284,11 @@ class EventDetailCollectorTest {
         String intensity = "high";
         String[] symptoms = {"noi"};
 
-        DurationRequest duration = new DurationRequestVo();
+        DurationRequestDto duration = new DurationRequestDto();
         duration.setStart("10");
         duration.setEnd("17");
 
-        List<DurationRequest> durations = new ArrayList<>();
+        List<DurationRequestDto> durations = new ArrayList<>();
         durations.add(duration);
 
         DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
@@ -314,11 +313,11 @@ class EventDetailCollectorTest {
         String intensity = "high";
         String[] symptoms = {"noi"};
 
-        DurationRequest duration = new DurationRequestVo();
+        DurationRequestDto duration = new DurationRequestDto();
         duration.setStart("10");
         duration.setEnd("17");
 
-        List<DurationRequest> durations = new ArrayList<>();
+        List<DurationRequestDto> durations = new ArrayList<>();
         durations.add(duration);
 
         DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);

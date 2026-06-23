@@ -3,10 +3,9 @@ package com.unrealpizza.migrainetrackerv3.service.impl;
 import com.unrealpizza.migrainetrackerv3.dao.impl.GoogleTokenCollector;
 import com.unrealpizza.migrainetrackerv3.dao.impl.UserCollector;
 import com.unrealpizza.migrainetrackerv3.dao.impl.UserInserter;
-import com.unrealpizza.migrainetrackerv3.model.capi.DbUser;
-import com.unrealpizza.migrainetrackerv3.model.capi.GoogleToken;
-import com.unrealpizza.migrainetrackerv3.model.capi.GoogleTokenResponse;
-import com.unrealpizza.migrainetrackerv3.model.impl.GoogleTokenVo;
+import com.unrealpizza.migrainetrackerv3.dto.DbUserDto;
+import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenDto;
+import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenResponseDto;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -25,11 +24,11 @@ public class AuthUserService {
         this.googleTokenCollector = googleTokenCollector;
     }
 
-    public DbUser findOrCreateUser(Map<String, Object> googleProfile) {
+    public DbUserDto findOrCreateUser(Map<String, Object> googleProfile) {
         String googleUserId = (String) googleProfile.get("id");
         Optional<Integer> existingUserId = userCollector.getUserIdByGoogleUserId(googleUserId);
 
-        DbUser user;
+        DbUserDto user;
         if (existingUserId.isPresent()) {
             user = userCollector.getUser(existingUserId.get()).orElseThrow();
         } else {
@@ -45,7 +44,7 @@ public class AuthUserService {
         return user;
     }
 
-    public Optional<DbUser> findById(int userId) {
+    public Optional<DbUserDto> findById(int userId) {
         return userCollector.getUser(userId);
     }
 
@@ -53,8 +52,8 @@ public class AuthUserService {
         userInserter.updateUserLastLoginDate(userId);
     }
 
-    public void saveInitialTokens(int userId, GoogleTokenResponse tokenResponse) {
-        GoogleToken token = new GoogleTokenVo();
+    public void saveInitialTokens(int userId, GoogleTokenResponseDto tokenResponse) {
+        GoogleTokenDto token = new GoogleTokenDto();
         token.setUserId(userId);
         token.setAccessToken(tokenResponse.getAccessToken());
 
@@ -66,8 +65,8 @@ public class AuthUserService {
         googleTokenCollector.save(token);
     }
 
-    public void saveRefreshedToken(int userId, String refreshTokenUsed, GoogleTokenResponse tokenResponse) {
-        GoogleToken token = new GoogleTokenVo();
+    public void saveRefreshedToken(int userId, String refreshTokenUsed, GoogleTokenResponseDto tokenResponse) {
+        GoogleTokenDto token = new GoogleTokenDto();
         token.setUserId(userId);
         token.setAccessToken(tokenResponse.getAccessToken());
         token.setRefreshToken(refreshTokenUsed);

@@ -1,6 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
-import com.unrealpizza.migrainetrackerv3.model.capi.Event;
+import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.util.EventEditor;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -14,7 +14,7 @@ class MedicineCountServiceTest {
     void countMedicine_with_effectiveness() {
 
         // given
-        List<Event> eventList = new ArrayList<>();
+        List<EventDto> eventList = new ArrayList<>();
         EventEditor event0 = new EventEditor("Migraine", "2023-01-01", "at,zt-smt", "yes,no", "high", "noi,lig", "10h-12h");
         EventEditor event1 = new EventEditor("Migraine", "2023-01-02", "at,zt-smt", "no,no", "high", "noi,lig", "10h-12h");
         EventEditor event2 = new EventEditor("Migraine", "2023-01-03", "at,zt-smt", "yes,yes", "high", "noi,lig", "10h-12h");
@@ -35,7 +35,7 @@ class MedicineCountServiceTest {
     void countMedicine_with_yes_effectiveness_filter() {
 
         // given
-        List<Event> eventList = new ArrayList<>();
+        List<EventDto> eventList = new ArrayList<>();
         EventEditor event0 = new EventEditor("Migraine", "2023-01-01", "at,zt-smt,st", "yes,no,no", "high", "noi,lig", "10h-12h");
         EventEditor event1 = new EventEditor("Migraine", "2023-01-02", "at,zt-smt", "no,no", "high", "noi,lig", "10h-12h");
         EventEditor event2 = new EventEditor("Migraine", "2023-01-03", "at,zt-smt", "yes,yes", "high", "noi,lig", "10h-12h");
@@ -56,7 +56,7 @@ class MedicineCountServiceTest {
     void countMedicine_with_no_effectiveness_filter() {
 
         // given
-        List<Event> eventList = new ArrayList<>();
+        List<EventDto> eventList = new ArrayList<>();
         EventEditor event0 = new EventEditor("Migraine", "2023-01-01", "at,zt-smt,st", "yes,no,no", "high", "noi,lig", "10h-12h");
         EventEditor event1 = new EventEditor("Migraine", "2023-01-02", "at,zt-smt", "no,no", "high", "noi,lig", "10h-12h");
         EventEditor event2 = new EventEditor("Migraine", "2023-01-03", "at,zt-smt", "yes,yes", "high", "noi,lig", "10h-12h");

@@ -1,6 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.model.capi.Medicine;
+import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
 import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
 import com.unrealpizza.migrainetrackerv3.service.impl.UserMedicineService;
 import org.springframework.http.HttpStatus;
@@ -21,7 +21,7 @@ public class UserMedicineController {
     }
 
     @GetMapping("UserMedicine")
-    public ResponseEntity<List<Medicine>> getUserMedicine(@CookieValue(value = "MT_session", required = false) String sessionId) {
+    public ResponseEntity<List<MedicineDto>> getUserMedicine(@CookieValue(value = "MT_session", required = false) String sessionId) {
         if (sessionId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }

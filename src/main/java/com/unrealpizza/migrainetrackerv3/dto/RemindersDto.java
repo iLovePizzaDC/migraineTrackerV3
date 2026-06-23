@@ -1,18 +1,15 @@
-package com.unrealpizza.migrainetrackerv3.model.impl;
+package com.unrealpizza.migrainetrackerv3.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.unrealpizza.migrainetrackerv3.model.capi.Reminders;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class RemindersVo implements Reminders {
+public class RemindersDto {
     private boolean useDefault;
 
-    @Override
     public boolean isUseDefault() {
         return useDefault;
     }
 
-    @Override
     public void setUseDefault(boolean useDefault) {
         this.useDefault = useDefault;
     }

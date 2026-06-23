@@ -3,7 +3,7 @@ package com.unrealpizza.migrainetrackerv3.util;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.unrealpizza.migrainetrackerv3.model.capi.DurationRequest;
+import com.unrealpizza.migrainetrackerv3.dto.DurationRequestDto;
 
 import java.util.List;
 
@@ -13,9 +13,9 @@ public class DescriptionEditor {
     private final String[] effectiveness;
     private final String intensity;
     private final String[] symptoms;
-    private final List<DurationRequest> duration;
+    private final List<DurationRequestDto> duration;
 
-    public DescriptionEditor(String[] medicine, String[] effectiveness, String intensity, String[] symptoms, List<DurationRequest> duration) {
+    public DescriptionEditor(String[] medicine, String[] effectiveness, String intensity, String[] symptoms, List<DurationRequestDto> duration) {
 
         this.medicine = medicine;
         this.effectiveness = effectiveness;
