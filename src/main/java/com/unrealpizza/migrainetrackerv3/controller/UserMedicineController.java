@@ -1,7 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
-import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
 import com.unrealpizza.migrainetrackerv3.service.impl.UserMedicineService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,43 +12,21 @@ import java.util.List;
 @RequestMapping("/api")
 public class UserMedicineController {
     private final UserMedicineService userMedicineService;
-    private final SessionService sessionService;
 
-    public UserMedicineController(UserMedicineService userMedicineService, SessionService sessionService) {
+    public UserMedicineController(UserMedicineService userMedicineService) {
         this.userMedicineService = userMedicineService;
-        this.sessionService = sessionService;
     }
 
     @GetMapping("UserMedicine")
-    public ResponseEntity<List<MedicineDto>> getUserMedicine(@CookieValue(value = "MT_session", required = false) String sessionId) {
-        if (sessionId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
-        Integer userId = sessionService.getUserId(sessionId);
-
-        if (userId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
+    public ResponseEntity<List<MedicineDto>> getUserMedicine(@RequestAttribute("userId") Integer userId) {
         return ResponseEntity.ok(userMedicineService.collectMedicine(userId));
     }
 
     @PostMapping("UserMedicine")
-    public ResponseEntity<String> postUserMedicine(@CookieValue(value = "MT_session", required = false) String sessionId,
+    public ResponseEntity<String> postUserMedicine(@RequestAttribute("userId") Integer userId,
                                                    @RequestParam String name,
                                                    @RequestParam String abbreviation,
                                                    @RequestParam String type) {
-
-        if (sessionId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
-        Integer userId = sessionService.getUserId(sessionId);
-
-        if (userId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
 
         boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type, userId);
 
@@ -63,18 +40,8 @@ public class UserMedicineController {
     }
 
     @DeleteMapping("UserMedicine")
-    public ResponseEntity<Object> deleteUserMedicine(@CookieValue(value = "MT_session", required = false) String sessionId,
+    public ResponseEntity<Object> deleteUserMedicine(@RequestAttribute("userId") Integer userId,
                                                      @RequestParam String abbreviation){
-
-        if (sessionId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
-        Integer userId = sessionService.getUserId(sessionId);
-
-        if (userId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
 
         userMedicineService.deleteMedicine(abbreviation, userId);
 
