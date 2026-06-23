@@ -4,7 +4,6 @@ import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.enums.FetchType;
 import com.unrealpizza.migrainetrackerv3.enums.TimeFrameUnit;
 import com.unrealpizza.migrainetrackerv3.service.impl.*;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,26 +19,20 @@ import java.util.List;
 public class AreaChartController {
     private final GoogleCalendarService googleCalendarService;
     private final AreaChartService areaChartService;
-    private final SessionService sessionService;
 
-    public AreaChartController(GoogleCalendarService googleCalendarService, AreaChartService areaChartService, SessionService sessionService) {
+    public AreaChartController(GoogleCalendarService googleCalendarService, AreaChartService areaChartService) {
         this.googleCalendarService = googleCalendarService;
         this.areaChartService = areaChartService;
-        this.sessionService = sessionService;
     }
 
     @GetMapping("AreaChart")
     public ResponseEntity<?> getAreaChart(
-            @CookieValue(value = "MT_session", required = false) String sessionId,
+            @RequestAttribute("userId") Integer userId,
             @RequestParam FetchType type,
             @RequestParam LocalDate end,
             @RequestParam Integer timeFrameCount,
             @RequestParam TimeFrameUnit timeFrameUnit,
             @RequestParam(required = false) String filter) {
-
-        if (sessionId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
 
         LocalDate dateMin = switch (timeFrameUnit) {
             case DAYS ->
@@ -49,12 +42,6 @@ public class AreaChartController {
                     end.minusMonths(timeFrameCount)
                             .withDayOfMonth(1);
         };
-
-        Integer userId = sessionService.getUserId(sessionId);
-
-        if (userId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
 
         ZoneId zone = ZoneId.of("Europe/Berlin");
 

@@ -1,8 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
-import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,29 +12,17 @@ import java.time.ZoneId;
 @RequestMapping("/api")
 public class MigraineAmountController {
     private final GoogleCalendarService googleCalendarService;
-    private final SessionService sessionService;
 
-    public MigraineAmountController(GoogleCalendarService googleCalendarService, SessionService sessionService) {
+    public MigraineAmountController(GoogleCalendarService googleCalendarService) {
         this.googleCalendarService = googleCalendarService;
-        this.sessionService = sessionService;
     }
 
     @GetMapping("MigraineAmount")
     public ResponseEntity<Integer> getMigraineAmount(
-            @CookieValue(value = "MT_session", required = false) String sessionId,
+            @RequestAttribute("userId") Integer userId,
             @RequestParam LocalDate dateMin,
             @RequestParam LocalDate dateMax,
             @RequestParam(required = false) String filter) {
-
-        if (sessionId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
-        Integer userId = sessionService.getUserId(sessionId);
-
-        if (userId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
 
         ZoneId zone = ZoneId.of("Europe/Berlin");
 
