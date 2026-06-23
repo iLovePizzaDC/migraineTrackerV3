@@ -1,8 +1,5 @@
 package com.unrealpizza.migrainetrackerv3.model.capi;
 
-import com.unrealpizza.migrainetrackerv3.model.impl.DateVo;
-import com.unrealpizza.migrainetrackerv3.model.impl.RemindersVo;
-
 public interface Event {
     String getId();
 
@@ -32,15 +29,15 @@ public interface Event {
 
     void setTransparency(String transparency);
 
-    RemindersVo getReminders();
+    Reminders getReminders();
 
-    void setReminders(RemindersVo reminders);
+    void setReminders(Reminders reminders);
 
     Date getStart();
 
-    void setStart(DateVo start);
+    void setStart(Date start);
 
     Date getEnd();
 
-    void setEnd(DateVo end);
+    void setEnd(Date end);
 }

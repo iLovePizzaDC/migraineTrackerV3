@@ -1,14 +1,9 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.unrealpizza.migrainetrackerv3.dao.impl.MedicineConnector;
-import com.unrealpizza.migrainetrackerv3.model.capi.AreaChart;
-import com.unrealpizza.migrainetrackerv3.model.capi.ChartType;
-import com.unrealpizza.migrainetrackerv3.model.capi.FetchType;
-import com.unrealpizza.migrainetrackerv3.model.capi.TimeFrameUnit;
+import com.unrealpizza.migrainetrackerv3.model.capi.*;
 import com.unrealpizza.migrainetrackerv3.model.common.Interval;
 import com.unrealpizza.migrainetrackerv3.model.impl.AreaChartVo;
-import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
-import com.unrealpizza.migrainetrackerv3.model.impl.MedicineVo;
 import com.unrealpizza.migrainetrackerv3.utils.DateHelper;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +20,7 @@ public class AreaChartService {
         this.medicineConnector = medicineConnector;
     }
 
-    public AreaChart generateAreaChart(List<EventVo> base, FetchType type, String filter, LocalDate endDate, Integer timeFrameCount, TimeFrameUnit timeFrameUnit) {
+    public AreaChart generateAreaChart(List<Event> base, FetchType type, String filter, LocalDate endDate, Integer timeFrameCount, TimeFrameUnit timeFrameUnit) {
         List<Interval> intervals = DateHelper.buildIntervals(endDate, timeFrameCount, timeFrameUnit);
 
         List<Integer> dataPoints = new ArrayList<>(intervals.size());
@@ -36,8 +31,8 @@ public class AreaChartService {
         return new AreaChartVo(ChartType.AREA, dataPoints, labels);
     }
 
-    private void computeInterval(List<EventVo> base, FetchType type, Interval interval, String filter, List<Integer> dataPoints, List<String> labels, TimeFrameUnit timeFrameUnit) {
-        List<EventVo> events = filterEventsIn(base, interval);
+    private void computeInterval(List<Event> base, FetchType type, Interval interval, String filter, List<Integer> dataPoints, List<String> labels, TimeFrameUnit timeFrameUnit) {
+        List<Event> events = filterEventsIn(base, interval);
 
         int result = switch (type) {
             case MIGRAINE -> events.size();
@@ -52,7 +47,7 @@ public class AreaChartService {
         labels.add(DateHelper.formatLabel(interval.start(), timeFrameUnit));
     }
 
-    private List<EventVo> filterEventsIn(List<EventVo> base, Interval interval) {
+    private List<Event> filterEventsIn(List<Event> base, Interval interval) {
         LocalDate start = interval.start();
         LocalDate end = interval.end();
 
@@ -64,11 +59,11 @@ public class AreaChartService {
                 .toList();
     }
 
-    private int countMoh(List<EventVo> events) {
-        List<MedicineVo> mohMedicines = medicineConnector.getMohMedicines();
+    private int countMoh(List<Event> events) {
+        List<Medicine> mohMedicines = medicineConnector.getMohMedicines();
 
         String medicineString = mohMedicines.stream()
-                .map(MedicineVo::getAbbreviation)
+                .map(Medicine::getAbbreviation)
                 .collect(Collectors.joining(","));
 
         String filter = "{medicines:\"" + medicineString + "\"}";

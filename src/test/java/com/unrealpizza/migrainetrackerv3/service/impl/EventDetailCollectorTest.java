@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
+import com.unrealpizza.migrainetrackerv3.model.capi.DurationRequest;
 import com.unrealpizza.migrainetrackerv3.model.impl.DurationRequestVo;
 import com.unrealpizza.migrainetrackerv3.util.DescriptionEditor;
 import org.junit.jupiter.api.Assertions;
@@ -32,11 +33,11 @@ class EventDetailCollectorTest {
         String intensity = "high";
         String[] symptoms = {"noi","lig","sme","vis","diz"};
 
-        DurationRequestVo duration = new DurationRequestVo();
+        DurationRequest duration = new DurationRequestVo();
         duration.setStart("10");
         duration.setEnd("17");
 
-        List<DurationRequestVo> durations = new ArrayList<>();
+        List<DurationRequest> durations = new ArrayList<>();
         durations.add(duration);
 
         DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
@@ -71,11 +72,11 @@ class EventDetailCollectorTest {
         String intensity = "high";
         String[] symptoms = {"noi","lig","sme","vis","diz"};
 
-        DurationRequestVo duration = new DurationRequestVo();
+        DurationRequest duration = new DurationRequestVo();
         duration.setStart("10");
         duration.setEnd("17");
 
-        List<DurationRequestVo> durations = new ArrayList<>();
+        List<DurationRequest> durations = new ArrayList<>();
         durations.add(duration);
 
         DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
@@ -161,11 +162,11 @@ class EventDetailCollectorTest {
         String intensity = "high";
         String[] symptoms = {"noi"};
 
-        DurationRequestVo duration = new DurationRequestVo();
+        DurationRequest duration = new DurationRequestVo();
         duration.setStart("10");
         duration.setEnd("17");
 
-        List<DurationRequestVo> durations = new ArrayList<>();
+        List<DurationRequest> durations = new ArrayList<>();
         durations.add(duration);
 
         DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
@@ -190,11 +191,11 @@ class EventDetailCollectorTest {
         String intensity = "high";
         String[] symptoms = {"noi","lig","sme"};
 
-        DurationRequestVo duration = new DurationRequestVo();
+        DurationRequest duration = new DurationRequestVo();
         duration.setStart("10");
         duration.setEnd("17");
 
-        List<DurationRequestVo> durations = new ArrayList<>();
+        List<DurationRequest> durations = new ArrayList<>();
         durations.add(duration);
 
         DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
@@ -284,11 +285,11 @@ class EventDetailCollectorTest {
         String intensity = "high";
         String[] symptoms = {"noi"};
 
-        DurationRequestVo duration = new DurationRequestVo();
+        DurationRequest duration = new DurationRequestVo();
         duration.setStart("10");
         duration.setEnd("17");
 
-        List<DurationRequestVo> durations = new ArrayList<>();
+        List<DurationRequest> durations = new ArrayList<>();
         durations.add(duration);
 
         DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);
@@ -313,11 +314,11 @@ class EventDetailCollectorTest {
         String intensity = "high";
         String[] symptoms = {"noi"};
 
-        DurationRequestVo duration = new DurationRequestVo();
+        DurationRequest duration = new DurationRequestVo();
         duration.setStart("10");
         duration.setEnd("17");
 
-        List<DurationRequestVo> durations = new ArrayList<>();
+        List<DurationRequest> durations = new ArrayList<>();
         durations.add(duration);
 
         DescriptionEditor descriptionEditor = new DescriptionEditor(medicine, effectiveness, intensity, symptoms, durations);

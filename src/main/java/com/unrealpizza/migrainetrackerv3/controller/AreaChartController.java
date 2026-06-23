@@ -1,8 +1,8 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
+import com.unrealpizza.migrainetrackerv3.model.capi.Event;
 import com.unrealpizza.migrainetrackerv3.model.capi.FetchType;
 import com.unrealpizza.migrainetrackerv3.model.capi.TimeFrameUnit;
-import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.service.impl.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -71,13 +71,13 @@ public class AreaChartController {
                             .toInstant();
         };
 
-        List<EventVo> events = googleCalendarService.collectEvents(userId, timeMin, timeMax);
+        List<Event> events = googleCalendarService.collectEvents(userId, timeMin, timeMax);
 
         EventFilter eventFilter = (filter == null)
                 ? new EventFilter(events)
                 : new EventFilter(events, URLDecoder.decode(filter, StandardCharsets.UTF_8));
 
-        List<EventVo> base = eventFilter.filterMigraineEvents();
+        List<Event> base = eventFilter.filterMigraineEvents();
         return ResponseEntity.ok(areaChartService.generateAreaChart(base, type, filter, end, timeFrameCount, timeFrameUnit));
     }
 }

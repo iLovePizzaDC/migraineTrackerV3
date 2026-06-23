@@ -1,7 +1,9 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
+import com.unrealpizza.migrainetrackerv3.model.capi.DurationRequest;
+import com.unrealpizza.migrainetrackerv3.model.capi.Event;
+import com.unrealpizza.migrainetrackerv3.model.capi.MigraineEventRequest;
 import com.unrealpizza.migrainetrackerv3.model.impl.DurationRequestVo;
-import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
 import com.unrealpizza.migrainetrackerv3.model.impl.MigraineEventRequestVo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -15,15 +17,15 @@ class EventFactoryTest {
     void createEvent() {
 
         // given
-        DurationRequestVo durationRequest = new DurationRequestVo();
+        DurationRequest durationRequest = new DurationRequestVo();
         durationRequest.setStart("10");
         durationRequest.setEnd("17");
 
-        List<DurationRequestVo> durations = new ArrayList<>();
+        List<DurationRequest> durations = new ArrayList<>();
         durations.add(durationRequest);
 
         String date = "2023-01-01";
-        MigraineEventRequestVo request = new MigraineEventRequestVo();
+        MigraineEventRequest request = new MigraineEventRequestVo();
         request.setDuration(durations);
         request.setIntensity("high");
         request.setSymptoms(new String[]{"noi", "lig", "vis"});
@@ -33,9 +35,9 @@ class EventFactoryTest {
 
         // when
         EventFactory eventFactory = new EventFactory();
-        EventVo event = eventFactory.createEvent(date, request);
+        Event event = eventFactory.createEvent(date, request);
 
         // then
-        Assertions.assertEquals(event.getDescription(), "{\"duration\":[{\"start\":\"10\",\"end\":\"17\"}],\"intensity\":\"high\",\"symptoms\":[\"noi\",\"lig\",\"vis\"],\"medicine\":\"at,st\",\"effectiveness\":\"no,yes\",\"accessToken\":\"[ACCESS_TOKEN]\"}");
+        Assertions.assertEquals("{\"duration\":[{\"start\":\"10\",\"end\":\"17\"}],\"intensity\":\"high\",\"symptoms\":[\"noi\",\"lig\",\"vis\"],\"medicine\":\"at,st\",\"effectiveness\":\"no,yes\",\"accessToken\":\"[ACCESS_TOKEN]\"}", event.getDescription());
     }
 }

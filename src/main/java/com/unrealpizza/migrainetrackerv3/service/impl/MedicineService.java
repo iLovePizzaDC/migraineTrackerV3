@@ -1,7 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.unrealpizza.migrainetrackerv3.dao.impl.MedicineConnector;
-import com.unrealpizza.migrainetrackerv3.model.impl.MedicineVo;
+import com.unrealpizza.migrainetrackerv3.model.capi.Medicine;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -12,7 +12,7 @@ public class MedicineService {
         this.medicineConnector = medicineConnector;
     }
 
-    public MedicineVo getMedicineByAbbreviation(String abbreviation) {
+    public Medicine getMedicineByAbbreviation(String abbreviation) {
         return medicineConnector.getMedicine(abbreviation);
     }
 }

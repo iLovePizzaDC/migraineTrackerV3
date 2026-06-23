@@ -16,4 +16,6 @@ public interface GoogleToken {
     long getExpiresAt();
 
     void setExpiresAt(long expiresAt);
+
+    boolean isExpired();
 }

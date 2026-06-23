@@ -1,6 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
+import com.unrealpizza.migrainetrackerv3.model.capi.Event;
 import com.unrealpizza.migrainetrackerv3.service.impl.DurationCountService;
 import com.unrealpizza.migrainetrackerv3.service.impl.EventFilter;
 import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
@@ -49,7 +49,7 @@ public class DurationAmountController {
         Instant timeMin = dateMin.atStartOfDay(zone).toInstant();
         Instant timeMax = dateMax.plusDays(1).atStartOfDay(zone).toInstant();
 
-        List<EventVo> events = googleCalendarService.collectEvents(userId, timeMin, timeMax);
+        List<Event> events = googleCalendarService.collectEvents(userId, timeMin, timeMax);
         EventFilter eventFilter;
 
         if (filter == null) {
@@ -59,7 +59,7 @@ public class DurationAmountController {
             eventFilter = new EventFilter(events, decodedFilter);
         }
 
-        List<EventVo> filteredEvents = eventFilter.filterMigraineEvents();
+        List<Event> filteredEvents = eventFilter.filterMigraineEvents();
         DurationCountService durationCountService = new DurationCountService(filteredEvents);
 
         return ResponseEntity.ok(durationCountService.countDuration());
