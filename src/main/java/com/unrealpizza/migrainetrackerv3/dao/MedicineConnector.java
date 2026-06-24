@@ -87,10 +87,7 @@ public class MedicineConnector {
             return null;
         }
 
-        Integer foundMedicine = existing.getMedicineId();
-        LOGGER.log(Level.INFO, "Medicine (ID: {0}) found", foundMedicine);
-
-        return foundMedicine;
+        return existing.getMedicineId();
     }
 
     public Integer getMedicineIdByAbbreviation(String abbreviation) {
@@ -98,14 +95,8 @@ public class MedicineConnector {
         List<Integer> ids = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getInt("medicine_id"), abbreviation);
 
         Integer foundMedicineId = ids.isEmpty() ? null : ids.getFirst();
-
         if (foundMedicineId == null) {
             LOGGER.log(Level.INFO, "No medicine found for abbreviation '{0}'", abbreviation);
-        } else {
-            LOGGER.log(
-                    Level.INFO, "Medicine (ID: {0}) found for abbreviation '{1}'",
-                    new Object[]{foundMedicineId, abbreviation}
-            );
         }
 
         return foundMedicineId;
@@ -124,17 +115,8 @@ public class MedicineConnector {
         }, abbreviation);
 
         MedicineDto foundMedicine = medicines.isEmpty() ? new MedicineDto() : medicines.getFirst();
-
         if (medicines.isEmpty()) {
             LOGGER.log(Level.INFO, "No medicine found for abbreviation '{0}'", abbreviation);
-        } else {
-            LOGGER.log(
-                    Level.INFO, "Medicine (ID: {0}) found for abbreviation '{1}'",
-                    new Object[]{
-                            foundMedicine.getMedicineId(),
-                            abbreviation
-                    }
-            );
         }
 
         return foundMedicine;

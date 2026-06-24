@@ -47,10 +47,7 @@ public class UserMedicineConnector {
             return m;
         };
 
-        List<MedicineDto> medicines = jdbcTemplate.query(sql, rowMapper, userId);
-        LOGGER.log(Level.INFO, "Fetched {0} medicines for user {1}", new Object[]{medicines.size(), userId});
-
-        return medicines;
+        return jdbcTemplate.query(sql, rowMapper, userId);
     }
 
     public boolean existsMedicineIdInUserMedicines(int medicineId) {
