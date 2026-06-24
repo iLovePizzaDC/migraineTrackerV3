@@ -1,19 +1,14 @@
-package com.unrealpizza.migrainetrackerv3.service.impl;
+package com.unrealpizza.migrainetrackerv3.service;
 
 import com.unrealpizza.migrainetrackerv3.dao.impl.GoogleTokenCollector;
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenDto;
+import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenResponseDto;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
-
-import java.util.Map;
 
 @Service
 public class GoogleTokenService {
@@ -52,19 +47,29 @@ public class GoogleTokenService {
         params.add("refresh_token", token.getRefreshToken());
         params.add("grant_type", "refresh_token");
 
-        org.springframework.http.HttpHeaders headers = new org.springframework.http.HttpHeaders();
+        HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
-        ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+        ResponseEntity<GoogleTokenResponseDto> response = restTemplate.exchange(
                 "https://oauth2.googleapis.com/token",
                 HttpMethod.POST,
                 new HttpEntity<>(params, headers),
-                new ParameterizedTypeReference<>() {}
+                GoogleTokenResponseDto.class
         );
 
-        Map<String, Object> body = response.getBody();
+        GoogleTokenResponseDto body = response.getBody();
 
-        token.setAccessToken((String) body.get("access_token"));
-        token.setExpiresAt(System.currentTimeMillis() + ((Number) body.get("expires_in")).longValue() * 1000);
+        if (body == null) {
+            throw new IllegalStateException("Google token endpoint returned empty response");
+        }
+
+        if (body.getAccessToken() == null || body.getExpiresIn() <= 0) {
+            throw new IllegalStateException("Google token endpoint returned invalid response");
+        }
+
+        token.setAccessToken(body.getAccessToken());
+        token.setExpiresAt(
+                System.currentTimeMillis() + body.getExpiresIn() * 1000
+        );
     }
 }

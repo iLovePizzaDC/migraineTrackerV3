@@ -1,6 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
+import com.unrealpizza.migrainetrackerv3.service.GoogleCalendarService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,7 +35,7 @@ public class MidasScoreController {
 
         List<Integer> criteriaScores = new ArrayList<>();
 
-        for(String criteria : midasCriterias) {
+        for (String criteria : midasCriterias) {
             LocalDate startDate = end.minusMonths(3).withDayOfMonth(1);
             LocalDate endDate = end.withDayOfMonth(end.lengthOfMonth());
 

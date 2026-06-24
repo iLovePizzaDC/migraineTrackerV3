@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.service.impl;
+package com.unrealpizza.migrainetrackerv3.service;
 
 import com.unrealpizza.migrainetrackerv3.dto.DurationRequestDto;
 import com.unrealpizza.migrainetrackerv3.util.DescriptionEditor;
@@ -30,7 +30,7 @@ class EventDetailCollectorTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String[] symptoms = {"noi","lig","sme","vis","diz"};
+        String[] symptoms = {"noi", "lig", "sme", "vis", "diz"};
 
         DurationRequestDto duration = new DurationRequestDto();
         duration.setStart("10");
@@ -69,7 +69,7 @@ class EventDetailCollectorTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String[] symptoms = {"noi","lig","sme","vis","diz"};
+        String[] symptoms = {"noi", "lig", "sme", "vis", "diz"};
 
         DurationRequestDto duration = new DurationRequestDto();
         duration.setStart("10");
@@ -188,7 +188,7 @@ class EventDetailCollectorTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String[] symptoms = {"noi","lig","sme"};
+        String[] symptoms = {"noi", "lig", "sme"};
 
         DurationRequestDto duration = new DurationRequestDto();
         duration.setStart("10");

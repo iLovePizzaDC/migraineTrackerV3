@@ -1,13 +1,13 @@
-package com.unrealpizza.migrainetrackerv3.service.impl;
+package com.unrealpizza.migrainetrackerv3.service;
 
 import com.unrealpizza.migrainetrackerv3.dao.impl.MedicineConnector;
 import com.unrealpizza.migrainetrackerv3.dto.AreaChartDto;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
+import com.unrealpizza.migrainetrackerv3.dto.IntervalDto;
 import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
 import com.unrealpizza.migrainetrackerv3.enums.ChartType;
 import com.unrealpizza.migrainetrackerv3.enums.FetchType;
 import com.unrealpizza.migrainetrackerv3.enums.TimeFrameUnit;
-import com.unrealpizza.migrainetrackerv3.dto.IntervalDto;
 import com.unrealpizza.migrainetrackerv3.utils.DateHelper;
 import org.springframework.stereotype.Service;
 
@@ -42,8 +42,8 @@ public class AreaChartService {
             case MIGRAINE -> events.size();
             case DURATION -> (int) Math.round(new DurationCountService(events).countDuration());
             case MEDICINE -> filter == null
-                ? new MedicineCountService(events).countMedicine()
-                : new MedicineCountService(events, filter).countMedicine();
+                    ? new MedicineCountService(events).countMedicine()
+                    : new MedicineCountService(events, filter).countMedicine();
             case MOH -> countMoh(events);
         };
 
