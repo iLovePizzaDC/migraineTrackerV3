@@ -1,15 +1,16 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
-import com.google.gson.*;
-import com.google.gson.reflect.TypeToken;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
-import org.springframework.stereotype.Service;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
-import java.lang.reflect.Type;
-import java.util.*;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 
-@Service
 public class EventDetailFilter {
+    private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
+
     private final EventDto event;
     private final List<EventDto> filteredEvents;
     private final String filter;
@@ -20,10 +21,24 @@ public class EventDetailFilter {
         this.filter = filter;
     }
 
+    private static boolean isNumeric(String str) {
+        try {
+            Integer.parseInt(str);
+
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
     public void filterMigraineDetails() {
-        Gson gson = new Gson();
-        Type mapType = new TypeToken<Map<String, String>>(){}.getType();
-        Map<String, String> filters = gson.fromJson(filter, mapType);
+        Map<String, String> filters;
+        try {
+            filters = JSON_MAPPER.readValue(filter, new TypeReference<>() {
+            });
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Invalid filter JSON: " + filter, e);
+        }
 
         String durationFilter = filters.get("duration");
         String intensityFilter = filters.get("intensity");
@@ -31,7 +46,7 @@ public class EventDetailFilter {
         String medicinesFilter = filters.get("medicines");
         String midasFilter = filters.get("midas");
 
-        if(applyFilters(durationFilter, intensityFilter, symptomsFilter, medicinesFilter, midasFilter)) {
+        if (applyFilters(durationFilter, intensityFilter, symptomsFilter, medicinesFilter, midasFilter)) {
             filteredEvents.add(event);
         }
     }
@@ -50,7 +65,6 @@ public class EventDetailFilter {
 
         return (isNumeric(filter) && duration <= Integer.parseInt(filter));
     }
-
 
     private boolean filterIntensity(String filter) {
         String eventDescription = event.getDescription();
@@ -81,15 +95,5 @@ public class EventDetailFilter {
         List<String> filterMidasCriteria = Arrays.asList(filter.split(","));
 
         return midasCriteria.stream().anyMatch(filterMidasCriteria::contains);
-    }
-
-    private static boolean isNumeric(String str) {
-        try {
-            Integer.parseInt(str);
-
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
-        }
     }
 }

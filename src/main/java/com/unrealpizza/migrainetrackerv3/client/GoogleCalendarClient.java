@@ -1,6 +1,5 @@
 package com.unrealpizza.migrainetrackerv3.client;
 
-import com.google.gson.*;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -8,6 +7,8 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -17,12 +18,14 @@ import java.util.List;
 public class GoogleCalendarClient {
 
     private final WebClient webClient;
+    private final JsonMapper jsonMapper;
 
     @Value("${google.calendar.endpoint.events}")
     private String endpoint;
 
-    public GoogleCalendarClient(WebClient webClient) {
+    public GoogleCalendarClient(WebClient webClient, JsonMapper jsonMapper) {
         this.webClient = webClient;
+        this.jsonMapper = jsonMapper;
     }
 
     public EventDto insertEvent(String accessToken, EventDto event) {
@@ -87,16 +90,20 @@ public class GoogleCalendarClient {
     }
 
     private List<EventDto> parseEvents(String json) {
-        JsonObject eventsObject = JsonParser.parseString(json).getAsJsonObject();
-        JsonArray eventItems = eventsObject.getAsJsonArray("items");
+        try {
+            JsonNode eventsNode = jsonMapper.readTree(json);
+            JsonNode itemsNode = eventsNode.get("items");
 
-        List<EventDto> result = new ArrayList<>();
-        Gson gson = new Gson();
+            List<EventDto> result = new ArrayList<>();
+            if (itemsNode != null) {
+                for (JsonNode item : itemsNode) {
+                    result.add(jsonMapper.treeToValue(item, EventDto.class));
+                }
+            }
 
-        for (JsonElement element : eventItems) {
-            result.add(gson.fromJson(element, EventDto.class));
+            return result;
+        } catch (Exception e) {
+            throw new RuntimeException("Could not parse Google Calendar events response", e);
         }
-
-        return result;
     }
 }
