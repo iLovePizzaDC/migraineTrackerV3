@@ -1,6 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.dto;
 
 public class MidasDto {
+
     private boolean workMissed;
     private boolean workImpaired;
     private boolean choresMissed;

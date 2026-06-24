@@ -1,6 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
-import com.unrealpizza.migrainetrackerv3.dao.impl.SessionCollector;
+import com.unrealpizza.migrainetrackerv3.dao.SessionCollector;
 import org.springframework.stereotype.Service;
 
 @Service

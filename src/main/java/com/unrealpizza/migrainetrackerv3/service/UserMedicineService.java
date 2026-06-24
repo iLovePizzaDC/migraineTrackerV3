@@ -1,7 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
-import com.unrealpizza.migrainetrackerv3.dao.impl.MedicineConnector;
-import com.unrealpizza.migrainetrackerv3.dao.impl.UserMedicineConnector;
+import com.unrealpizza.migrainetrackerv3.dao.MedicineConnector;
+import com.unrealpizza.migrainetrackerv3.dao.UserMedicineConnector;
 import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
 import org.springframework.stereotype.Service;
 
@@ -9,6 +9,7 @@ import java.util.List;
 
 @Service
 public class UserMedicineService {
+
     private final MedicineConnector medicineConnector;
     private final UserMedicineConnector userMedicineConnector;
 
@@ -22,6 +23,7 @@ public class UserMedicineService {
         Integer medicineId = medicineConnector.getMedicineIdIfExists(name, abbreviationLowerCase, type);
 
         if (medicineId == null) {
+
             return false;
         }
 
@@ -49,6 +51,7 @@ public class UserMedicineService {
     }
 
     public List<MedicineDto> collectMedicine(Integer userId) {
+
         return userMedicineConnector.collectUserMedicines(userId);
     }
 }

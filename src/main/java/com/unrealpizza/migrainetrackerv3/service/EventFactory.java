@@ -13,6 +13,7 @@ import java.time.format.DateTimeFormatter;
 
 @Service
 public class EventFactory {
+
     private static final String DATE_PATTERN = "yyyy-MM-dd";
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern(DATE_PATTERN);
     private static final String SUMMARY = "Migraine";

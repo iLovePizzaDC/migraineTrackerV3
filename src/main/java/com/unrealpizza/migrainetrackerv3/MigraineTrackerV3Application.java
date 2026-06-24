@@ -19,6 +19,7 @@ public class MigraineTrackerV3Application {
 
     @Bean
     public WebMvcConfigurer webMvcConfigurer() {
+
         return new WebMvcConfigurer() {
 
             @Override
@@ -48,11 +49,14 @@ public class MigraineTrackerV3Application {
             try {
                 org.springframework.core.io.Resource resource = location.createRelative(resourcePath);
                 if (resource.exists() && resource.isReadable()) {
+
                     return resource;
                 } else {
+
                     return location.createRelative("index.html");
                 }
             } catch (Exception e) {
+
                 return null;
             }
         }

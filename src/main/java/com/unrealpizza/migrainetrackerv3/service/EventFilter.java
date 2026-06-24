@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class EventFilter {
+
     private final List<EventDto> events;
     private String filter = null;
 

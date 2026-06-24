@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.dao.impl;
+package com.unrealpizza.migrainetrackerv3.dao;
 
 import org.mariadb.jdbc.Statement;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,6 +13,7 @@ import java.util.logging.Logger;
 
 @Repository
 public class UserInserter {
+
     private static final Logger LOGGER = Logger.getLogger(UserInserter.class.getName());
 
     private final JdbcTemplate jdbcTemplate;
@@ -26,23 +27,27 @@ public class UserInserter {
                 "VALUES (?, ?, ?, ?, NOW(), NOW())";
 
         KeyHolder keyHolder = new GeneratedKeyHolder();
+
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, googleUserId);
             ps.setString(2, email);
             ps.setString(3, lastName);
             ps.setString(4, firstName);
+
             return ps;
         }, keyHolder);
 
         Integer newUserId = Objects.requireNonNull(keyHolder.getKey()).intValue();
         LOGGER.log(Level.INFO, "Inserted new user {0} with ID {1}", new Object[]{googleUserId, newUserId});
+
         return newUserId;
     }
 
     public void updateUserLastLoginDate(Integer userId) {
         String sql = "UPDATE users SET last_login_date = NOW() WHERE user_id = ?";
         jdbcTemplate.update(sql, userId);
+
         LOGGER.log(Level.INFO, "Updated last_login_date for user {0}", userId);
     }
 }

@@ -1,6 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.dto;
 
 public class GoogleTokenDto {
+
     private Integer userId;
     private String accessToken;
     private String refreshToken;

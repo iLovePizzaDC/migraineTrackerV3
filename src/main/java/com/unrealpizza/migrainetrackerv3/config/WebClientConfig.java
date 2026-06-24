@@ -9,9 +9,8 @@ import org.springframework.web.reactive.function.client.WebClient;
 public class WebClientConfig {
 
     @Bean
-    public WebClient webClient(
-            @Value("${google.calendar.base-url}") String baseUrl
-    ) {
+    public WebClient webClient(@Value("${google.calendar.base-url}") String baseUrl) {
+
         return WebClient.builder()
                 .baseUrl(baseUrl)
                 .codecs(cfg ->

@@ -17,6 +17,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 public class DurationAmountController {
+
     private final GoogleCalendarService googleCalendarService;
 
     public DurationAmountController(GoogleCalendarService googleCalendarService) {

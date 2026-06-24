@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.dao.impl;
+package com.unrealpizza.migrainetrackerv3.dao;
 
 import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,6 +14,7 @@ import java.util.logging.Logger;
 
 @Repository
 public class MedicineConnector {
+
     private static final Logger LOGGER = Logger.getLogger(MedicineConnector.class.getName());
     private final JdbcTemplate jdbcTemplate;
 
@@ -25,7 +26,9 @@ public class MedicineConnector {
         if (name == null || name.isEmpty() ||
                 abbreviation == null || abbreviation.isEmpty() ||
                 type == null || type.isEmpty()) {
+
             LOGGER.log(Level.WARNING, "Insert failed: name, abbreviation, or type is null/empty.");
+
             return null;
         }
 
@@ -37,17 +40,21 @@ public class MedicineConnector {
             ps.setString(1, name);
             ps.setString(2, abbreviation);
             ps.setString(3, type);
+
             return ps;
         }, keyHolder);
 
         if (rows == 0) {
             LOGGER.log(Level.SEVERE, "Inserting medicine failed, no rows affected.");
+
             return null;
         }
 
         Number key = keyHolder.getKey();
         Integer medicineId = (key != null) ? key.intValue() : null;
+
         LOGGER.log(Level.INFO, "Inserted medicine with ID: {0}", medicineId);
+
         return medicineId;
     }
 
@@ -86,6 +93,7 @@ public class MedicineConnector {
     public Integer getMedicineIdByAbbreviation(String abbreviation) {
         String sql = "SELECT medicine_id FROM medicines WHERE abbreviation = ?";
         List<Integer> ids = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getInt("medicine_id"), abbreviation);
+
         return ids.isEmpty() ? null : ids.getFirst();
     }
 
@@ -97,6 +105,7 @@ public class MedicineConnector {
             m.setName(rs.getString("name"));
             m.setAbbreviation(rs.getString("abbreviation"));
             m.setType(rs.getString("type"));
+
             return m;
         }, abbreviation);
 
@@ -106,6 +115,7 @@ public class MedicineConnector {
     public void deleteMedicine(int medicineId) {
         String sql = "DELETE FROM medicines WHERE medicine_id = ?";
         jdbcTemplate.update(sql, medicineId);
+
         LOGGER.log(Level.INFO, "Successfully deleted Medicine ID: {0} from medicines table", medicineId);
     }
 
@@ -118,6 +128,7 @@ public class MedicineConnector {
             m.setName(rs.getString("name"));
             m.setAbbreviation(rs.getString("abbreviation"));
             m.setType(rs.getString("type"));
+
             return m;
         });
     }

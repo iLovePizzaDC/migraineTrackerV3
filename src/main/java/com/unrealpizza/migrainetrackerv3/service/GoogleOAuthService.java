@@ -29,6 +29,7 @@ public class GoogleOAuthService {
     private String redirectUriProd;
 
     private String getRedirectUri() {
+
         return "prod".equalsIgnoreCase(activeProfile)
                 ? redirectUriProd
                 : redirectUriDev;
@@ -44,6 +45,7 @@ public class GoogleOAuthService {
 
         Map<String, Object> body = postForm(params);
         if (body == null) {
+
             return null;
         }
 
@@ -59,6 +61,7 @@ public class GoogleOAuthService {
 
         Map<String, Object> body = postForm(params);
         if (body == null || !body.containsKey("access_token")) {
+
             return null;
         }
 

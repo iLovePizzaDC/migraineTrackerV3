@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.dao.impl;
+package com.unrealpizza.migrainetrackerv3.dao;
 
 import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -11,6 +11,7 @@ import java.util.logging.Logger;
 
 @Repository
 public class UserMedicineConnector {
+
     private static final Logger LOGGER = Logger.getLogger(UserMedicineConnector.class.getName());
     private final JdbcTemplate jdbcTemplate;
 
@@ -42,17 +43,20 @@ public class UserMedicineConnector {
             m.setAbbreviation(rs.getString("abbreviation"));
             m.setName(rs.getString("name"));
             m.setType(rs.getString("type"));
+
             return m;
         };
 
         List<MedicineDto> medicines = jdbcTemplate.query(sql, rowMapper, userId);
         LOGGER.log(Level.INFO, "Fetched {0} medicines for user {1}", new Object[]{medicines.size(), userId});
+
         return medicines;
     }
 
     public boolean existsMedicineIdInUserMedicines(int medicineId) {
         String sql = "SELECT COUNT(*) FROM user_medicines WHERE medicine_id = ?";
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, medicineId);
-        return count > 0;
+
+        return count > 0; // TODO Unboxing of 'count' may produce 'NullPointerException'
     }
 }

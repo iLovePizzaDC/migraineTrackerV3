@@ -1,8 +1,8 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
-import com.unrealpizza.migrainetrackerv3.dao.impl.GoogleTokenCollector;
-import com.unrealpizza.migrainetrackerv3.dao.impl.UserCollector;
-import com.unrealpizza.migrainetrackerv3.dao.impl.UserInserter;
+import com.unrealpizza.migrainetrackerv3.dao.GoogleTokenCollector;
+import com.unrealpizza.migrainetrackerv3.dao.UserCollector;
+import com.unrealpizza.migrainetrackerv3.dao.UserInserter;
 import com.unrealpizza.migrainetrackerv3.dto.DbUserDto;
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenDto;
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenResponseDto;
@@ -13,6 +13,7 @@ import java.util.Optional;
 
 @Service
 public class AuthUserService {
+
     private final UserCollector userCollector;
     private final UserInserter userInserter;
     private final GoogleTokenCollector googleTokenCollector;
@@ -39,7 +40,7 @@ public class AuthUserService {
             user = userCollector.getUser(newUserId).orElseThrow();
         }
 
-        userInserter.updateUserLastLoginDate(user.getId());
+        userInserter.updateUserLastLoginDate(user.id());
         return user;
     }
 

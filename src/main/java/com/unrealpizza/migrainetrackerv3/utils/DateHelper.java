@@ -1,7 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.utils;
 
-import com.unrealpizza.migrainetrackerv3.enums.TimeFrameUnit;
 import com.unrealpizza.migrainetrackerv3.dto.IntervalDto;
+import com.unrealpizza.migrainetrackerv3.enums.TimeFrameUnit;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -9,7 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DateHelper {
+
     public static String formatLabel(LocalDate date, TimeFrameUnit unit) {
+
         return switch (unit) {
             case DAYS -> date.format(DateTimeFormatter.ofPattern("dd/MM"));
             case MONTHS -> date.format(DateTimeFormatter.ofPattern("MM/yy"));
