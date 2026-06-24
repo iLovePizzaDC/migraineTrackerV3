@@ -87,14 +87,28 @@ public class MedicineConnector {
             return null;
         }
 
-        return existing.getMedicineId();
+        Integer foundMedicine = existing.getMedicineId();
+        LOGGER.log(Level.INFO, "Medicine (ID: {0}) found", foundMedicine);
+
+        return foundMedicine;
     }
 
     public Integer getMedicineIdByAbbreviation(String abbreviation) {
         String sql = "SELECT medicine_id FROM medicines WHERE abbreviation = ?";
         List<Integer> ids = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getInt("medicine_id"), abbreviation);
 
-        return ids.isEmpty() ? null : ids.getFirst();
+        Integer foundMedicineId = ids.isEmpty() ? null : ids.getFirst();
+
+        if (foundMedicineId == null) {
+            LOGGER.log(Level.INFO, "No medicine found for abbreviation '{0}'", abbreviation);
+        } else {
+            LOGGER.log(
+                    Level.INFO, "Medicine (ID: {0}) found for abbreviation '{1}'",
+                    new Object[]{foundMedicineId, abbreviation}
+            );
+        }
+
+        return foundMedicineId;
     }
 
     public MedicineDto getMedicine(String abbreviation) {
@@ -109,14 +123,28 @@ public class MedicineConnector {
             return m;
         }, abbreviation);
 
-        return medicines.isEmpty() ? new MedicineDto() : medicines.getFirst();
+        MedicineDto foundMedicine = medicines.isEmpty() ? new MedicineDto() : medicines.getFirst();
+
+        if (medicines.isEmpty()) {
+            LOGGER.log(Level.INFO, "No medicine found for abbreviation '{0}'", abbreviation);
+        } else {
+            LOGGER.log(
+                    Level.INFO, "Medicine (ID: {0}) found for abbreviation '{1}'",
+                    new Object[]{
+                            foundMedicine.getMedicineId(),
+                            abbreviation
+                    }
+            );
+        }
+
+        return foundMedicine;
     }
 
     public void deleteMedicine(int medicineId) {
         String sql = "DELETE FROM medicines WHERE medicine_id = ?";
         jdbcTemplate.update(sql, medicineId);
 
-        LOGGER.log(Level.INFO, "Successfully deleted Medicine ID: {0} from medicines table", medicineId);
+        LOGGER.log(Level.INFO, "Successfully deleted medicine (ID: {0}) from medicines table", medicineId);
     }
 
     public List<MedicineDto> getMohMedicines() {

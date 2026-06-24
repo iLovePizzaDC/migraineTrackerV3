@@ -4,9 +4,13 @@ import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenDto;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 @Repository
 public class GoogleTokenCollector {
 
+    private static final Logger LOGGER = Logger.getLogger(GoogleTokenCollector.class.getName());
     private final JdbcTemplate jdbcTemplate;
 
     public GoogleTokenCollector(JdbcTemplate jdbcTemplate) {
@@ -27,6 +31,8 @@ public class GoogleTokenCollector {
                 token.getRefreshToken(),
                 token.getExpiresAt()
         );
+
+        LOGGER.log(Level.INFO, "Upserted google_token for user {0}", token.getUserId());
     }
 
     public GoogleTokenDto get(Integer userId) {
