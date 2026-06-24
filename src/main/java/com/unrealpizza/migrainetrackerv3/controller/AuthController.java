@@ -63,11 +63,11 @@ public class AuthController {
         }
 
         GoogleTokenResponseDto tokenResponse = googleOAuthService.exchangeCodeForTokens(code);
-        if (tokenResponse == null || tokenResponse.getAccessToken() == null) {
+        if (tokenResponse == null || tokenResponse.getAccess_token() == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        Map<String, Object> googleProfile = googleOAuthService.fetchUserInfo(tokenResponse.getAccessToken());
+        Map<String, Object> googleProfile = googleOAuthService.fetchUserInfo(tokenResponse.getAccess_token());
         if (googleProfile == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -82,7 +82,7 @@ public class AuthController {
 
         if (tokenResponse.hasRefreshToken()) {
             response.addHeader(HttpHeaders.SET_COOKIE,
-                    authCookieService.buildRefreshTokenCookie(tokenResponse.getRefreshToken()).toString());
+                    authCookieService.buildRefreshTokenCookie(tokenResponse.getRefresh_token()).toString());
         }
 
         return ResponseEntity.ok(Map.of(
@@ -93,8 +93,8 @@ public class AuthController {
                         "given_name", user.firstName(),
                         "name", user.firstName() + " " + user.lastName()
                 ),
-                "accessToken", tokenResponse.getAccessToken(),
-                "expiresIn", tokenResponse.getExpiresIn()
+                "accessToken", tokenResponse.getAccess_token(),
+                "expiresIn", tokenResponse.getExpires_in()
         ));
     }
 
@@ -141,7 +141,7 @@ public class AuthController {
 
         try {
             GoogleTokenResponseDto tokenResponse = googleOAuthService.refreshAccessToken(refreshToken);
-            if (tokenResponse == null || tokenResponse.getAccessToken() == null) {
+            if (tokenResponse == null || tokenResponse.getAccess_token() == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
 
@@ -150,8 +150,8 @@ public class AuthController {
             LOGGER.log(Level.INFO, "Token refreshed for user: " + userId);
 
             return ResponseEntity.ok(Map.of(
-                    "accessToken", tokenResponse.getAccessToken(),
-                    "expiresIn", tokenResponse.getExpiresIn()
+                    "accessToken", tokenResponse.getAccess_token(),
+                    "expiresIn", tokenResponse.getExpires_in()
             ));
 
         } catch (Exception e) {
