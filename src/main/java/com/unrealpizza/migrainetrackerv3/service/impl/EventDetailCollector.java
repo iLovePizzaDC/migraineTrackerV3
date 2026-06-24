@@ -1,23 +1,24 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
-import com.google.gson.*;
-import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 
-@Service
 public class EventDetailCollector {
+
+    private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
     public static double collectDurationOfEvent(String description) {
         double duration = 0;
 
-        if (isJsonObject(description)) {
-            JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
-            JsonArray durationsElement = eventDetail.get("duration").getAsJsonArray();
+        JsonNode eventDetail = parseAsJsonObjectOrNull(description);
+        if (eventDetail != null) {
+            JsonNode durationsElement = eventDetail.get("duration");
 
-            if (durationsElement != null) {
+            if (durationsElement != null && durationsElement.isArray()) {
                 duration = processDurationsElement(durationsElement);
             }
         } else {
@@ -30,12 +31,12 @@ public class EventDetailCollector {
     public static String collectIntensityOfEvent(String description) {
         String intensity;
 
-        if(isJsonObject(description)){
-            JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
-            intensity = eventDetail.get("intensity").getAsString();
-        }else{
-            Map<String, String> eventDetail = EventDetailCollector.generateEventDetailMap(description);
-            intensity = eventDetail.get("INT").replaceAll("\"", "");
+        JsonNode eventDetail = parseAsJsonObjectOrNull(description);
+        if (eventDetail != null) {
+            intensity = eventDetail.get("intensity").asString();
+        } else {
+            Map<String, String> detail = generateEventDetailMap(description);
+            intensity = detail.get("INT").replaceAll("\"", "");
         }
 
         return intensity;
@@ -44,22 +45,20 @@ public class EventDetailCollector {
     public static List<String> collectSymptomsOfEvent(String description) {
         List<String> symptoms = new ArrayList<>();
 
-        if (isJsonObject(description)) {
-            JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
-            JsonElement eventSymptomsElement = eventDetail.get("symptoms");
+        JsonNode eventDetail = parseAsJsonObjectOrNull(description);
+        if (eventDetail != null) {
+            JsonNode eventSymptomsElement = eventDetail.get("symptoms");
 
-            if (eventSymptomsElement != null && eventSymptomsElement.isJsonArray()) {
-                JsonArray eventSymptoms = eventSymptomsElement.getAsJsonArray();
-
-                for (JsonElement element : eventSymptoms) {
-                    symptoms.add(element.getAsString());
+            if (eventSymptomsElement != null && eventSymptomsElement.isArray()) {
+                for (JsonNode element : eventSymptomsElement) {
+                    symptoms.add(element.asString());
                 }
             } else {
                 throw new IllegalStateException("Symptoms field is not a JSON array or is missing.");
             }
         } else {
-            Map<String, String> eventDetail = EventDetailCollector.generateEventDetailMap(description);
-            String eventSymptomsString = eventDetail.get("SYM");
+            Map<String, String> detail = generateEventDetailMap(description);
+            String eventSymptomsString = detail.get("SYM");
             addItemToList(symptoms, eventSymptomsString);
         }
 
@@ -69,22 +68,20 @@ public class EventDetailCollector {
     public static List<String> collectMedicinesOfEvent(String description) {
         List<String> medicines = new ArrayList<>();
 
-        if (isJsonObject(description)) {
-            JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
-            JsonElement eventMedicineElement = eventDetail.get("medicine");
+        JsonNode eventDetail = parseAsJsonObjectOrNull(description);
+        if (eventDetail != null) {
+            JsonNode eventMedicineElement = eventDetail.get("medicine");
 
-            if (eventMedicineElement.isJsonArray()) {
-                JsonArray eventMedicineArray = eventMedicineElement.getAsJsonArray();
-
-                for (JsonElement medicineElement : eventMedicineArray) {
-                    addItemToList(medicines, medicineElement.getAsString());
+            if (eventMedicineElement.isArray()) {
+                for (JsonNode medicineElement : eventMedicineElement) {
+                    addItemToList(medicines, medicineElement.asString());
                 }
-            } else if (eventMedicineElement.isJsonPrimitive()) {
-                addItemToList(medicines, eventMedicineElement.getAsString());
+            } else if (eventMedicineElement.isValueNode()) {
+                addItemToList(medicines, eventMedicineElement.asString());
             }
         } else {
-            Map<String, String> eventDetail = EventDetailCollector.generateEventDetailMap(description);
-            String eventMedicineString = eventDetail.get("MED");
+            Map<String, String> detail = generateEventDetailMap(description);
+            String eventMedicineString = detail.get("MED");
             addItemToList(medicines, eventMedicineString);
         }
 
@@ -94,22 +91,20 @@ public class EventDetailCollector {
     public static List<String> collectEffectivenessOfEvent(String description) {
         List<String> effectiveness = new ArrayList<>();
 
-        if (isJsonObject(description)) {
-            JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
-            JsonElement eventEffectivenessElement = eventDetail.get("effectiveness");
+        JsonNode eventDetail = parseAsJsonObjectOrNull(description);
+        if (eventDetail != null) {
+            JsonNode eventEffectivenessElement = eventDetail.get("effectiveness");
 
-            if (eventEffectivenessElement.isJsonArray()) {
-                JsonArray eventEffectivenessArray = eventEffectivenessElement.getAsJsonArray();
-
-                for (JsonElement effectivenessElement : eventEffectivenessArray) {
-                    addItemToList(effectiveness, effectivenessElement.getAsString());
+            if (eventEffectivenessElement.isArray()) {
+                for (JsonNode effectivenessElement : eventEffectivenessElement) {
+                    addItemToList(effectiveness, effectivenessElement.asString());
                 }
-            } else if (eventEffectivenessElement.isJsonPrimitive()) {
-                addItemToList(effectiveness, eventEffectivenessElement.getAsString());
+            } else if (eventEffectivenessElement.isValueNode()) {
+                addItemToList(effectiveness, eventEffectivenessElement.asString());
             }
         } else {
-            Map<String, String> eventDetail = EventDetailCollector.generateEventDetailMap(description);
-            String eventEffectivenessString = eventDetail.get("EFF");
+            Map<String, String> detail = generateEventDetailMap(description);
+            String eventEffectivenessString = detail.get("EFF");
             addItemToList(effectiveness, eventEffectivenessString);
         }
 
@@ -119,16 +114,16 @@ public class EventDetailCollector {
     public static List<String> collectMidasCriteriaOfEvent(String description) {
         List<String> midasCriteria = new ArrayList<>();
 
-        if (isJsonObject(description)) {
-            JsonObject eventDetail = JsonParser.parseString(description).getAsJsonObject();
-            JsonObject eventMidasElement = eventDetail.get("midas").getAsJsonObject();
+        JsonNode eventDetail = parseAsJsonObjectOrNull(description);
+        if (eventDetail != null) {
+            JsonNode eventMidasElement = eventDetail.get("midas");
 
-            if (eventMidasElement != null) {
-                for (Map.Entry<String, JsonElement> entry : eventMidasElement.entrySet()) {
+            if (eventMidasElement != null && eventMidasElement.isObject()) {
+                for (Map.Entry<String, JsonNode> entry : eventMidasElement.properties()) {
                     String key = entry.getKey();
-                    JsonElement value = entry.getValue();
+                    JsonNode value = entry.getValue();
 
-                    if (value.isJsonPrimitive() && value.getAsBoolean()) {
+                    if (value.isBoolean() && value.asBoolean()) {
                         addItemToList(midasCriteria, key);
                     }
                 }
@@ -138,20 +133,19 @@ public class EventDetailCollector {
         return midasCriteria;
     }
 
-    private static boolean isJsonObject(String json) {
+    private static JsonNode parseAsJsonObjectOrNull(String json) {
         try {
-            JsonElement element = JsonParser.parseString(json);
-
-            return element.isJsonObject();
-        } catch (JsonSyntaxException e) {
-            return false;
+            JsonNode node = JSON_MAPPER.readTree(json);
+            return node.isObject() ? node : null;
+        } catch (Exception e) {
+            return null;
         }
     }
 
-    private static double processDurationsElement(JsonArray durationsArray) {
+    private static double processDurationsElement(JsonNode durationsArray) {
         double duration = 0;
 
-        for (JsonElement durationElement : durationsArray) {
+        for (JsonNode durationElement : durationsArray) {
             duration += calculateDuration(durationElement);
         }
 
@@ -165,7 +159,7 @@ public class EventDetailCollector {
         String[] splitEventDuration = eventDuration.split(",");
         double sumHours = 0;
         for (String currentDuration : splitEventDuration) {
-            if(!currentDuration.toLowerCase().contains("none")){
+            if (!currentDuration.toLowerCase().contains("none")) {
                 sumHours += (int) parseDuration(currentDuration);
             }
         }
@@ -173,7 +167,7 @@ public class EventDetailCollector {
         return sumHours;
     }
 
-    private static Map<String, String> generateEventDetailMap(String eventDescription){
+    private static Map<String, String> generateEventDetailMap(String eventDescription) {
         String[] eventDetail = eventDescription.split(";");
         Map<String, String> eventDetailMap = new HashMap<>();
 
@@ -196,10 +190,9 @@ public class EventDetailCollector {
         }
     }
 
-    private static double calculateDuration(JsonElement durationsElement) {
-        JsonObject durationObject = durationsElement.getAsJsonObject();
-        double startHour = durationObject.get("start").getAsDouble();
-        double endHour = durationObject.get("end").getAsDouble();
+    private static double calculateDuration(JsonNode durationNode) {
+        double startHour = durationNode.get("start").asDouble();
+        double endHour = durationNode.get("end").asDouble();
         double duration = endHour - startHour;
 
         BigDecimal bigDecimal = new BigDecimal(duration);

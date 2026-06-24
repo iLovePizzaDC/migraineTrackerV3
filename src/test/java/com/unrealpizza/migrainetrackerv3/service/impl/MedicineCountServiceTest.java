@@ -45,7 +45,7 @@ class MedicineCountServiceTest {
         eventList.add(event2.getEvent());
 
         // when
-        MedicineCountService medicineCountService = new MedicineCountService(eventList, "{effectiveness: {\"zt-smt\":\"yes\",\"at\":\"yes\"}}");
+        MedicineCountService medicineCountService = new MedicineCountService(eventList, "{\"effectiveness\":{\"zt-smt\":\"yes\",\"at\":\"yes\"}}");
         int actual = medicineCountService.countMedicine();
 
         // then
@@ -66,7 +66,7 @@ class MedicineCountServiceTest {
         eventList.add(event2.getEvent());
 
         // when
-        MedicineCountService medicineCountService = new MedicineCountService(eventList, "{effectiveness: {\"zt-smt\":\"no\",\"at\":\"yes\"}}");
+        MedicineCountService medicineCountService = new MedicineCountService(eventList, "{\"effectiveness\":{\"zt-smt\":\"no\",\"at\":\"yes\"}}");
         int actual = medicineCountService.countMedicine();
 
         // then

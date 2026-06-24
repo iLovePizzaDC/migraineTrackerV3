@@ -1,7 +1,10 @@
 package com.unrealpizza.migrainetrackerv3.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import java.util.List;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class MigraineEventRequestDto {
     private List<DurationRequestDto> duration;
     private String intensity;
