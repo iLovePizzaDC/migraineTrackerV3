@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.service.impl;
+package com.unrealpizza.migrainetrackerv3.service;
 
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenResponseDto;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,23 +16,17 @@ public class GoogleOAuthService {
 
     private static final String TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
     private static final String USERINFO_ENDPOINT = "https://www.googleapis.com/oauth2/v2/userinfo";
-
+    private final RestTemplate restTemplate = new RestTemplate();
     @Value("${spring.profiles.active:dev}")
     private String activeProfile;
-
     @Value("${google.client.id}")
     private String clientId;
-
     @Value("${google.client.secret}")
     private String clientSecret;
-
     @Value("${google.redirect.uri.dev}")
     private String redirectUriDev;
-
     @Value("${google.redirect.uri.prod}")
     private String redirectUriProd;
-
-    private final RestTemplate restTemplate = new RestTemplate();
 
     private String getRedirectUri() {
         return "prod".equalsIgnoreCase(activeProfile)
@@ -79,7 +73,8 @@ public class GoogleOAuthService {
                 USERINFO_ENDPOINT,
                 HttpMethod.GET,
                 new HttpEntity<>(headers),
-                new ParameterizedTypeReference<>() {}
+                new ParameterizedTypeReference<>() {
+                }
         );
 
         return response.getBody();
@@ -93,7 +88,8 @@ public class GoogleOAuthService {
                 TOKEN_ENDPOINT,
                 HttpMethod.POST,
                 new HttpEntity<>(params, headers),
-                new ParameterizedTypeReference<>() {}
+                new ParameterizedTypeReference<>() {
+                }
         );
 
         return response.getBody();

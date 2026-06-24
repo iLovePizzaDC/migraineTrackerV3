@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.service.impl;
+package com.unrealpizza.migrainetrackerv3.service;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;

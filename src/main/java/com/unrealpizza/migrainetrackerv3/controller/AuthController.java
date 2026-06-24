@@ -2,10 +2,10 @@ package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.dto.DbUserDto;
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenResponseDto;
-import com.unrealpizza.migrainetrackerv3.service.impl.AuthCookieService;
-import com.unrealpizza.migrainetrackerv3.service.impl.AuthUserService;
-import com.unrealpizza.migrainetrackerv3.service.impl.GoogleOAuthService;
-import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
+import com.unrealpizza.migrainetrackerv3.service.AuthCookieService;
+import com.unrealpizza.migrainetrackerv3.service.AuthUserService;
+import com.unrealpizza.migrainetrackerv3.service.GoogleOAuthService;
+import com.unrealpizza.migrainetrackerv3.service.SessionService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;

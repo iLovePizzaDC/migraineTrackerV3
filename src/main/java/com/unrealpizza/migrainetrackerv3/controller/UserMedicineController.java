@@ -1,7 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
-import com.unrealpizza.migrainetrackerv3.service.impl.UserMedicineService;
+import com.unrealpizza.migrainetrackerv3.service.UserMedicineService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,7 +30,7 @@ public class UserMedicineController {
 
         boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type, userId);
 
-        if(isMedicineInserted) {
+        if (isMedicineInserted) {
 
             return ResponseEntity.status(HttpStatus.CREATED).body("Medicine inserted successfully");
         } else {
@@ -41,7 +41,7 @@ public class UserMedicineController {
 
     @DeleteMapping("UserMedicine")
     public ResponseEntity<Object> deleteUserMedicine(@RequestAttribute("userId") Integer userId,
-                                                     @RequestParam String abbreviation){
+                                                     @RequestParam String abbreviation) {
 
         userMedicineService.deleteMedicine(abbreviation, userId);
 

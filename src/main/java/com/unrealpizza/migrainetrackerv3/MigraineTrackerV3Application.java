@@ -1,9 +1,10 @@
 package com.unrealpizza.migrainetrackerv3;
 
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
-import org.springframework.lang.NonNull;
+import org.springframework.core.io.Resource;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -43,7 +44,7 @@ public class MigraineTrackerV3Application {
 
         @Override
         protected org.springframework.core.io.Resource getResource(@NonNull String resourcePath,
-                                                                   @NonNull org.springframework.core.io.Resource location) {
+                                                                   @NonNull Resource location) {
             try {
                 org.springframework.core.io.Resource resource = location.createRelative(resourcePath);
                 if (resource.exists() && resource.isReadable()) {

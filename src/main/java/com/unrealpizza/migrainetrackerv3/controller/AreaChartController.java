@@ -3,7 +3,9 @@ package com.unrealpizza.migrainetrackerv3.controller;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.enums.FetchType;
 import com.unrealpizza.migrainetrackerv3.enums.TimeFrameUnit;
-import com.unrealpizza.migrainetrackerv3.service.impl.*;
+import com.unrealpizza.migrainetrackerv3.service.AreaChartService;
+import com.unrealpizza.migrainetrackerv3.service.EventFilter;
+import com.unrealpizza.migrainetrackerv3.service.GoogleCalendarService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,12 +37,10 @@ public class AreaChartController {
             @RequestParam(required = false) String filter) {
 
         LocalDate dateMin = switch (timeFrameUnit) {
-            case DAYS ->
-                    end.minusDays(timeFrameCount);
+            case DAYS -> end.minusDays(timeFrameCount);
 
-            case MONTHS ->
-                    end.minusMonths(timeFrameCount)
-                            .withDayOfMonth(1);
+            case MONTHS -> end.minusMonths(timeFrameCount)
+                    .withDayOfMonth(1);
         };
 
         ZoneId zone = ZoneId.of("Europe/Berlin");
@@ -49,13 +49,11 @@ public class AreaChartController {
                 .atStartOfDay(zone)
                 .toInstant();
         Instant timeMax = switch (timeFrameUnit) {
-            case DAYS ->
-                    end.plusDays(1).atStartOfDay(zone).toInstant();
+            case DAYS -> end.plusDays(1).atStartOfDay(zone).toInstant();
 
-            case MONTHS ->
-                    end.plusMonths(1).withDayOfMonth(1)
-                            .atStartOfDay(zone)
-                            .toInstant();
+            case MONTHS -> end.plusMonths(1).withDayOfMonth(1)
+                    .atStartOfDay(zone)
+                    .toInstant();
         };
 
         List<EventDto> events = googleCalendarService.collectEvents(userId, timeMin, timeMax);
