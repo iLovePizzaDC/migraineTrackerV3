@@ -39,7 +39,7 @@ public class UserInserter {
         }, keyHolder);
 
         Integer newUserId = Objects.requireNonNull(keyHolder.getKey()).intValue();
-        LOGGER.log(Level.INFO, "Inserted new user {0} with ID {1}", new Object[]{googleUserId, newUserId});
+        LOGGER.log(Level.INFO, "Inserted new user (ID: {0}) with google_user_id {1}", new Object[]{newUserId, googleUserId});
 
         return newUserId;
     }
