@@ -64,13 +64,13 @@ public class GoogleTokenService {
             throw new IllegalStateException("Google token endpoint returned empty response");
         }
 
-        if (body.getAccessToken() == null || body.getExpiresIn() <= 0) {
+        if (body.getAccess_token() == null || body.getExpires_in() <= 0) {
             throw new IllegalStateException("Google token endpoint returned invalid response");
         }
 
-        token.setAccessToken(body.getAccessToken());
+        token.setAccessToken(body.getAccess_token());
         token.setExpiresAt(
-                System.currentTimeMillis() + body.getExpiresIn() * 1000
+                System.currentTimeMillis() + body.getExpires_in() * 1000
         );
     }
 }
