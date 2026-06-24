@@ -19,6 +19,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 public class AreaChartController {
+
     private final GoogleCalendarService googleCalendarService;
     private final AreaChartService areaChartService;
 
@@ -63,6 +64,7 @@ public class AreaChartController {
                 : new EventFilter(events, URLDecoder.decode(filter, StandardCharsets.UTF_8));
 
         List<EventDto> base = eventFilter.filterMigraineEvents();
+
         return ResponseEntity.ok(areaChartService.generateAreaChart(base, type, filter, end, timeFrameCount, timeFrameUnit));
     }
 }

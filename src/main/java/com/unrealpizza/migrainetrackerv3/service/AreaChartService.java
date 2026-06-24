@@ -1,6 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
-import com.unrealpizza.migrainetrackerv3.dao.impl.MedicineConnector;
+import com.unrealpizza.migrainetrackerv3.dao.MedicineConnector;
 import com.unrealpizza.migrainetrackerv3.dto.AreaChartDto;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.dto.IntervalDto;
@@ -10,14 +10,20 @@ import com.unrealpizza.migrainetrackerv3.enums.FetchType;
 import com.unrealpizza.migrainetrackerv3.enums.TimeFrameUnit;
 import com.unrealpizza.migrainetrackerv3.utils.DateHelper;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
 public class AreaChartService {
+
+    private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
+
     private final MedicineConnector medicineConnector;
 
     public AreaChartService(MedicineConnector medicineConnector) {
@@ -70,7 +76,9 @@ public class AreaChartService {
                 .map(MedicineDto::getAbbreviation)
                 .collect(Collectors.joining(","));
 
-        String filter = "{medicines:\"" + medicineString + "\"}";
+        Map<String, String> filterMap = new LinkedHashMap<>();
+        filterMap.put("medicines", medicineString);
+        String filter = JSON_MAPPER.writeValueAsString(filterMap);
 
         EventFilter eventFilter = new EventFilter(events, filter);
         return eventFilter.filterMigraineEvents().size();

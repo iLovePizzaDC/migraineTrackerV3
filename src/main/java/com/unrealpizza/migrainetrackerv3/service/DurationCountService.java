@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public class DurationCountService {
+
     private final List<EventDto> events;
 
     public DurationCountService(List<EventDto> events) {

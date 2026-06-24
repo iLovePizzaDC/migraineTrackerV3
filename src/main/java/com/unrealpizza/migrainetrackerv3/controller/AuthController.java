@@ -21,6 +21,7 @@ import java.util.logging.Logger;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+
     private static final Logger LOGGER = Logger.getLogger(AuthController.class.getName());
 
     private final GoogleOAuthService googleOAuthService;
@@ -39,13 +40,14 @@ public class AuthController {
     }
 
     private Map<String, Object> mapUser(DbUserDto user) {
+
         return Map.of(
                 "user", Map.of(
-                        "id", user.getId(),
-                        "email", user.getEmail(),
-                        "family_name", user.getLastName(),
-                        "given_name", user.getFirstName(),
-                        "name", user.getFirstName() + " " + user.getLastName()
+                        "id", user.id(),
+                        "email", user.email(),
+                        "family_name", user.lastName(),
+                        "given_name", user.firstName(),
+                        "name", user.firstName() + " " + user.lastName()
                 )
         );
     }
@@ -71,10 +73,10 @@ public class AuthController {
         }
 
         DbUserDto user = authUserService.findOrCreateUser(googleProfile);
-        authUserService.saveInitialTokens(user.getId(), tokenResponse);
+        authUserService.saveInitialTokens(user.id(), tokenResponse);
 
         String sessionId = UUID.randomUUID().toString();
-        sessionService.store(sessionId, user.getId());
+        sessionService.store(sessionId, user.id());
 
         response.addHeader(HttpHeaders.SET_COOKIE, authCookieService.buildSessionCookie(sessionId).toString());
 
@@ -85,11 +87,11 @@ public class AuthController {
 
         return ResponseEntity.ok(Map.of(
                 "user", Map.of(
-                        "id", user.getId(),
-                        "email", user.getEmail(),
-                        "family_name", user.getLastName(),
-                        "given_name", user.getFirstName(),
-                        "name", user.getFirstName() + " " + user.getLastName()
+                        "id", user.id(),
+                        "email", user.email(),
+                        "family_name", user.lastName(),
+                        "given_name", user.firstName(),
+                        "name", user.firstName() + " " + user.lastName()
                 ),
                 "accessToken", tokenResponse.getAccessToken(),
                 "expiresIn", tokenResponse.getExpiresIn()
@@ -112,6 +114,7 @@ public class AuthController {
         authUserService.touchLastLogin(userId);
 
         Optional<DbUserDto> user = authUserService.findById(userId);
+
         return user
                 .map(this::mapUser)
                 .map(ResponseEntity::ok)
@@ -153,6 +156,7 @@ public class AuthController {
 
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "Token refresh failed for user: " + userId, e);
+
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
     }

@@ -14,6 +14,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 public class MidasScoreController {
+
     private final GoogleCalendarService googleCalendarService;
 
     public MidasScoreController(GoogleCalendarService googleCalendarService) {
@@ -25,7 +26,6 @@ public class MidasScoreController {
             @RequestAttribute("userId") Integer userId,
             @RequestParam LocalDate end
     ) {
-
         List<String> midasCriterias = new ArrayList<>();
         midasCriterias.add("workMissed");
         midasCriterias.add("workImpaired");

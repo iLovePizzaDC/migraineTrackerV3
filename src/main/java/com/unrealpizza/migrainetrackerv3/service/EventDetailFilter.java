@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 public class EventDetailFilter {
+
     private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
     private final EventDto event;
@@ -27,6 +28,7 @@ public class EventDetailFilter {
 
             return true;
         } catch (NumberFormatException e) {
+
             return false;
         }
     }

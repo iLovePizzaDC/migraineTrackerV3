@@ -17,6 +17,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 public class MedicineAmountController {
+
     private final GoogleCalendarService googleCalendarService;
 
     public MedicineAmountController(GoogleCalendarService googleCalendarService) {

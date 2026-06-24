@@ -8,6 +8,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class MedicineCountService {
+
     private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
     private final List<EventDto> events;

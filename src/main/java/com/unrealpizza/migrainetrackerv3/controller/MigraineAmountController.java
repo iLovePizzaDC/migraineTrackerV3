@@ -11,6 +11,7 @@ import java.time.ZoneId;
 @RestController
 @RequestMapping("/api")
 public class MigraineAmountController {
+
     private final GoogleCalendarService googleCalendarService;
 
     public MigraineAmountController(GoogleCalendarService googleCalendarService) {
@@ -30,6 +31,7 @@ public class MigraineAmountController {
         Instant timeMax = dateMax.plusDays(1).atStartOfDay(zone).toInstant();
 
         int count = googleCalendarService.countMigraineEvents(userId, timeMin, timeMax, filter);
+
         return ResponseEntity.ok(count);
     }
 }
