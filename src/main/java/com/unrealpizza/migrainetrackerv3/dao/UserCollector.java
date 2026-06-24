@@ -51,7 +51,7 @@ public class UserCollector {
         try {
             Integer userId = jdbcTemplate.queryForObject(sql, Integer.class, googleUserId);
 
-            return Optional.of(userId); // TODO Argument 'userId' might be null
+            return Optional.ofNullable(userId);
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "No user ID found for google_user_id: {0}", googleUserId);
 
