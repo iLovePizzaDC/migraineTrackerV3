@@ -57,6 +57,6 @@ public class UserMedicineConnector {
         String sql = "SELECT COUNT(*) FROM user_medicines WHERE medicine_id = ?";
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, medicineId);
 
-        return count > 0; // TODO Unboxing of 'count' may produce 'NullPointerException'
+        return count != null && count > 0;
     }
 }
