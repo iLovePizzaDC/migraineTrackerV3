@@ -1,7 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
-import com.unrealpizza.migrainetrackerv3.service.impl.MedicineService;
+import com.unrealpizza.migrainetrackerv3.service.MedicineService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;

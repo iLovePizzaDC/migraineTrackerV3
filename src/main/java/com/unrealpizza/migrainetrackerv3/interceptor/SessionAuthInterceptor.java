@@ -1,6 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.interceptor;
 
-import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
+import com.unrealpizza.migrainetrackerv3.service.SessionService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

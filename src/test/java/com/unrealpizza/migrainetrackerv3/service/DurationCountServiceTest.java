@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.service.impl;
+package com.unrealpizza.migrainetrackerv3.service;
 
 import com.unrealpizza.migrainetrackerv3.dto.DurationRequestDto;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
@@ -42,7 +42,7 @@ class DurationCountServiceTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String[] symptoms = {"noi","lig","sme","vis","diz"};
+        String[] symptoms = {"noi", "lig", "sme", "vis", "diz"};
 
         DurationRequestDto duration = new DurationRequestDto();
         duration.setStart("10");
@@ -78,7 +78,7 @@ class DurationCountServiceTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String[] symptoms = {"noi","lig","sme","vis","diz"};
+        String[] symptoms = {"noi", "lig", "sme", "vis", "diz"};
 
         DurationRequestDto duration0 = new DurationRequestDto();
         duration0.setStart("10");
@@ -119,7 +119,7 @@ class DurationCountServiceTest {
         String[] medicine = {"at"};
         String[] effectiveness = {"yes"};
         String intensity = "high";
-        String[] symptoms = {"noi","lig","sme","vis","diz"};
+        String[] symptoms = {"noi", "lig", "sme", "vis", "diz"};
 
         DurationRequestDto duration = new DurationRequestDto();
         duration.setStart("10.5");

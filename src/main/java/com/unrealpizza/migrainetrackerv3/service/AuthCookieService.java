@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.service.impl;
+package com.unrealpizza.migrainetrackerv3.service;
 
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;

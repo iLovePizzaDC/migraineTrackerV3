@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.service.impl;
+package com.unrealpizza.migrainetrackerv3.service;
 
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 
@@ -21,12 +21,12 @@ public class EventFilter {
     public List<EventDto> filterMigraineEvents() {
         List<EventDto> filteredEvents = new ArrayList<>();
 
-        if(events != null){
+        if (events != null) {
             for (EventDto event : events) {
                 if (event.getSummary() != null && event.getSummary().contains("Migraine")) {
-                    if(filter == null) {
+                    if (filter == null) {
                         filteredEvents.add(event);
-                    }else{
+                    } else {
                         EventDetailFilter eventDetailFilter = new EventDetailFilter(event, filteredEvents, filter);
                         eventDetailFilter.filterMigraineDetails();
                     }
