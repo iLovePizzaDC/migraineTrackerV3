@@ -37,14 +37,8 @@ public class SessionCollector {
             if (!rs.next()) return null;
 
             int foundUserId = rs.getInt("user_id");
-
             if (foundUserId == 0) {
                 LOGGER.log(Level.INFO, "No user found for sessionId {0}", sessionId);
-            } else {
-                LOGGER.log(
-                        Level.INFO, "User (ID: {0}) found for sessionId {1}",
-                        new Object[]{foundUserId, sessionId}
-                );
             }
 
             return foundUserId;
