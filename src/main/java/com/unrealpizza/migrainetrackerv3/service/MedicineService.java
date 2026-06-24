@@ -1,11 +1,12 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
-import com.unrealpizza.migrainetrackerv3.dao.impl.MedicineConnector;
+import com.unrealpizza.migrainetrackerv3.dao.MedicineConnector;
 import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
 import org.springframework.stereotype.Service;
 
 @Service
 public class MedicineService {
+
     private final MedicineConnector medicineConnector;
 
     public MedicineService(MedicineConnector medicineConnector) {

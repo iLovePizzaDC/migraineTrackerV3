@@ -1,6 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.dto;
 
 public class MedicineDto {
+
     private Integer medicine_id;
     private String name;
     private String abbreviation;

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api")
 public class MedicineController {
+
     private final MedicineService medicineService;
 
     public MedicineController(MedicineService medicineService) {
@@ -18,6 +19,7 @@ public class MedicineController {
 
     @GetMapping("Medicine")
     public MedicineDto getMedicine(@RequestParam String medicineAbbreviation) {
+
         return medicineService.getMedicineByAbbreviation(medicineAbbreviation);
     }
 }

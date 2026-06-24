@@ -1,6 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.dto;
 
 public class DurationRequestDto {
+    
     private String start;
     private String end;
 

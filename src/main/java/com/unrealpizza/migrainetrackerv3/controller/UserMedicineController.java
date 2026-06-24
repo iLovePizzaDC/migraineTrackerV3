@@ -11,6 +11,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 public class UserMedicineController {
+
     private final UserMedicineService userMedicineService;
 
     public UserMedicineController(UserMedicineService userMedicineService) {
@@ -19,6 +20,7 @@ public class UserMedicineController {
 
     @GetMapping("UserMedicine")
     public ResponseEntity<List<MedicineDto>> getUserMedicine(@RequestAttribute("userId") Integer userId) {
+
         return ResponseEntity.ok(userMedicineService.collectMedicine(userId));
     }
 

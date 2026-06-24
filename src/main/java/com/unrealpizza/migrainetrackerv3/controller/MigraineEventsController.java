@@ -18,15 +18,13 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 public class MigraineEventsController {
+
     private final GoogleCalendarService googleCalendarService;
 
     public MigraineEventsController(GoogleCalendarService googleCalendarService) {
         this.googleCalendarService = googleCalendarService;
     }
 
-    /**
-     * e.g. localhost:8080?accessToken=[TOKEN]&filter={startDate:"2024-03-14",endDate:"2024-05-26",symptoms:"vom"}
-     */
     @GetMapping("MigraineEvents")
     public ResponseEntity<?> getMigraineEvents(
             @RequestAttribute("userId") Integer userId,

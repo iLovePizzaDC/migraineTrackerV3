@@ -29,6 +29,7 @@ public class GoogleCalendarClient {
     }
 
     public EventDto insertEvent(String accessToken, EventDto event) {
+
         return webClient.post()
                 .uri(uriBuilder -> uriBuilder
                         .path(endpoint)
@@ -46,7 +47,6 @@ public class GoogleCalendarClient {
     }
 
     public List<EventDto> collectEvents(String maxResults, String accessToken, Instant timeMin, Instant timeMax) {
-
         String response = webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/calendar/v3/calendars/primary/events")

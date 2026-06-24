@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class EventDto {
+
     private String id;
     private String summary;
     private String description;
@@ -19,7 +20,9 @@ public class EventDto {
         return id;
     }
 
-    public void setId(String id) { this.id = id; }
+    public void setId(String id) {
+        this.id = id;
+    }
 
     public String getSummary() {
         return summary;
@@ -45,25 +48,33 @@ public class EventDto {
         this.eventType = eventType;
     }
 
-    public String getVisibility() { return visibility; }
+    public String getVisibility() {
+        return visibility;
+    }
 
     public void setVisibility(String visibility) {
         this.visibility = visibility;
     }
 
-    public String getColorId() { return colorId; }
+    public String getColorId() {
+        return colorId;
+    }
 
     public void setColorId(String colorId) {
         this.colorId = colorId;
     }
 
-    public String getTransparency() { return transparency; }
+    public String getTransparency() {
+        return transparency;
+    }
 
     public void setTransparency(String transparency) {
         this.transparency = transparency;
     }
 
-    public RemindersDto getReminders() { return reminders; }
+    public RemindersDto getReminders() {
+        return reminders;
+    }
 
     public void setReminders(RemindersDto reminders) {
         this.reminders = reminders;
@@ -82,6 +93,6 @@ public class EventDto {
     }
 
     public void setEnd(DateDto end) {
-            this.end = end;
-        }
+        this.end = end;
+    }
 }

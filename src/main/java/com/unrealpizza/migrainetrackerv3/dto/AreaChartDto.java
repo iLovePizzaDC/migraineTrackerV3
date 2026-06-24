@@ -6,6 +6,7 @@ import java.util.List;
 
 // TODO add interface for possibly more charts
 public class AreaChartDto {
+
     private ChartType type;
     private List<Integer> dataPoints;
     private List<String> labels;

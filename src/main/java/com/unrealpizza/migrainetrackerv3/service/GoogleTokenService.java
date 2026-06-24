@@ -1,6 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
-import com.unrealpizza.migrainetrackerv3.dao.impl.GoogleTokenCollector;
+import com.unrealpizza.migrainetrackerv3.dao.GoogleTokenCollector;
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenDto;
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenResponseDto;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,6 +12,7 @@ import org.springframework.web.client.RestTemplate;
 
 @Service
 public class GoogleTokenService {
+
     private final GoogleTokenCollector googleTokenCollector;
     private final RestTemplate restTemplate = new RestTemplate();
 

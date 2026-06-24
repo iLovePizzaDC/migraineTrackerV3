@@ -25,6 +25,7 @@ public class SessionAuthInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull Object handler) {
         if (HttpMethod.OPTIONS.matches(request.getMethod())) {
+
             return true;
         }
 
@@ -32,27 +33,32 @@ public class SessionAuthInterceptor implements HandlerInterceptor {
 
         if (sessionId == null) {
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
+
             return false;
         }
 
         Integer userId = sessionService.getUserId(sessionId);
         if (userId == null) {
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
+
             return false;
         }
 
         request.setAttribute(USER_ID_ATTRIBUTE, userId);
+
         return true;
     }
 
     private String extractSessionCookie(HttpServletRequest request) {
         Cookie[] cookies = request.getCookies();
         if (cookies == null) {
+
             return null;
         }
 
         for (Cookie cookie : cookies) {
             if (SESSION_COOKIE_NAME.equals(cookie.getName())) {
+
                 return cookie.getValue();
             }
         }
