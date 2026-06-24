@@ -36,8 +36,11 @@ public class UserCollector {
 
         try {
             DbUserDto user = jdbcTemplate.queryForObject(sql, USER_ROW_MAPPER, userId);
+            Optional<DbUserDto> foundUser = Optional.ofNullable(user);
 
-            return Optional.ofNullable(user);
+            LOGGER.log(Level.INFO, "User found for user_id: {0}", userId);
+
+            return foundUser;
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "No user found for user_id: {0}", userId);
 
@@ -50,8 +53,11 @@ public class UserCollector {
 
         try {
             Integer userId = jdbcTemplate.queryForObject(sql, Integer.class, googleUserId);
+            Optional<Integer> foundUser = Optional.ofNullable(userId);
 
-            return Optional.ofNullable(userId);
+            LOGGER.log(Level.INFO, "User ID found for google_user_id: {0}", googleUserId);
+
+            return foundUser;
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "No user ID found for google_user_id: {0}", googleUserId);
 

@@ -23,13 +23,13 @@ public class UserMedicineConnector {
         String sql = "INSERT INTO user_medicines (user_id, medicine_id) VALUES (?, ?) " +
                 "ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), medicine_id = VALUES(medicine_id)";
         jdbcTemplate.update(sql, userId, medicineId);
-        LOGGER.log(Level.INFO, "Updated medicine {0} for user {1}", new Object[]{medicineId, userId});
+        LOGGER.log(Level.INFO, "Updated medicine (ID: {0}) for user {1}", new Object[]{medicineId, userId});
     }
 
     public void deleteUserMedicine(int medicineId, Integer userId) {
         String sql = "DELETE FROM user_medicines WHERE user_id = ? AND medicine_id = ?";
         jdbcTemplate.update(sql, userId, medicineId);
-        LOGGER.log(Level.INFO, "Deleted medicine {0} for user {1}", new Object[]{medicineId, userId});
+        LOGGER.log(Level.INFO, "Deleted medicine (ID: {0}) for user {1}", new Object[]{medicineId, userId});
     }
 
     public List<MedicineDto> collectUserMedicines(Integer userId) {
