@@ -1,16 +1,15 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
-import org.springframework.stereotype.Service;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
-import java.lang.reflect.Type;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@Service
 public class MedicineCountService {
+    private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
+
     private final List<EventDto> events;
     private final String filter;
 
@@ -57,22 +56,27 @@ public class MedicineCountService {
             return;
         }
 
-        Gson gson = new Gson();
-        Type outerMapType = new TypeToken<Map<String, Object>>() {}.getType();
-        Map<String, Object> filters = gson.fromJson(filter, outerMapType);
+        try {
+            Map<String, Object> filters = JSON_MAPPER.readValue(filter, new TypeReference<>() {
+            });
 
-        if (filters.containsKey("effectiveness")) {
-            String effectivenessString = filters.get("effectiveness").toString();
-            Type nestedMapType = new TypeToken<Map<String, String>>() {}.getType();
-            effectivenessFilterMap = gson.fromJson(effectivenessString, nestedMapType);
-        }
+            if (filters.containsKey("effectiveness")) {
+                effectivenessFilterMap = JSON_MAPPER.convertValue(
+                        filters.get("effectiveness"),
+                        new TypeReference<Map<String, String>>() {
+                        }
+                );
+            }
 
-        if (filters.containsKey("medicines")) {
-            String medicinesString = filters.get("medicines").toString();
-            medicineFilterSet = Arrays.stream(medicinesString.split(","))
-                    .map(String::trim)
-                    .filter(s -> !s.isEmpty())
-                    .collect(Collectors.toSet());
+            if (filters.containsKey("medicines")) {
+                String medicinesString = filters.get("medicines").toString();
+                medicineFilterSet = Arrays.stream(medicinesString.split(","))
+                        .map(String::trim)
+                        .filter(s -> !s.isEmpty())
+                        .collect(Collectors.toSet());
+            }
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Invalid filter JSON: " + filter, e);
         }
     }
 }

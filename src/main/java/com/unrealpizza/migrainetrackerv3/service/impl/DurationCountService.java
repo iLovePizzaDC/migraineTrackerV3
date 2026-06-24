@@ -1,12 +1,10 @@
 package com.unrealpizza.migrainetrackerv3.service.impl;
 
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
-import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-@Service
 public class DurationCountService {
     private final List<EventDto> events;
 

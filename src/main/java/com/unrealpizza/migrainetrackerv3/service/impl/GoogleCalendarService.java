@@ -11,18 +11,20 @@ import java.util.List;
 
 @Service
 public class GoogleCalendarService {
+    private final GoogleTokenService googleTokenService;
+    private final GoogleCalendarClient googleCalendarClient;
+    private final EventFactory eventFactory;
+
     @Value("${google.calendar.max-results.value}")
     private String googleCalendarMaxResults;
 
-    private final GoogleTokenService googleTokenService;
-    private final GoogleCalendarClient googleCalendarClient;
-
-    public GoogleCalendarService(GoogleTokenService googleTokenService, GoogleCalendarClient googleCalendarClient) {
+    public GoogleCalendarService(GoogleTokenService googleTokenService, GoogleCalendarClient googleCalendarClient, EventFactory eventFactory) {
         this.googleTokenService = googleTokenService;
         this.googleCalendarClient = googleCalendarClient;
+        this.eventFactory = eventFactory;
     }
 
-    public List<EventDto> collectEvents(Integer userId, Instant timeMin, Instant timeMax){
+    public List<EventDto> collectEvents(Integer userId, Instant timeMin, Instant timeMax) {
         String accessToken = googleTokenService.getValidAccessToken(userId);
 
         return googleCalendarClient.collectEvents(googleCalendarMaxResults, accessToken, timeMin, timeMax);
@@ -30,7 +32,7 @@ public class GoogleCalendarService {
 
     public EventDto insertEvent(Integer userId, MigraineEventRequestDto migraineEventRequest, String date) {
         String accessToken = googleTokenService.getValidAccessToken(userId);
-        EventEditorService eventEditorService = new EventEditorService(migraineEventRequest, date);
+        EventEditorService eventEditorService = new EventEditorService(migraineEventRequest, date, eventFactory);
         EventDto event = eventEditorService.generateInsertEvent();
 
         return googleCalendarClient.insertEvent(accessToken, event);

@@ -61,13 +61,14 @@ public class MedicineConnector {
                     m.setName(rs.getString("name"));
                     m.setAbbreviation(rs.getString("abbreviation"));
                     m.setType(rs.getString("type"));
-                    m.setMedicineId(rs.getInt("medicine_id"));
                     return m;
                 }, abbreviation);
 
-        if (medicines.isEmpty()) return 0;
+        if (medicines.isEmpty()) {
+            return 0;
+        }
 
-        MedicineDto existing = medicines.get(0);
+        MedicineDto existing = medicines.getFirst();
 
         if (!existing.getName().equals(name)) {
             LOGGER.warning("Abbreviation exists but with a different name. Returning 0.");
@@ -85,7 +86,7 @@ public class MedicineConnector {
     public Integer getMedicineIdByAbbreviation(String abbreviation) {
         String sql = "SELECT medicine_id FROM medicines WHERE abbreviation = ?";
         List<Integer> ids = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getInt("medicine_id"), abbreviation);
-        return ids.isEmpty() ? null : ids.get(0);
+        return ids.isEmpty() ? null : ids.getFirst();
     }
 
     public MedicineDto getMedicine(String abbreviation) {
@@ -99,7 +100,7 @@ public class MedicineConnector {
             return m;
         }, abbreviation);
 
-        return medicines.isEmpty() ? new MedicineDto() : medicines.get(0);
+        return medicines.isEmpty() ? new MedicineDto() : medicines.getFirst();
     }
 
     public void deleteMedicine(int medicineId) {

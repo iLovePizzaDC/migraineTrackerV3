@@ -13,7 +13,6 @@ import java.util.Optional;
 
 @Service
 public class AuthUserService {
-
     private final UserCollector userCollector;
     private final UserInserter userInserter;
     private final GoogleTokenCollector googleTokenCollector;
@@ -36,7 +35,7 @@ public class AuthUserService {
             String firstName = (String) googleProfile.get("given_name");
             String lastName = (String) googleProfile.get("family_name");
 
-            int newUserId = userInserter.upsertUser(null, googleUserId, email, lastName, firstName);
+            int newUserId = userInserter.insertNewUser(googleUserId, email, lastName, firstName);
             user = userCollector.getUser(newUserId).orElseThrow();
         }
 

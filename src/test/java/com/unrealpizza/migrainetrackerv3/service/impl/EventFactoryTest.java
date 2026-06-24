@@ -5,11 +5,15 @@ import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.dto.MigraineEventRequestDto;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.ArrayList;
 import java.util.List;
 
 class EventFactoryTest {
+
+    private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     @Test
     void createEvent() {
@@ -32,10 +36,22 @@ class EventFactoryTest {
         request.setAccessToken("[ACCESS_TOKEN]");
 
         // when
-        EventFactory eventFactory = new EventFactory();
+        EventFactory eventFactory = new EventFactory(jsonMapper);
         EventDto event = eventFactory.createEvent(date, request);
 
-        // then
-        Assertions.assertEquals("{\"duration\":[{\"start\":\"10\",\"end\":\"17\"}],\"intensity\":\"high\",\"symptoms\":[\"noi\",\"lig\",\"vis\"],\"medicine\":\"at,st\",\"effectiveness\":\"no,yes\",\"accessToken\":\"[ACCESS_TOKEN]\"}", event.getDescription());
+        JsonNode actual = jsonMapper.readTree(event.getDescription());
+
+        JsonNode expected = jsonMapper.readTree("""
+                {
+                  "duration": [{"start": "10", "end": "17"}],
+                  "intensity": "high",
+                  "symptoms": ["noi", "lig", "vis"],
+                  "medicine": "at,st",
+                  "effectiveness": "no,yes",
+                  "accessToken": "[ACCESS_TOKEN]"
+                }
+                """);
+
+        Assertions.assertEquals(expected, actual);
     }
 }
