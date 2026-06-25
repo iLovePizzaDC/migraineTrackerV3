@@ -58,33 +58,15 @@ public class MedicineConnector {
         return medicineId;
     }
 
-    public Integer getMedicineIdIfExists(String name, String abbreviation, String type) {
-        String sql = "SELECT medicine_id, name, abbreviation, type FROM medicines WHERE abbreviation = ?";
+    public Integer getMedicineIdIfExistsAndMatches(String name, String abbreviation, String type) {
+        MedicineDto existing = getMedicine(abbreviation);
 
-        List<MedicineDto> medicines = jdbcTemplate.query(sql,
-                (rs, rowNum) -> {
-                    MedicineDto m = new MedicineDto();
-                    m.setMedicineId(rs.getInt("medicine_id"));
-                    m.setName(rs.getString("name"));
-                    m.setAbbreviation(rs.getString("abbreviation"));
-                    m.setType(rs.getString("type"));
-                    return m;
-                }, abbreviation);
-
-        if (medicines.isEmpty()) {
+        if (existing == null || existing.getMedicineId() == 0) {
             return 0;
         }
 
-        MedicineDto existing = medicines.getFirst();
-
-        if (!existing.getName().equals(name)) {
-            LOGGER.warning("Abbreviation exists but with a different name. Returning 0.");
-            return 0;
-        }
-
-        if (!existing.getType().equals(type)) {
-            LOGGER.warning("Abbreviation exists but with a different type. Conflict detected.");
-            return null;
+        if (!existing.getName().equals(name) || !existing.getType().equals(type)) {
+            return -1;
         }
 
         return existing.getMedicineId();
@@ -114,12 +96,13 @@ public class MedicineConnector {
             return m;
         }, abbreviation);
 
-        MedicineDto foundMedicine = medicines.isEmpty() ? new MedicineDto() : medicines.getFirst();
         if (medicines.isEmpty()) {
             LOGGER.log(Level.INFO, "No medicine found for abbreviation '{0}'", abbreviation);
+            
+            return null;
         }
 
-        return foundMedicine;
+        return medicines.getFirst();
     }
 
     public void deleteMedicine(int medicineId) {
