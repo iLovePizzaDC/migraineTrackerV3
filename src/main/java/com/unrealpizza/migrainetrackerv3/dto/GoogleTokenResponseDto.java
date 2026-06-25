@@ -1,41 +1,36 @@
 package com.unrealpizza.migrainetrackerv3.dto;
 
-import java.util.Map;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
-// TODO convert to jackson dto?
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class GoogleTokenResponseDto {
 
-    private final String access_token;
-    private final String refresh_token;
-    private final long expires_in;
+    @JsonProperty("access_token")
+    private String accessToken;
 
-    private GoogleTokenResponseDto(String access_token, String refresh_token, long expires_in) {
-        this.access_token = access_token;
-        this.refresh_token = refresh_token;
-        this.expires_in = expires_in;
+    @JsonProperty("refresh_token")
+    private String refreshToken;
+
+    @JsonProperty("expires_in")
+    private long expiresIn;
+
+    public GoogleTokenResponseDto() {
     }
 
-    public static GoogleTokenResponseDto fromMap(Map<String, Object> body) {
-        String accessToken = (String) body.get("access_token");
-        String refreshToken = (String) body.get("refresh_token");
-        long expiresIn = ((Number) body.getOrDefault("expires_in", 3600)).longValue();
-
-        return new GoogleTokenResponseDto(accessToken, refreshToken, expiresIn);
+    public String getAccessToken() {
+        return accessToken;
     }
 
-    public String getAccess_token() {
-        return access_token;
+    public String getRefreshToken() {
+        return refreshToken;
     }
 
-    public String getRefresh_token() {
-        return refresh_token;
+    public long getExpiresIn() {
+        return expiresIn;
     }
 
     public boolean hasRefreshToken() {
-        return refresh_token != null && !refresh_token.isBlank();
-    }
-
-    public long getExpires_in() {
-        return expires_in;
+        return refreshToken != null && !refreshToken.isBlank();
     }
 }

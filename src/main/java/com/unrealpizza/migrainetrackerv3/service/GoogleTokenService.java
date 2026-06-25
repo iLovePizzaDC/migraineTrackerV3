@@ -51,26 +51,33 @@ public class GoogleTokenService {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
-        ResponseEntity<GoogleTokenResponseDto> response = restTemplate.exchange(
-                "https://oauth2.googleapis.com/token",
-                HttpMethod.POST,
-                new HttpEntity<>(params, headers),
-                GoogleTokenResponseDto.class
-        );
+        ResponseEntity<GoogleTokenResponseDto> response =
+                restTemplate.exchange(
+                        "https://oauth2.googleapis.com/token",
+                        HttpMethod.POST,
+                        new HttpEntity<>(params, headers),
+                        GoogleTokenResponseDto.class
+                );
 
         GoogleTokenResponseDto body = response.getBody();
 
         if (body == null) {
-            throw new IllegalStateException("Google token endpoint returned empty response");
+            throw new IllegalStateException(
+                    "Google token endpoint returned empty response"
+            );
         }
 
-        if (body.getAccess_token() == null || body.getExpires_in() <= 0) {
-            throw new IllegalStateException("Google token endpoint returned invalid response");
+        if (body.getAccessToken() == null || body.getExpiresIn() <= 0) {
+            throw new IllegalStateException(
+                    "Google token endpoint returned invalid response"
+            );
         }
 
-        token.setAccessToken(body.getAccess_token());
+        token.setAccessToken(body.getAccessToken());
+
         token.setExpiresAt(
-                System.currentTimeMillis() + body.getExpires_in() * 1000
+                System.currentTimeMillis()
+                        + body.getExpiresIn() * 1000
         );
     }
 }
