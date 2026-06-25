@@ -3,11 +3,13 @@ package com.unrealpizza.migrainetrackerv3.service;
 import com.unrealpizza.migrainetrackerv3.dao.GoogleTokenCollector;
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenDto;
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenResponseDto;
+import com.unrealpizza.migrainetrackerv3.exception.GoogleTokenExpiredException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 @Service
@@ -51,33 +53,37 @@ public class GoogleTokenService {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
-        ResponseEntity<GoogleTokenResponseDto> response =
-                restTemplate.exchange(
-                        "https://oauth2.googleapis.com/token",
-                        HttpMethod.POST,
-                        new HttpEntity<>(params, headers),
-                        GoogleTokenResponseDto.class
-                );
+        try {
+            ResponseEntity<GoogleTokenResponseDto> response =
+                    restTemplate.exchange(
+                            "https://oauth2.googleapis.com/token",
+                            HttpMethod.POST,
+                            new HttpEntity<>(params, headers),
+                            GoogleTokenResponseDto.class
+                    );
 
-        GoogleTokenResponseDto body = response.getBody();
+            GoogleTokenResponseDto body = response.getBody();
 
-        if (body == null) {
-            throw new IllegalStateException(
-                    "Google token endpoint returned empty response"
-            );
+            if (body == null) {
+
+                throw new IllegalStateException("Google token endpoint returned empty response");
+            }
+
+            if (body.getAccessToken() == null || body.getExpiresIn() <= 0) {
+
+                throw new IllegalStateException("Google token endpoint returned invalid response");
+            }
+
+            token.setAccessToken(body.getAccessToken());
+            token.setExpiresAt(System.currentTimeMillis() + body.getExpiresIn() * 1000);
+        } catch (HttpClientErrorException.BadRequest e) {
+
+            if (e.getResponseBodyAsString().contains("invalid_grant")) {
+
+                throw new GoogleTokenExpiredException("Google refresh token expired or revoked");
+            }
+
+            throw e;
         }
-
-        if (body.getAccessToken() == null || body.getExpiresIn() <= 0) {
-            throw new IllegalStateException(
-                    "Google token endpoint returned invalid response"
-            );
-        }
-
-        token.setAccessToken(body.getAccessToken());
-
-        token.setExpiresAt(
-                System.currentTimeMillis()
-                        + body.getExpiresIn() * 1000
-        );
     }
 }
