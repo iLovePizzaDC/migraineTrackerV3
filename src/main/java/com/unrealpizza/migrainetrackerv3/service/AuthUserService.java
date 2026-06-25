@@ -55,22 +55,22 @@ public class AuthUserService {
     public void saveInitialTokens(int userId, GoogleTokenResponseDto tokenResponse) {
         GoogleTokenDto token = new GoogleTokenDto();
         token.setUserId(userId);
-        token.setAccessToken(tokenResponse.getAccess_token());
+        token.setAccessToken(tokenResponse.getAccessToken());
 
         if (tokenResponse.hasRefreshToken()) {
-            token.setRefreshToken(tokenResponse.getRefresh_token());
+            token.setRefreshToken(tokenResponse.getRefreshToken());
         }
 
-        token.setExpiresAt(System.currentTimeMillis() + tokenResponse.getExpires_in() * 1000);
+        token.setExpiresAt(System.currentTimeMillis() + tokenResponse.getExpiresIn() * 1000);
         googleTokenCollector.save(token);
     }
 
     public void saveRefreshedToken(int userId, String refreshTokenUsed, GoogleTokenResponseDto tokenResponse) {
         GoogleTokenDto token = new GoogleTokenDto();
         token.setUserId(userId);
-        token.setAccessToken(tokenResponse.getAccess_token());
+        token.setAccessToken(tokenResponse.getAccessToken());
         token.setRefreshToken(refreshTokenUsed);
-        token.setExpiresAt(System.currentTimeMillis() + tokenResponse.getExpires_in() * 1000);
+        token.setExpiresAt(System.currentTimeMillis() + tokenResponse.getExpiresIn() * 1000);
         googleTokenCollector.save(token);
     }
 }
