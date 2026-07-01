@@ -1,13 +1,14 @@
 package com.unrealpizza.migrainetrackerv3.client;
 
-import com.google.gson.*;
-import com.unrealpizza.migrainetrackerv3.model.impl.EventVo;
+import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -17,15 +18,18 @@ import java.util.List;
 public class GoogleCalendarClient {
 
     private final WebClient webClient;
+    private final JsonMapper jsonMapper;
 
     @Value("${google.calendar.endpoint.events}")
     private String endpoint;
 
-    public GoogleCalendarClient(WebClient webClient) {
+    public GoogleCalendarClient(WebClient webClient, JsonMapper jsonMapper) {
         this.webClient = webClient;
+        this.jsonMapper = jsonMapper;
     }
 
-    public EventVo insertEvent(String accessToken, EventVo event) {
+    public EventDto insertEvent(String accessToken, EventDto event) {
+
         return webClient.post()
                 .uri(uriBuilder -> uriBuilder
                         .path(endpoint)
@@ -38,12 +42,11 @@ public class GoogleCalendarClient {
                 .onStatus(HttpStatusCode::isError,
                         resp -> resp.bodyToMono(String.class)
                                 .map(body -> new RuntimeException("Google Calendar insert failed: " + body)))
-                .bodyToMono(EventVo.class)
+                .bodyToMono(EventDto.class)
                 .block();
     }
 
-    public List<EventVo> collectEvents(String maxResults, String accessToken, Instant timeMin, Instant timeMax) {
-
+    public List<EventDto> collectEvents(String maxResults, String accessToken, Instant timeMin, Instant timeMax) {
         String response = webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/calendar/v3/calendars/primary/events")
@@ -86,17 +89,21 @@ public class GoogleCalendarClient {
                 .block();
     }
 
-    private List<EventVo> parseEvents(String json) {
-        JsonObject eventsObject = JsonParser.parseString(json).getAsJsonObject();
-        JsonArray eventItems = eventsObject.getAsJsonArray("items");
+    private List<EventDto> parseEvents(String json) {
+        try {
+            JsonNode eventsNode = jsonMapper.readTree(json);
+            JsonNode itemsNode = eventsNode.get("items");
 
-        List<EventVo> result = new ArrayList<>();
-        Gson gson = new Gson();
+            List<EventDto> result = new ArrayList<>();
+            if (itemsNode != null) {
+                for (JsonNode item : itemsNode) {
+                    result.add(jsonMapper.treeToValue(item, EventDto.class));
+                }
+            }
 
-        for (JsonElement element : eventItems) {
-            result.add(gson.fromJson(element, EventVo.class));
+            return result;
+        } catch (Exception e) {
+            throw new RuntimeException("Could not parse Google Calendar events response", e);
         }
-
-        return result;
     }
 }
