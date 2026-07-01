@@ -1,19 +1,16 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.dao.impl.GoogleTokenCollector;
-import com.unrealpizza.migrainetrackerv3.dao.impl.UserCollector;
-import com.unrealpizza.migrainetrackerv3.dao.impl.UserInserter;
-import com.unrealpizza.migrainetrackerv3.model.impl.DbUserVo;
-import com.unrealpizza.migrainetrackerv3.model.impl.GoogleTokenVo;
-import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
+import com.unrealpizza.migrainetrackerv3.dto.DbUserDto;
+import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenResponseDto;
+import com.unrealpizza.migrainetrackerv3.service.AuthCookieService;
+import com.unrealpizza.migrainetrackerv3.service.AuthUserService;
+import com.unrealpizza.migrainetrackerv3.service.GoogleOAuthService;
+import com.unrealpizza.migrainetrackerv3.service.SessionService;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.*;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.beans.factory.annotation.Value;
 
 import java.util.Map;
 import java.util.Optional;
@@ -24,50 +21,33 @@ import java.util.logging.Logger;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+
     private static final Logger LOGGER = Logger.getLogger(AuthController.class.getName());
 
-    @Value("${spring.profiles.active:dev}")
-    private String activeProfile;
-
-    @Value("${google.client.id}")
-    private String clientId;
-
-    @Value("${google.client.secret}")
-    private String clientSecret;
-
-    @Value("${google.redirect.uri.dev}")
-    private String redirectUriDev;
-
-    @Value("${google.redirect.uri.prod}")
-    private String redirectUriProd;
-
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final GoogleOAuthService googleOAuthService;
+    private final AuthUserService authUserService;
+    private final AuthCookieService authCookieService;
     private final SessionService sessionService;
-    private final UserCollector userCollector;
-    private final UserInserter userInserter;
-    private final GoogleTokenCollector googleTokenCollector;
 
-    public AuthController(SessionService sessionService, UserCollector userCollector, UserInserter userInserter, GoogleTokenCollector googleTokenCollector) {
+    public AuthController(GoogleOAuthService googleOAuthService,
+                          AuthUserService authUserService,
+                          AuthCookieService authCookieService,
+                          SessionService sessionService) {
+        this.googleOAuthService = googleOAuthService;
+        this.authUserService = authUserService;
+        this.authCookieService = authCookieService;
         this.sessionService = sessionService;
-        this.userCollector = userCollector;
-        this.userInserter = userInserter;
-        this.googleTokenCollector = googleTokenCollector;
     }
 
-    private String getRedirectUri() {
-        return "prod".equalsIgnoreCase(activeProfile)
-                ? redirectUriProd
-                : redirectUriDev;
-    }
+    private Map<String, Object> mapUser(DbUserDto user) {
 
-    private Map<String, Object> mapUser(DbUserVo user) {
         return Map.of(
                 "user", Map.of(
-                        "id", user.getId(),
-                        "email", user.getEmail(),
-                        "family_name", user.getLastName(),
-                        "given_name", user.getFirstName(),
-                        "name", user.getFirstName() + " " + user.getLastName()
+                        "id", user.id(),
+                        "email", user.email(),
+                        "family_name", user.lastName(),
+                        "given_name", user.firstName(),
+                        "name", user.firstName() + " " + user.lastName()
                 )
         );
     }
@@ -82,107 +62,39 @@ public class AuthController {
             return ResponseEntity.badRequest().build();
         }
 
-        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-        params.add("code", code);
-        params.add("client_id", clientId);
-        params.add("client_secret", clientSecret);
-        params.add("redirect_uri", getRedirectUri());
-        params.add("grant_type", "authorization_code");
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-
-        ResponseEntity<Map<String, Object>> tokenResponseEntity = restTemplate.exchange(
-                "https://oauth2.googleapis.com/token",
-                HttpMethod.POST,
-                new HttpEntity<>(params, headers),
-                new ParameterizedTypeReference<>() {}
-        );
-
-        Map<String, Object> tokenResponse = tokenResponseEntity.getBody();
-        if (tokenResponse == null) {
+        GoogleTokenResponseDto tokenResponse = googleOAuthService.exchangeCodeForTokens(code);
+        if (tokenResponse == null || tokenResponse.getAccessToken() == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String accessToken = (String) tokenResponse.get("access_token");
-        String refreshToken = (String) tokenResponse.get("refresh_token");
-        long expiresIn = ((Number) tokenResponse.get("expires_in")).longValue();
-
-        HttpHeaders userHeaders = new HttpHeaders();
-        userHeaders.setBearerAuth(accessToken);
-
-        ResponseEntity<Map<String, Object>> userInfoResponse = restTemplate.exchange(
-                "https://www.googleapis.com/oauth2/v2/userinfo",
-                HttpMethod.GET,
-                new HttpEntity<>(userHeaders),
-                new ParameterizedTypeReference<>() {}
-        );
-
-        Map<String, Object> user = userInfoResponse.getBody();
-        if (user == null) {
+        Map<String, Object> googleProfile = googleOAuthService.fetchUserInfo(tokenResponse.getAccessToken());
+        if (googleProfile == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        String googleUserId = (String) user.get("id");
-        Optional<Integer> userId = userCollector.getUserIdByGoogleUserId(googleUserId);
-
-        DbUserVo dbUser;
-        if (userId.isPresent()) {
-            dbUser = userCollector.getUser(userId.get()).orElseThrow();
-        } else {
-            String email = (String) user.get("email");
-            String firstName = (String) user.get("given_name");
-            String lastName = (String) user.get("family_name");
-
-            int newUserId = userInserter.upsertUser(null, googleUserId, email, lastName, firstName);
-            dbUser = userCollector.getUser(newUserId).orElseThrow();
-        }
-
-        userInserter.updateUserLastLoginDate(dbUser.getId());
-
-        GoogleTokenVo token = new GoogleTokenVo();
-        token.setUserId(dbUser.getId());
-        token.setAccessToken(accessToken);
-
-        if (refreshToken != null) {
-            token.setRefreshToken(refreshToken);
-        }
-
-        token.setExpiresAt(System.currentTimeMillis() + expiresIn * 1000);
-        googleTokenCollector.save(token);
+        DbUserDto user = authUserService.findOrCreateUser(googleProfile);
+        authUserService.saveInitialTokens(user.id(), tokenResponse);
 
         String sessionId = UUID.randomUUID().toString();
-        sessionService.store(sessionId, dbUser.getId());
+        sessionService.store(sessionId, user.id());
 
-        ResponseCookie sessionCookie = ResponseCookie.from("MT_session", sessionId)
-                .httpOnly(true)
-                .secure(true)
-                .sameSite("Lax")
-                .path("/")
-                .maxAge(60L * 60L * 24L * 30L)
-                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, authCookieService.buildSessionCookie(sessionId).toString());
 
-        ResponseCookie refreshTokenCookie = ResponseCookie.from("refreshToken", refreshToken)
-                .httpOnly(true)
-                .secure(true)
-                .sameSite("Lax")
-                .path("/")
-                .maxAge(60L * 60L * 24L * 365L)
-                .build();
-
-        response.addHeader(HttpHeaders.SET_COOKIE, sessionCookie.toString());
-        response.addHeader(HttpHeaders.SET_COOKIE, refreshTokenCookie.toString());
+        if (tokenResponse.hasRefreshToken()) {
+            response.addHeader(HttpHeaders.SET_COOKIE,
+                    authCookieService.buildRefreshTokenCookie(tokenResponse.getRefreshToken()).toString());
+        }
 
         return ResponseEntity.ok(Map.of(
-            "user", Map.of(
-                        "id", dbUser.getId(),
-                        "email", dbUser.getEmail(),
-                        "family_name", dbUser.getLastName(),
-                        "given_name", dbUser.getFirstName(),
-                        "name", dbUser.getFirstName() + " " + dbUser.getLastName()
+                "user", Map.of(
+                        "id", user.id(),
+                        "email", user.email(),
+                        "family_name", user.lastName(),
+                        "given_name", user.firstName(),
+                        "name", user.firstName() + " " + user.lastName()
                 ),
-                "accessToken", accessToken,
-                "expiresIn", expiresIn
+                "accessToken", tokenResponse.getAccessToken(),
+                "expiresIn", tokenResponse.getExpiresIn()
         ));
     }
 
@@ -195,14 +107,14 @@ public class AuthController {
         }
 
         Integer userId = sessionService.getUserId(sessionId);
-
         if (userId == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        userInserter.updateUserLastLoginDate(userId);
+        authUserService.touchLastLogin(userId);
 
-        Optional<DbUserVo> user = userCollector.getUser(userId);
+        Optional<DbUserDto> user = authUserService.findById(userId);
+
         return user
                 .map(this::mapUser)
                 .map(ResponseEntity::ok)
@@ -228,46 +140,23 @@ public class AuthController {
         }
 
         try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-
-            MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-            params.add("client_id", clientId);
-            params.add("client_secret", clientSecret);
-            params.add("refresh_token", refreshToken);
-            params.add("grant_type", "refresh_token");
-
-            ResponseEntity<Map<String, Object>> tokenResponse = restTemplate.exchange(
-                    "https://oauth2.googleapis.com/token",
-                    HttpMethod.POST,
-                    new HttpEntity<>(params, headers),
-                    new ParameterizedTypeReference<>() {}
-            );
-
-            Map<String, Object> response = tokenResponse.getBody();
-            if (response == null || !response.containsKey("access_token")) {
+            GoogleTokenResponseDto tokenResponse = googleOAuthService.refreshAccessToken(refreshToken);
+            if (tokenResponse == null || tokenResponse.getAccessToken() == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
 
-            String newAccessToken = (String) response.get("access_token");
-            long expiresIn = ((Number) response.getOrDefault("expires_in", 3600L)).longValue();
-
-            GoogleTokenVo token = new GoogleTokenVo();
-            token.setUserId(userId);
-            token.setAccessToken(newAccessToken);
-            token.setRefreshToken(refreshToken);
-            token.setExpiresAt(System.currentTimeMillis() + expiresIn * 1000);
-            googleTokenCollector.save(token);
+            authUserService.saveRefreshedToken(userId, refreshToken, tokenResponse);
 
             LOGGER.log(Level.INFO, "Token refreshed for user: " + userId);
 
             return ResponseEntity.ok(Map.of(
-                    "accessToken", newAccessToken,
-                    "expiresIn", expiresIn
+                    "accessToken", tokenResponse.getAccessToken(),
+                    "expiresIn", tokenResponse.getExpiresIn()
             ));
 
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "Token refresh failed for user: " + userId, e);
+
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
     }
@@ -280,24 +169,8 @@ public class AuthController {
             sessionService.remove(sessionId);
         }
 
-        ResponseCookie deleteSession = ResponseCookie.from("MT_session", "")
-                .path("/")
-                .httpOnly(true)
-                .secure(true)
-                .sameSite("Lax")
-                .maxAge(0)
-                .build();
-
-        ResponseCookie deleteRefreshToken = ResponseCookie.from("refreshToken", "")
-                .path("/")
-                .httpOnly(true)
-                .secure(true)
-                .sameSite("Lax")
-                .maxAge(0)
-                .build();
-
-        response.addHeader(HttpHeaders.SET_COOKIE, deleteSession.toString());
-        response.addHeader(HttpHeaders.SET_COOKIE, deleteRefreshToken.toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, authCookieService.buildExpiredSessionCookie().toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, authCookieService.buildExpiredRefreshTokenCookie().toString());
 
         return ResponseEntity.ok().build();
     }
