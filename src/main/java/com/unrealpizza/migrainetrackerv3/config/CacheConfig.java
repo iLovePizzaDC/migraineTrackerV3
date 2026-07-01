@@ -21,6 +21,7 @@ public class CacheConfig {
                         .expireAfterWrite(2, TimeUnit.MINUTES)
                         .maximumSize(100)
         );
+
         return manager;
     }
 }
