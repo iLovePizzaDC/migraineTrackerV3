@@ -1,8 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.service.impl.GoogleCalendarService;
-import com.unrealpizza.migrainetrackerv3.service.impl.SessionService;
-import org.springframework.http.HttpStatus;
+import com.unrealpizza.migrainetrackerv3.service.GoogleCalendarService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,30 +14,18 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 public class MidasScoreController {
-    private final GoogleCalendarService googleCalendarService;
-    private final SessionService sessionService;
 
-    public MidasScoreController(GoogleCalendarService googleCalendarService, SessionService sessionService) {
+    private final GoogleCalendarService googleCalendarService;
+
+    public MidasScoreController(GoogleCalendarService googleCalendarService) {
         this.googleCalendarService = googleCalendarService;
-        this.sessionService = sessionService;
     }
 
     @GetMapping("MidasScore")
     public ResponseEntity<?> getMedicineAmount(
-            @CookieValue(value = "MT_session", required = false) String sessionId,
+            @RequestAttribute("userId") Integer userId,
             @RequestParam LocalDate end
     ) {
-
-        if (sessionId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
-        Integer userId = sessionService.getUserId(sessionId);
-
-        if (userId == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
         List<String> midasCriterias = new ArrayList<>();
         midasCriterias.add("workMissed");
         midasCriterias.add("workImpaired");
@@ -49,7 +35,7 @@ public class MidasScoreController {
 
         List<Integer> criteriaScores = new ArrayList<>();
 
-        for(String criteria : midasCriterias) {
+        for (String criteria : midasCriterias) {
             LocalDate startDate = end.minusMonths(3).withDayOfMonth(1);
             LocalDate endDate = end.withDayOfMonth(end.lengthOfMonth());
 
