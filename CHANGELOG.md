@@ -1,5 +1,39 @@
 # Changelog
 
+## [1.5.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.4.0...v1.5.0) (2026-07-03)
+
+
+### Features
+
+* add refresh endpoint ([#53](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/53)) ([9d21d42](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/9d21d421788fc724070b027585474d383e034c46))
+* initial release ([0120c4a](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/0120c4a54bffd7929d0d835dc849616ddc749ee3))
+* update github workflows ([#66](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/66)) ([002a5b0](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/002a5b048499a1fade45950131f1b875a22c5bbd))
+* update github workflows ([#66](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/66)) ([c4dcb5d](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/c4dcb5d77ec38515a0ccd55ba58068dd6ef8b861))
+* update readme ([1c3108c](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/1c3108c223a7eec8fe8b61658b4f266daf0b5e39))
+
+
+### Bug Fixes
+
+* add event ([#56](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/56)) ([7ba4f29](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/7ba4f29da7cb0b57926b981dadacda60ee14e75f))
+* add event ([#56](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/56)) ([e85da8d](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/e85da8db48eb8ca19e22c1be4b331b398ad8594d))
+* add missing plusDays ([5a4c81a](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/5a4c81a6903fad783801a06f6e4ec6d606c769dd))
+* auto redirect ([03b5a11](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/03b5a111bd20aae29f1702883139551de70b6f1d))
+* auto redirect ([071f18c](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/071f18c887f24ef84aeffda60eaac4a7ea9cd5e5))
+* enhance event replace filter ([#59](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/59)) ([e267331](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/e26733139faa965a165fef972b2888e254877836))
+* enhance event replace filter ([#59](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/59)) ([b559999](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/b5599995a75b879f48b06c17f231fecaffd482e1))
+* login flow ([4baee3d](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/4baee3d1f515e3f7b6fbec673db5cc9957065666))
+* login flow ([d16dbc1](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/d16dbc104e67482274e8d1170bfed5b40dc2f663))
+* login flow ([#35](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/35)) ([8b3e10f](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/8b3e10fe5fc5702c86e85e643d5b170b243fc40f))
+* make mvnw executable ([d6c5605](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/d6c5605e1f3b82526dffcf53a5ff8650a27e93bc))
+* make mvnw executable ([e87d1e0](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/e87d1e0aa471e13f6f91085c3906a24c35c4609c))
+* pass down missing filter ([ae7b8e0](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/ae7b8e0e1b346712aa009b77242c872ff64c1820))
+* upgrade com.google.api-client:google-api-client from 2.5.1 to 2.7.2 ([a56ee05](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/a56ee052e7390ee15ca599d30d007ba47f13be9b))
+* upgrade com.google.api-client:google-api-client from 2.7.2 to 2.8.1 ([66e7c8c](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/66e7c8ca0db53658ca07698f2d154a7dd7d9a759))
+* upgrade com.google.code.gson:gson from 2.10.1 to 2.12.1 ([0e82b75](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/0e82b758643bc7bf482fcb6fb51589d7d684eb33))
+* upgrade com.google.code.gson:gson from 2.12.1 to 2.13.2 ([d34b5ea](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/d34b5eaef13e039e567d98b7be1f0a78e607b66e))
+* upgrade org.mariadb.jdbc:mariadb-java-client from 3.5.1 to 3.5.3 ([cf5ac61](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/cf5ac61f36f7e825c9083399e4ea0d7de2a54559))
+* upgrade org.mariadb.jdbc:mariadb-java-client from 3.5.3 to 3.5.7 ([5a8490b](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/5a8490bb4785ad2860e59b2ec5fb70b3d472eef5))
+
 ## [1.4.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.3.0...v1.4.0) (2026-07-03)
 
 
