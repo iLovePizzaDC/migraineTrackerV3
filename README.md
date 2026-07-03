@@ -1,6 +1,6 @@
 # MigraineTracker-GUI-v4
 
-MigraineTrackerV3 is a [**Spring Boot**](https://spring.io/projects/spring-boot) project, using **MariaDB** as ORM and [**migrainetracker-gui-v3**](https://github.com/iLovePizzaDC/migrainetracker-gui-v4) as storefront.
+MigraineTrackerV3 is a [**Spring Boot**](https://spring.io/projects/spring-boot) project, using **MariaDB** as database and [**migrainetracker-gui-v3**](https://github.com/iLovePizzaDC/migrainetracker-gui-v4) as storefront.
 
 ---
 
