@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.5.0...v1.6.0) (2026-07-03)
+
+
+### Features
+
+* test workflow ([#95](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/95)) ([8c770a0](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/8c770a0cc217625f3370cf79208f301a3b89a833))
+* test workflow ([#95](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/95)) ([fba2b87](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/fba2b87005a440b3ecd8a571dd36c73859e4a442))
+
 ## [1.5.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.4.0...v1.5.0) (2026-07-03)
 
 
