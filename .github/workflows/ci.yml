@@ -71,12 +71,7 @@ jobs:
 
       - name: Health Check
         id: healthcheck
-        run: |
-          for i in {1..30}; do
-            curl -f http://localhost:8080/actuator/health && exit 0
-            sleep 2
-          done
-          exit 1
+        run: curl --fail --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/actuator/health
 
       - name: Rollback on failure
         if: failure()
