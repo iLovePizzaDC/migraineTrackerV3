@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.3.0...v1.4.0) (2026-07-03)
+
+
+### Features
+
+* update readme ([cad5b0d](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/cad5b0d6fcf39728da193ed6822cf61f250af27e))
+
 ## [1.3.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.2.2...v1.3.0) (2026-06-09)
 
 
