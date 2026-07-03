@@ -22,15 +22,15 @@ DB_URL=jdbc:mariadb://localhost:3306/migrainetracker
 DB_USER=<be-user>
 DB_PASSWORD=<be-pw>
 
-GOOGLE_CLIENT_ID=<https://console.cloud.google.com/auth/clients/1007615124667-0tsheebolqutueoas9o5o20t7eh7ip8t.apps.googleusercontent.com>
-GOOGLE_CLIENT_SECRET=<https://console.cloud.google.com/auth/clients/1007615124667-0tsheebolqutueoas9o5o20t7eh7ip8t.apps.googleusercontent.com>
+GOOGLE_CLIENT_ID=<https://console.cloud.google.com>
+GOOGLE_CLIENT_SECRET=<https://console.cloud.google.com>
 
 GOOGLE_CALENDAR_API_KEY=<https://console.cloud.google.com/apis/api/calendar-json.googleapis.com/credentials>
 ```
 
 The `.env` file is loaded after you add the file as environment variables to the `Run Configuration` in IntelliJ.
 
-## Deploy new version
+## Manually deploy new version
 
 **Change the environment manually in `application.properties` to prod**
 
