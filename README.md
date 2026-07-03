@@ -24,8 +24,6 @@ DB_PASSWORD=<be-pw>
 
 GOOGLE_CLIENT_ID=<your-google-client-id>
 GOOGLE_CLIENT_SECRET=<your-google-client-secret>
-
-GOOGLE_CALENDAR_API_KEY=<your-google-calendar-api-key>
 ```
 
 The `.env` file is loaded after you add it as environment variables to the `Run Configuration` in IntelliJ.
