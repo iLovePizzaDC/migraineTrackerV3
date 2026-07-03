@@ -26,7 +26,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   test:
-    needs: security-secrets
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +45,7 @@ jobs:
       - run: ./mvnw test
 
   build:
-    needs: [test, security-secrets]
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
