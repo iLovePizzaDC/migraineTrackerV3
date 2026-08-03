@@ -13,6 +13,7 @@ public class EventDto {
     private String colorId;
     private String transparency;
     private RemindersDto reminders;
+    private String[] recurrence;
     private DateDto start;
     private DateDto end;
 
@@ -78,6 +79,14 @@ public class EventDto {
 
     public void setReminders(RemindersDto reminders) {
         this.reminders = reminders;
+    }
+
+    public String[] getRecurrence() {
+        return recurrence;
+    }
+
+    public void setRecurrence(String[] recurrence) {
+        this.recurrence = recurrence;
     }
 
     public DateDto getStart() {

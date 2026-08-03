@@ -37,4 +37,18 @@ public class EventFilter {
 
         return filteredEvents;
     }
+
+    public List<EventDto> filterProphylaxisEvents() {
+        List<EventDto> filteredEvents = new ArrayList<>();
+
+        if (events != null) {
+            for (EventDto event : events) {
+                if (event.getSummary() != null && event.getSummary().equals("Prophylaxis")) {
+                    filteredEvents.add(event);
+                }
+            }
+        }
+
+        return filteredEvents;
+    }
 }
