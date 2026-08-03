@@ -74,6 +74,35 @@ public class GoogleCalendarClient {
         return parseEvents(response);
     }
 
+    public List<EventDto> collectRecurringEvents(
+            String maxResults,
+            String accessToken
+    ) {
+        String response = webClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/calendar/v3/calendars/primary/events")
+                        .queryParam("singleEvents", false)
+                        .queryParam("maxResults", maxResults)
+                        .queryParam("fields", "items(id,summary,description,start,end,eventType,recurrence)")
+                        .build())
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .onStatus(
+                        HttpStatusCode::isError,
+                        resp -> resp.bodyToMono(String.class)
+                                .map(body -> new RuntimeException("Google Calendar fetch failed: " + body))
+                )
+                .bodyToMono(String.class)
+                .block();
+
+        if (response == null || response.isBlank()) {
+            return List.of();
+        }
+
+        return parseEvents(response);
+    }
+
     public void deleteEvent(String eventId, String accessToken) {
         webClient.delete()
                 .uri(uriBuilder -> uriBuilder

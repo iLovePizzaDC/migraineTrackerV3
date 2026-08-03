@@ -31,6 +31,12 @@ public class GoogleCalendarService {
         return googleCalendarClient.collectEvents(googleCalendarMaxResults, accessToken, timeMin, timeMax);
     }
 
+    public List<EventDto> collectRecurringEvents(Integer userId) {
+        String accessToken = googleTokenService.getValidAccessToken(userId);
+
+        return googleCalendarClient.collectRecurringEvents(googleCalendarMaxResults, accessToken);
+    }
+
     public EventDto insertEvent(Integer userId, MigraineEventRequestDto migraineEventRequest, String date) {
         String accessToken = googleTokenService.getValidAccessToken(userId);
         EventEditorService eventEditorService = new EventEditorService(migraineEventRequest, date, eventFactory);
