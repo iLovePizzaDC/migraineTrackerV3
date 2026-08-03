@@ -14,18 +14,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.SYNC_PAT }}
 
       - name: Merge master into develop
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          
+
           git fetch origin
-          
+
           git checkout develop
-          git reset --hard origin/develop
-          
+          git pull origin develop
+
           git merge origin/master --no-edit
-          
+
           git push origin develop
