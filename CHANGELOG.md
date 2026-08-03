@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.6.0...v1.7.0) (2026-08-03)
+
+
+### Features
+
+* add prophylaxis endpoint ([#101](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/101)) ([890e5a7](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/890e5a76ba5ce51dc7b1b75dafdd2dae5fb7bbe9))
+
 ## [1.6.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.5.0...v1.6.0) (2026-07-03)
 
 
