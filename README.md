@@ -57,7 +57,7 @@ sudo rm -rf /opt/tomcat/webapps/ROOT
 
 ```bash
 sudo mv /home/nicob/ROOT.war /opt/tomcat/webapps/
-sudo chown github-runner:github-runner /opt/tomcat/webapps/ROOT.war
+sudo chown tomcat:tomcat /opt/tomcat/webapps/ROOT.war
 sudo chmod 640 /opt/tomcat/webapps/ROOT.war
 ```
 
