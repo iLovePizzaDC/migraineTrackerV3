@@ -24,7 +24,7 @@ public class ProdWebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(@NonNull CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOrigins("https://migraine.migrainetracker.de")
+                .allowedOrigins("https://migraine.nicobetz.de")
                 .allowedMethods(
                         "GET",
                         "POST",
