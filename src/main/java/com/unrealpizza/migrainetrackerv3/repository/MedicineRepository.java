@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.dao;
+package com.unrealpizza.migrainetrackerv3.repository;
 
 import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,12 +13,12 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @Repository
-public class MedicineConnector {
+public class MedicineRepository {
 
-    private static final Logger LOGGER = Logger.getLogger(MedicineConnector.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(MedicineRepository.class.getName());
     private final JdbcTemplate jdbcTemplate;
 
-    public MedicineConnector(JdbcTemplate jdbcTemplate) {
+    public MedicineRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 

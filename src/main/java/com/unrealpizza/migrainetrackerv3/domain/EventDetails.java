@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.service;
+package com.unrealpizza.migrainetrackerv3.domain;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 
-public class EventDetailCollector {
+public class EventDetails {
 
     private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 

@@ -1,12 +1,15 @@
 package com.unrealpizza.migrainetrackerv3.client;
 
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
+import com.unrealpizza.migrainetrackerv3.exception.GoogleTokenExpiredException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -39,9 +42,7 @@ public class GoogleCalendarClient {
                 .accept(MediaType.APPLICATION_JSON)
                 .bodyValue(event)
                 .retrieve()
-                .onStatus(HttpStatusCode::isError,
-                        resp -> resp.bodyToMono(String.class)
-                                .map(body -> new RuntimeException("Google Calendar insert failed: " + body)))
+                .onStatus(HttpStatusCode::isError, resp -> calendarError(resp, "insert"))
                 .bodyToMono(EventDto.class)
                 .block();
     }
@@ -59,11 +60,7 @@ public class GoogleCalendarClient {
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
-                .onStatus(
-                        HttpStatusCode::isError,
-                        resp -> resp.bodyToMono(String.class)
-                                .map(body -> new RuntimeException("Google Calendar fetch failed: " + body))
-                )
+                .onStatus(HttpStatusCode::isError, resp -> calendarError(resp, "fetch"))
                 .bodyToMono(String.class)
                 .block();
 
@@ -88,11 +85,7 @@ public class GoogleCalendarClient {
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
-                .onStatus(
-                        HttpStatusCode::isError,
-                        resp -> resp.bodyToMono(String.class)
-                                .map(body -> new RuntimeException("Google Calendar fetch failed: " + body))
-                )
+                .onStatus(HttpStatusCode::isError, resp -> calendarError(resp, "fetch"))
                 .bodyToMono(String.class)
                 .block();
 
@@ -111,11 +104,22 @@ public class GoogleCalendarClient {
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
-                .onStatus(HttpStatusCode::isError,
-                        resp -> resp.bodyToMono(String.class)
-                                .map(body -> new RuntimeException("Google Calendar delete failed: " + body)))
+                .onStatus(HttpStatusCode::isError, resp -> calendarError(resp, "delete"))
                 .toBodilessEntity()
                 .block();
+    }
+
+    private Mono<? extends Throwable> calendarError(ClientResponse response, String action) {
+        return response.bodyToMono(String.class)
+                .defaultIfEmpty("")
+                .map(body -> {
+                    if (response.statusCode().value() == 401) {
+                        return new GoogleTokenExpiredException(
+                                "Google Calendar " + action + " rejected the access token");
+                    }
+
+                    return new RuntimeException("Google Calendar " + action + " failed: " + body);
+                });
     }
 
     private List<EventDto> parseEvents(String json) {

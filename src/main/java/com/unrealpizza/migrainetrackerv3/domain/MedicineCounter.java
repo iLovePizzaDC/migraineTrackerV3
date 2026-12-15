@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.service;
+package com.unrealpizza.migrainetrackerv3.domain;
 
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import tools.jackson.core.type.TypeReference;
@@ -7,7 +7,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class MedicineCountService {
+public class MedicineCounter {
 
     private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
@@ -17,12 +17,12 @@ public class MedicineCountService {
     private Set<String> medicineFilterSet = null;
     private Map<String, String> effectivenessFilterMap = null;
 
-    public MedicineCountService(List<EventDto> events) {
+    public MedicineCounter(List<EventDto> events) {
         this.events = events;
         this.filter = null;
     }
 
-    public MedicineCountService(List<EventDto> events, String filter) {
+    public MedicineCounter(List<EventDto> events, String filter) {
         this.events = events;
         this.filter = filter;
 
@@ -33,8 +33,8 @@ public class MedicineCountService {
         int medicineCount = 0;
 
         for (EventDto event : events) {
-            List<String> eventMedicines = EventDetailCollector.collectMedicinesOfEvent(event.getDescription());
-            List<String> eventEffectiveness = EventDetailCollector.collectEffectivenessOfEvent(event.getDescription());
+            List<String> eventMedicines = EventDetails.collectMedicinesOfEvent(event.getDescription());
+            List<String> eventEffectiveness = EventDetails.collectEffectivenessOfEvent(event.getDescription());
 
             for (int index = 0; index < eventMedicines.size(); index++) {
                 String medicine = eventMedicines.get(index);

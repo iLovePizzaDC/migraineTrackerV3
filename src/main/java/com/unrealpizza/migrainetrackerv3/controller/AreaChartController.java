@@ -1,35 +1,30 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.dto.EventDto;
+import com.unrealpizza.migrainetrackerv3.dto.AreaChartDto;
 import com.unrealpizza.migrainetrackerv3.enums.FetchType;
 import com.unrealpizza.migrainetrackerv3.enums.TimeFrameUnit;
-import com.unrealpizza.migrainetrackerv3.service.AreaChartService;
-import com.unrealpizza.migrainetrackerv3.service.EventFilter;
-import com.unrealpizza.migrainetrackerv3.service.GoogleCalendarService;
+import com.unrealpizza.migrainetrackerv3.service.CalendarEventService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api")
 public class AreaChartController {
 
-    private final GoogleCalendarService googleCalendarService;
-    private final AreaChartService areaChartService;
+    private final CalendarEventService calendarEventService;
 
-    public AreaChartController(GoogleCalendarService googleCalendarService, AreaChartService areaChartService) {
-        this.googleCalendarService = googleCalendarService;
-        this.areaChartService = areaChartService;
+    public AreaChartController(CalendarEventService calendarEventService) {
+        this.calendarEventService = calendarEventService;
     }
 
     @GetMapping("AreaChart")
-    public ResponseEntity<?> getAreaChart(
+    public ResponseEntity<AreaChartDto> getAreaChart(
             @RequestAttribute("userId") Integer userId,
             @RequestParam FetchType type,
             @RequestParam LocalDate end,
@@ -37,34 +32,13 @@ public class AreaChartController {
             @RequestParam TimeFrameUnit timeFrameUnit,
             @RequestParam(required = false) String filter) {
 
-        LocalDate dateMin = switch (timeFrameUnit) {
-            case DAYS -> end.minusDays(timeFrameCount);
-
-            case MONTHS -> end.minusMonths(timeFrameCount)
-                    .withDayOfMonth(1);
-        };
-
-        ZoneId zone = ZoneId.of("Europe/Berlin");
-
-        Instant timeMin = dateMin
-                .atStartOfDay(zone)
-                .toInstant();
-        Instant timeMax = switch (timeFrameUnit) {
-            case DAYS -> end.plusDays(1).atStartOfDay(zone).toInstant();
-
-            case MONTHS -> end.plusMonths(1).withDayOfMonth(1)
-                    .atStartOfDay(zone)
-                    .toInstant();
-        };
-
-        List<EventDto> events = googleCalendarService.collectEvents(userId, timeMin, timeMax);
-
-        EventFilter eventFilter = (filter == null)
-                ? new EventFilter(events)
-                : new EventFilter(events, URLDecoder.decode(filter, StandardCharsets.UTF_8));
-
-        List<EventDto> base = eventFilter.filterMigraineEvents();
-
-        return ResponseEntity.ok(areaChartService.generateAreaChart(base, type, filter, end, timeFrameCount, timeFrameUnit));
+        return ResponseEntity.ok(calendarEventService.areaChart(
+                userId,
+                type,
+                end,
+                timeFrameCount,
+                timeFrameUnit,
+                filter
+        ));
     }
 }

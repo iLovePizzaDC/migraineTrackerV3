@@ -39,8 +39,7 @@ public class GoogleCalendarService {
 
     public EventDto insertEvent(Integer userId, MigraineEventRequestDto migraineEventRequest, String date) {
         String accessToken = googleTokenService.getValidAccessToken(userId);
-        EventEditorService eventEditorService = new EventEditorService(migraineEventRequest, date, eventFactory);
-        EventDto event = eventEditorService.generateInsertEvent();
+        EventDto event = eventFactory.createEvent(date, migraineEventRequest);
 
         return googleCalendarClient.insertEvent(accessToken, event);
     }
@@ -49,15 +48,5 @@ public class GoogleCalendarService {
         String accessToken = googleTokenService.getValidAccessToken(userId);
 
         googleCalendarClient.deleteEvent(eventId, accessToken);
-    }
-
-    public int countMigraineEvents(Integer userId, Instant timeMin, Instant timeMax, String filter) {
-        List<EventDto> events = collectEvents(userId, timeMin, timeMax);
-
-        EventFilter eventFilter = (filter == null)
-                ? new EventFilter(events)
-                : new EventFilter(events, filter);
-
-        return eventFilter.filterMigraineEvents().size();
     }
 }

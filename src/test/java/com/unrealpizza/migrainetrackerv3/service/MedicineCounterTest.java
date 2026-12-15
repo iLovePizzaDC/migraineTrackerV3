@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
+import com.unrealpizza.migrainetrackerv3.domain.MedicineCounter;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.util.EventEditor;
 import org.junit.jupiter.api.Assertions;
@@ -8,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-class MedicineCountServiceTest {
+class MedicineCounterTest {
 
     @Test
     void countMedicine_with_effectiveness() {
@@ -24,7 +25,7 @@ class MedicineCountServiceTest {
         eventList.add(event2.getEvent());
 
         // when
-        MedicineCountService medicineCountService = new MedicineCountService(eventList, "{}");
+        MedicineCounter medicineCountService = new MedicineCounter(eventList, "{}");
         int actual = medicineCountService.countMedicine();
 
         // then
@@ -45,7 +46,7 @@ class MedicineCountServiceTest {
         eventList.add(event2.getEvent());
 
         // when
-        MedicineCountService medicineCountService = new MedicineCountService(eventList, "{\"effectiveness\":{\"zt-smt\":\"yes\",\"at\":\"yes\"}}");
+        MedicineCounter medicineCountService = new MedicineCounter(eventList, "{\"effectiveness\":{\"zt-smt\":\"yes\",\"at\":\"yes\"}}");
         int actual = medicineCountService.countMedicine();
 
         // then
@@ -66,7 +67,7 @@ class MedicineCountServiceTest {
         eventList.add(event2.getEvent());
 
         // when
-        MedicineCountService medicineCountService = new MedicineCountService(eventList, "{\"effectiveness\":{\"zt-smt\":\"no\",\"at\":\"yes\"}}");
+        MedicineCounter medicineCountService = new MedicineCounter(eventList, "{\"effectiveness\":{\"zt-smt\":\"no\",\"at\":\"yes\"}}");
         int actual = medicineCountService.countMedicine();
 
         // then

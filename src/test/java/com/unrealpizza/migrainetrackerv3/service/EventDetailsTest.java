@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
+import com.unrealpizza.migrainetrackerv3.domain.EventDetails;
 import com.unrealpizza.migrainetrackerv3.dto.DurationRequestDto;
 import com.unrealpizza.migrainetrackerv3.util.DescriptionEditor;
 import org.junit.jupiter.api.Assertions;
@@ -8,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-class EventDetailCollectorTest {
+class EventDetailsTest {
 
     @Test
     void collectDurationOfEvent_description_as_string() {
@@ -17,7 +18,7 @@ class EventDetailCollectorTest {
         String description = "MED:\"at\";EFF:\"yes\";INT:\"high\";SYM:\"noi,lig,sme,vis,diz\";PD:\"10h-17h\";";
 
         // when
-        double actual = EventDetailCollector.collectDurationOfEvent(description);
+        double actual = EventDetails.collectDurationOfEvent(description);
 
         // then
         Assertions.assertEquals(7, actual);
@@ -43,7 +44,7 @@ class EventDetailCollectorTest {
         String description = descriptionEditor.getDescription();
 
         // when
-        double actual = EventDetailCollector.collectDurationOfEvent(description);
+        double actual = EventDetails.collectDurationOfEvent(description);
 
         // then
         Assertions.assertEquals(7, actual);
@@ -56,7 +57,7 @@ class EventDetailCollectorTest {
         String description = "MED:\"at\";EFF:\"yes\";INT:\"high\";SYM:\"noi,lig,sme,vis,diz\";PD:\"10h-17h\";";
 
         // when
-        String actual = EventDetailCollector.collectIntensityOfEvent(description);
+        String actual = EventDetails.collectIntensityOfEvent(description);
 
         // then
         Assertions.assertEquals("high", actual);
@@ -82,7 +83,7 @@ class EventDetailCollectorTest {
         String description = descriptionEditor.getDescription();
 
         // when
-        String actual = EventDetailCollector.collectIntensityOfEvent(description);
+        String actual = EventDetails.collectIntensityOfEvent(description);
 
         // then
         Assertions.assertEquals("high", actual);
@@ -98,7 +99,7 @@ class EventDetailCollectorTest {
         expected.add("noi");
 
         // when
-        List<String> actual = EventDetailCollector.collectSymptomsOfEvent(description);
+        List<String> actual = EventDetails.collectSymptomsOfEvent(description);
 
         // then
         Assertions.assertEquals(expected, actual);
@@ -116,7 +117,7 @@ class EventDetailCollectorTest {
         expected.add("sme");
 
         // when
-        List<String> actual = EventDetailCollector.collectSymptomsOfEvent(description);
+        List<String> actual = EventDetails.collectSymptomsOfEvent(description);
 
         // then
         Assertions.assertEquals(expected, actual);
@@ -131,7 +132,7 @@ class EventDetailCollectorTest {
         List<String> expected = new ArrayList<>();
 
         // when
-        List<String> actual = EventDetailCollector.collectSymptomsOfEvent(description);
+        List<String> actual = EventDetails.collectSymptomsOfEvent(description);
 
         // then
         Assertions.assertEquals(expected, actual);
@@ -146,7 +147,7 @@ class EventDetailCollectorTest {
         List<String> expected = new ArrayList<>();
 
         // when
-        List<String> actual = EventDetailCollector.collectSymptomsOfEvent(description);
+        List<String> actual = EventDetails.collectSymptomsOfEvent(description);
 
         // then
         Assertions.assertEquals(expected, actual);
@@ -175,7 +176,7 @@ class EventDetailCollectorTest {
         expected.add("noi");
 
         // when
-        List<String> actual = EventDetailCollector.collectSymptomsOfEvent(description);
+        List<String> actual = EventDetails.collectSymptomsOfEvent(description);
 
         // then
         Assertions.assertEquals(expected, actual);
@@ -206,7 +207,7 @@ class EventDetailCollectorTest {
         expected.add("sme");
 
         // when
-        List<String> actual = EventDetailCollector.collectSymptomsOfEvent(description);
+        List<String> actual = EventDetails.collectSymptomsOfEvent(description);
 
         // then
         Assertions.assertEquals(expected, actual);
@@ -222,7 +223,7 @@ class EventDetailCollectorTest {
         expected.add("at");
 
         // when
-        List<String> actual = EventDetailCollector.collectMedicinesOfEvent(description);
+        List<String> actual = EventDetails.collectMedicinesOfEvent(description);
 
         // then
         Assertions.assertEquals(expected, actual);
@@ -239,7 +240,7 @@ class EventDetailCollectorTest {
         expected.add("zt-smt");
 
         // when
-        List<String> actual = EventDetailCollector.collectMedicinesOfEvent(description);
+        List<String> actual = EventDetails.collectMedicinesOfEvent(description);
 
         // then
         Assertions.assertEquals(expected, actual);
@@ -254,7 +255,7 @@ class EventDetailCollectorTest {
         List<String> expected = new ArrayList<>();
 
         // when
-        List<String> actual = EventDetailCollector.collectMedicinesOfEvent(description);
+        List<String> actual = EventDetails.collectMedicinesOfEvent(description);
 
         // then
         Assertions.assertEquals(expected, actual);
@@ -269,7 +270,7 @@ class EventDetailCollectorTest {
         List<String> expected = new ArrayList<>();
 
         // when
-        List<String> actual = EventDetailCollector.collectMedicinesOfEvent(description);
+        List<String> actual = EventDetails.collectMedicinesOfEvent(description);
 
         // then
         Assertions.assertEquals(expected, actual);
@@ -298,7 +299,7 @@ class EventDetailCollectorTest {
         expected.add("at");
 
         // when
-        List<String> actual = EventDetailCollector.collectMedicinesOfEvent(description);
+        List<String> actual = EventDetails.collectMedicinesOfEvent(description);
 
         // then
         Assertions.assertEquals(expected, actual);
@@ -328,7 +329,7 @@ class EventDetailCollectorTest {
         expected.add("zt-smt");
 
         // when
-        List<String> actual = EventDetailCollector.collectMedicinesOfEvent(description);
+        List<String> actual = EventDetails.collectMedicinesOfEvent(description);
 
         // then
         Assertions.assertEquals(expected, actual);

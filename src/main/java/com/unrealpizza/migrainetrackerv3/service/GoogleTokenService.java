@@ -1,83 +1,64 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
-import com.unrealpizza.migrainetrackerv3.dao.GoogleTokenCollector;
+import com.unrealpizza.migrainetrackerv3.repository.GoogleTokenRepository;
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenDto;
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenResponseDto;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
+import com.unrealpizza.migrainetrackerv3.exception.GoogleTokenExpiredException;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestTemplate;
+
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @Service
 public class GoogleTokenService {
 
-    private final GoogleTokenCollector googleTokenCollector;
-    private final RestTemplate restTemplate = new RestTemplate();
+    private static final Logger LOGGER = Logger.getLogger(GoogleTokenService.class.getName());
 
-    @Value("${google.client.id}")
-    private String clientId;
+    private final GoogleTokenRepository googleTokenRepository;
+    private final GoogleOAuthService googleOAuthService;
 
-    @Value("${google.client.secret}")
-    private String clientSecret;
+    public GoogleTokenService(GoogleTokenRepository googleTokenRepository, GoogleOAuthService googleOAuthService) {
+        this.googleTokenRepository = googleTokenRepository;
+        this.googleOAuthService = googleOAuthService;
+    }
 
-    public GoogleTokenService(GoogleTokenCollector googleTokenCollector) {
-        this.googleTokenCollector = googleTokenCollector;
+    public void store(int userId, GoogleTokenResponseDto tokenResponse) {
+        save(userId, tokenResponse.hasRefreshToken() ? tokenResponse.getRefreshToken() : null, tokenResponse);
+    }
+
+    public GoogleTokenResponseDto refresh(int userId, String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new GoogleTokenExpiredException("No Google refresh token for user " + userId);
+        }
+
+        GoogleTokenResponseDto refreshed = googleOAuthService.refreshAccessToken(refreshToken);
+        String storedRefreshToken = refreshed.hasRefreshToken() ? refreshed.getRefreshToken() : refreshToken;
+        save(userId, storedRefreshToken, refreshed);
+        LOGGER.log(Level.INFO, "Refreshed Google access token for user {0}", userId);
+
+        return refreshed;
     }
 
     public String getValidAccessToken(Integer userId) {
-        GoogleTokenDto token = googleTokenCollector.get(userId);
+        GoogleTokenDto token = googleTokenRepository.get(userId);
 
         if (token == null) {
-            throw new RuntimeException("No token found");
+            throw new GoogleTokenExpiredException("No Google token stored for user " + userId);
         }
 
-        if (token.isExpired()) {
-            refresh(token);
-            googleTokenCollector.save(token);
+        if (!token.isExpired()) {
+            return token.getAccessToken();
         }
 
-        return token.getAccessToken();
+        return refresh(userId, token.getRefreshToken()).getAccessToken();
     }
 
-    private void refresh(GoogleTokenDto token) {
-        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-        params.add("client_id", clientId);
-        params.add("client_secret", clientSecret);
-        params.add("refresh_token", token.getRefreshToken());
-        params.add("grant_type", "refresh_token");
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-
-        ResponseEntity<GoogleTokenResponseDto> response =
-                restTemplate.exchange(
-                        "https://oauth2.googleapis.com/token",
-                        HttpMethod.POST,
-                        new HttpEntity<>(params, headers),
-                        GoogleTokenResponseDto.class
-                );
-
-        GoogleTokenResponseDto body = response.getBody();
-
-        if (body == null) {
-            throw new IllegalStateException(
-                    "Google token endpoint returned empty response"
-            );
-        }
-
-        if (body.getAccessToken() == null || body.getExpiresIn() <= 0) {
-            throw new IllegalStateException(
-                    "Google token endpoint returned invalid response"
-            );
-        }
-
-        token.setAccessToken(body.getAccessToken());
-
-        token.setExpiresAt(
-                System.currentTimeMillis()
-                        + body.getExpiresIn() * 1000
-        );
+    private void save(int userId, String refreshToken, GoogleTokenResponseDto tokenResponse) {
+        GoogleTokenDto token = new GoogleTokenDto();
+        token.setUserId(userId);
+        token.setAccessToken(tokenResponse.getAccessToken());
+        token.setRefreshToken(refreshToken);
+        token.setExpiresAt(System.currentTimeMillis() + tokenResponse.getExpiresIn() * 1000);
+        googleTokenRepository.save(token);
     }
 }

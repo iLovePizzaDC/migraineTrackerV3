@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
+import com.unrealpizza.migrainetrackerv3.domain.DurationCounter;
 import com.unrealpizza.migrainetrackerv3.dto.DurationRequestDto;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.util.DescriptionEditor;
@@ -10,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-class DurationCountServiceTest {
+class DurationCounterTest {
 
     @Test
     void countDuration_descriptions_as_string() {
@@ -28,7 +29,7 @@ class DurationCountServiceTest {
         eventList.add(event3.getEvent());
 
         // when
-        DurationCountService durationCountService = new DurationCountService(eventList);
+        DurationCounter durationCountService = new DurationCounter(eventList);
         double actual = durationCountService.countDuration();
 
         // then
@@ -64,7 +65,7 @@ class DurationCountServiceTest {
         eventList.add(event1);
 
         // when
-        DurationCountService durationCountService = new DurationCountService(eventList);
+        DurationCounter durationCountService = new DurationCounter(eventList);
         double actual = durationCountService.countDuration();
 
         // then
@@ -105,7 +106,7 @@ class DurationCountServiceTest {
         eventList.add(event1);
 
         // when
-        DurationCountService durationCountService = new DurationCountService(eventList);
+        DurationCounter durationCountService = new DurationCounter(eventList);
         double actual = durationCountService.countDuration();
 
         // then
@@ -138,7 +139,7 @@ class DurationCountServiceTest {
         eventList.add(event0);
 
         // when
-        DurationCountService durationCountService = new DurationCountService(eventList);
+        DurationCounter durationCountService = new DurationCounter(eventList);
         double actual = durationCountService.countDuration();
 
         // then

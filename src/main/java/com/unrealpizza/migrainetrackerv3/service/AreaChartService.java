@@ -1,6 +1,9 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
-import com.unrealpizza.migrainetrackerv3.dao.MedicineConnector;
+import com.unrealpizza.migrainetrackerv3.domain.DurationCounter;
+import com.unrealpizza.migrainetrackerv3.domain.EventFilter;
+import com.unrealpizza.migrainetrackerv3.domain.MedicineCounter;
+import com.unrealpizza.migrainetrackerv3.repository.MedicineRepository;
 import com.unrealpizza.migrainetrackerv3.dto.AreaChartDto;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.dto.IntervalDto;
@@ -24,10 +27,10 @@ public class AreaChartService {
 
     private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
-    private final MedicineConnector medicineConnector;
+    private final MedicineRepository medicineRepository;
 
-    public AreaChartService(MedicineConnector medicineConnector) {
-        this.medicineConnector = medicineConnector;
+    public AreaChartService(MedicineRepository medicineRepository) {
+        this.medicineRepository = medicineRepository;
     }
 
     public AreaChartDto generateAreaChart(List<EventDto> base, FetchType type, String filter, LocalDate endDate, Integer timeFrameCount, TimeFrameUnit timeFrameUnit) {
@@ -46,10 +49,10 @@ public class AreaChartService {
 
         int result = switch (type) {
             case MIGRAINE -> events.size();
-            case DURATION -> (int) Math.round(new DurationCountService(events).countDuration());
+            case DURATION -> (int) Math.round(new DurationCounter(events).countDuration());
             case MEDICINE -> filter == null
-                    ? new MedicineCountService(events).countMedicine()
-                    : new MedicineCountService(events, filter).countMedicine();
+                    ? new MedicineCounter(events).countMedicine()
+                    : new MedicineCounter(events, filter).countMedicine();
             case MOH -> countMoh(events);
         };
 
@@ -70,7 +73,7 @@ public class AreaChartService {
     }
 
     private int countMoh(List<EventDto> events) {
-        List<MedicineDto> mohMedicines = medicineConnector.getMohMedicines();
+        List<MedicineDto> mohMedicines = medicineRepository.getMohMedicines();
 
         String medicineString = mohMedicines.stream()
                 .map(MedicineDto::getAbbreviation)

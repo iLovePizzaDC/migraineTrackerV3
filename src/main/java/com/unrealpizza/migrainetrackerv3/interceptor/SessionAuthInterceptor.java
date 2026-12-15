@@ -1,7 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.interceptor;
 
+import com.unrealpizza.migrainetrackerv3.service.AuthCookieService;
 import com.unrealpizza.migrainetrackerv3.service.SessionService;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.jspecify.annotations.NonNull;
@@ -14,7 +14,6 @@ import org.springframework.web.servlet.HandlerInterceptor;
 public class SessionAuthInterceptor implements HandlerInterceptor {
 
     public static final String USER_ID_ATTRIBUTE = "userId";
-    private static final String SESSION_COOKIE_NAME = "MT_session";
 
     private final SessionService sessionService;
 
@@ -29,7 +28,7 @@ public class SessionAuthInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        String sessionId = extractSessionCookie(request);
+        String sessionId = AuthCookieService.read(request, AuthCookieService.SESSION_COOKIE);
 
         if (sessionId == null) {
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
@@ -47,22 +46,5 @@ public class SessionAuthInterceptor implements HandlerInterceptor {
         request.setAttribute(USER_ID_ATTRIBUTE, userId);
 
         return true;
-    }
-
-    private String extractSessionCookie(HttpServletRequest request) {
-        Cookie[] cookies = request.getCookies();
-        if (cookies == null) {
-
-            return null;
-        }
-
-        for (Cookie cookie : cookies) {
-            if (SESSION_COOKIE_NAME.equals(cookie.getName())) {
-
-                return cookie.getValue();
-            }
-        }
-
-        return null;
     }
 }

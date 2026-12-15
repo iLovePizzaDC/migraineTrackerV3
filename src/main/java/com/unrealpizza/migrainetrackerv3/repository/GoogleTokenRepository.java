@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.dao;
+package com.unrealpizza.migrainetrackerv3.repository;
 
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenDto;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -8,12 +8,12 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @Repository
-public class GoogleTokenCollector {
+public class GoogleTokenRepository {
 
-    private static final Logger LOGGER = Logger.getLogger(GoogleTokenCollector.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(GoogleTokenRepository.class.getName());
     private final JdbcTemplate jdbcTemplate;
 
-    public GoogleTokenCollector(JdbcTemplate jdbcTemplate) {
+    public GoogleTokenRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 

@@ -3,12 +3,27 @@ package com.unrealpizza.migrainetrackerv3.utils;
 import com.unrealpizza.migrainetrackerv3.dto.IntervalDto;
 import com.unrealpizza.migrainetrackerv3.enums.TimeFrameUnit;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 public class DateHelper {
+
+    public static final ZoneId ZONE = ZoneId.of("Europe/Berlin");
+
+    private DateHelper() {
+    }
+
+    public static Instant startOfDay(LocalDate date) {
+        return date.atStartOfDay(ZONE).toInstant();
+    }
+
+    public static Instant startOfNextDay(LocalDate date) {
+        return date.plusDays(1).atStartOfDay(ZONE).toInstant();
+    }
 
     public static String formatLabel(LocalDate date, TimeFrameUnit unit) {
 
