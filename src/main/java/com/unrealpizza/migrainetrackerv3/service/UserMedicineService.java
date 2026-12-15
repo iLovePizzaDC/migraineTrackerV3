@@ -1,7 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
-import com.unrealpizza.migrainetrackerv3.dao.MedicineConnector;
-import com.unrealpizza.migrainetrackerv3.dao.UserMedicineConnector;
+import com.unrealpizza.migrainetrackerv3.repository.MedicineRepository;
+import com.unrealpizza.migrainetrackerv3.repository.UserMedicineRepository;
 import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
 import org.springframework.stereotype.Service;
 
@@ -12,17 +12,17 @@ import java.util.logging.Logger;
 public class UserMedicineService {
 
     private static final Logger LOGGER = Logger.getLogger(UserMedicineService.class.getName());
-    private final MedicineConnector medicineConnector;
-    private final UserMedicineConnector userMedicineConnector;
+    private final MedicineRepository medicineRepository;
+    private final UserMedicineRepository userMedicineRepository;
 
-    public UserMedicineService(MedicineConnector medicineConnector, UserMedicineConnector userMedicineConnector) {
-        this.medicineConnector = medicineConnector;
-        this.userMedicineConnector = userMedicineConnector;
+    public UserMedicineService(MedicineRepository medicineRepository, UserMedicineRepository userMedicineRepository) {
+        this.medicineRepository = medicineRepository;
+        this.userMedicineRepository = userMedicineRepository;
     }
 
     public boolean insertMedicine(String name, String abbreviation, String type, Integer userId) {
         String abbreviationLowerCase = abbreviation.toLowerCase();
-        Integer medicineId = medicineConnector.getMedicineIdIfExistsAndMatches(name, abbreviationLowerCase, type);
+        Integer medicineId = medicineRepository.getMedicineIdIfExistsAndMatches(name, abbreviationLowerCase, type);
 
         if (medicineId < 0) {
             LOGGER.warning("Conflict: abbreviation '" + abbreviation + "' exists with different data");
@@ -30,30 +30,30 @@ public class UserMedicineService {
         }
 
         if (medicineId == 0) {
-            medicineId = medicineConnector.insertMedicine(name, abbreviationLowerCase, type);
+            medicineId = medicineRepository.insertMedicine(name, abbreviationLowerCase, type);
             if (medicineId == null) return false;
         }
 
-        userMedicineConnector.updateUserMedicines(medicineId, userId);
+        userMedicineRepository.updateUserMedicines(medicineId, userId);
         return true;
     }
 
     public void deleteMedicine(String abbreviation, Integer userId) {
         String abbreviationLowerCase = abbreviation.toLowerCase();
-        Integer medicineId = medicineConnector.getMedicineIdByAbbreviation(abbreviationLowerCase);
+        Integer medicineId = medicineRepository.getMedicineIdByAbbreviation(abbreviationLowerCase);
 
         if (medicineId != null && medicineId > 0) {
-            userMedicineConnector.deleteUserMedicine(medicineId, userId);
-            boolean existsMedicineIdInUserMedicines = userMedicineConnector.existsMedicineIdInUserMedicines(medicineId);
+            userMedicineRepository.deleteUserMedicine(medicineId, userId);
+            boolean existsMedicineIdInUserMedicines = userMedicineRepository.existsMedicineIdInUserMedicines(medicineId);
 
             if (!existsMedicineIdInUserMedicines) {
-                medicineConnector.deleteMedicine(medicineId);
+                medicineRepository.deleteMedicine(medicineId);
             }
         }
     }
 
     public List<MedicineDto> collectMedicine(Integer userId) {
 
-        return userMedicineConnector.collectUserMedicines(userId);
+        return userMedicineRepository.collectUserMedicines(userId);
     }
 }

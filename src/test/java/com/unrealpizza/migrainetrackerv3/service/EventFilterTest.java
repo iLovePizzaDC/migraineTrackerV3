@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
+import com.unrealpizza.migrainetrackerv3.domain.EventFilter;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.util.EventEditor;
 import org.junit.jupiter.api.Assertions;

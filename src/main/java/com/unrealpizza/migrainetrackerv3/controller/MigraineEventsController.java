@@ -2,52 +2,38 @@ package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.dto.MigraineEventRequestDto;
-import com.unrealpizza.migrainetrackerv3.service.EventFilter;
-import com.unrealpizza.migrainetrackerv3.service.GoogleCalendarService;
+import com.unrealpizza.migrainetrackerv3.service.CalendarEventService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api")
 public class MigraineEventsController {
 
-    private final GoogleCalendarService googleCalendarService;
+    private final CalendarEventService calendarEventService;
 
-    public MigraineEventsController(GoogleCalendarService googleCalendarService) {
-        this.googleCalendarService = googleCalendarService;
+    public MigraineEventsController(CalendarEventService calendarEventService) {
+        this.calendarEventService = calendarEventService;
     }
 
     @GetMapping("MigraineEvents")
-    public ResponseEntity<?> getMigraineEvents(
+    public ResponseEntity<List<EventDto>> getMigraineEvents(
             @RequestAttribute("userId") Integer userId,
             @RequestParam LocalDate dateMin,
             @RequestParam LocalDate dateMax,
             @RequestParam(required = false) String filter) {
 
-        ZoneId zone = ZoneId.of("Europe/Berlin");
-
-        Instant timeMin = dateMin.atStartOfDay(zone).toInstant();
-        Instant timeMax = dateMax.plusDays(1).atStartOfDay(zone).toInstant();
-
-        List<EventDto> events = googleCalendarService.collectEvents(userId, timeMin, timeMax);
-        EventFilter eventFilter;
-
-        if (filter == null) {
-            eventFilter = new EventFilter(events);
-        } else {
-            String decodedFilter = URLDecoder.decode(filter, StandardCharsets.UTF_8);
-            eventFilter = new EventFilter(events, decodedFilter);
-        }
-
-        return ResponseEntity.ok(eventFilter.filterMigraineEvents());
+        return ResponseEntity.ok(calendarEventService.migraineEvents(userId, dateMin, dateMax, filter));
     }
 
     @PostMapping("MigraineEvent")
@@ -56,24 +42,8 @@ public class MigraineEventsController {
             @RequestParam LocalDate date,
             @RequestAttribute("userId") Integer userId) {
 
-        ZoneId zone = ZoneId.of("Europe/Berlin");
-
-        Instant timeMin = date.atStartOfDay(zone).toInstant();
-        Instant timeMax = date.plusDays(1).atStartOfDay(zone).toInstant();
-
-        List<EventDto> foundEvents = googleCalendarService.collectEvents(userId, timeMin, timeMax);
-
-        if (!foundEvents.isEmpty()) {
-            foundEvents.stream()
-                    .filter(e -> "Migraine".equals(e.getSummary()))
-                    .findFirst()
-                    .ifPresent(e -> googleCalendarService.removeEvent(userId, e.getId()));
-        }
-
-        EventDto createdEvent = googleCalendarService.insertEvent(userId, migraineEventRequest, date.toString());
-
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(createdEvent);
+                .body(calendarEventService.saveMigraineEvent(userId, date, migraineEventRequest));
     }
 }

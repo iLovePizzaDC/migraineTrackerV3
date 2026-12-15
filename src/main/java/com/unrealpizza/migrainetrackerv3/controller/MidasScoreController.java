@@ -1,61 +1,30 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.service.GoogleCalendarService;
+import com.unrealpizza.migrainetrackerv3.service.CalendarEventService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api")
 public class MidasScoreController {
 
-    private final GoogleCalendarService googleCalendarService;
+    private final CalendarEventService calendarEventService;
 
-    public MidasScoreController(GoogleCalendarService googleCalendarService) {
-        this.googleCalendarService = googleCalendarService;
+    public MidasScoreController(CalendarEventService calendarEventService) {
+        this.calendarEventService = calendarEventService;
     }
 
     @GetMapping("MidasScore")
-    public ResponseEntity<?> getMedicineAmount(
+    public ResponseEntity<Integer> getMidasScore(
             @RequestAttribute("userId") Integer userId,
-            @RequestParam LocalDate end
-    ) {
-        List<String> midasCriterias = new ArrayList<>();
-        midasCriterias.add("workMissed");
-        midasCriterias.add("workImpaired");
-        midasCriterias.add("choresMissed");
-        midasCriterias.add("choresImpaired");
-        midasCriterias.add("socialMissed");
+            @RequestParam LocalDate end) {
 
-        List<Integer> criteriaScores = new ArrayList<>();
-
-        for (String criteria : midasCriterias) {
-            LocalDate startDate = end.minusMonths(3).withDayOfMonth(1);
-            LocalDate endDate = end.withDayOfMonth(end.lengthOfMonth());
-
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-            String startDateStr = startDate.format(formatter);
-            String endDateStr = endDate.format(formatter);
-
-            ZoneId zone = ZoneId.of("Europe/Berlin");
-
-            Instant timeMin = startDate.atStartOfDay(zone).toInstant();
-            Instant timeMax = endDate.plusDays(1).atStartOfDay(zone).toInstant();
-
-            int eventsCountMidasCriteria = googleCalendarService.countMigraineEvents(
-                    userId,
-                    timeMin,
-                    timeMax,
-                    String.format("{\"startDate\": \"%s\", \"endDate\": \"%s\", \"midas\": \"%s\"}", startDateStr, endDateStr, criteria));
-            criteriaScores.add(eventsCountMidasCriteria);
-        }
-
-        return ResponseEntity.ok(criteriaScores.stream().mapToInt(Integer::intValue).sum());
+        return ResponseEntity.ok(calendarEventService.midasScore(userId, end));
     }
 }

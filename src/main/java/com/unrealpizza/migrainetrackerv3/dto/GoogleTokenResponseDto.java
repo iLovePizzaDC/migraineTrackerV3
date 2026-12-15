@@ -18,6 +18,12 @@ public class GoogleTokenResponseDto {
     public GoogleTokenResponseDto() {
     }
 
+    public GoogleTokenResponseDto(String accessToken, String refreshToken, long expiresIn) {
+        this.accessToken = accessToken;
+        this.refreshToken = refreshToken;
+        this.expiresIn = expiresIn;
+    }
+
     public String getAccessToken() {
         return accessToken;
     }

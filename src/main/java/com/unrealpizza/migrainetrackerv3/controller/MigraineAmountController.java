@@ -1,21 +1,23 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
-import com.unrealpizza.migrainetrackerv3.service.GoogleCalendarService;
+import com.unrealpizza.migrainetrackerv3.service.CalendarEventService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 
 @RestController
 @RequestMapping("/api")
 public class MigraineAmountController {
 
-    private final GoogleCalendarService googleCalendarService;
+    private final CalendarEventService calendarEventService;
 
-    public MigraineAmountController(GoogleCalendarService googleCalendarService) {
-        this.googleCalendarService = googleCalendarService;
+    public MigraineAmountController(CalendarEventService calendarEventService) {
+        this.calendarEventService = calendarEventService;
     }
 
     @GetMapping("MigraineAmount")
@@ -25,13 +27,6 @@ public class MigraineAmountController {
             @RequestParam LocalDate dateMax,
             @RequestParam(required = false) String filter) {
 
-        ZoneId zone = ZoneId.of("Europe/Berlin");
-
-        Instant timeMin = dateMin.atStartOfDay(zone).toInstant();
-        Instant timeMax = dateMax.plusDays(1).atStartOfDay(zone).toInstant();
-
-        int count = googleCalendarService.countMigraineEvents(userId, timeMin, timeMax, filter);
-
-        return ResponseEntity.ok(count);
+        return ResponseEntity.ok(calendarEventService.migraineCount(userId, dateMin, dateMax, filter));
     }
 }

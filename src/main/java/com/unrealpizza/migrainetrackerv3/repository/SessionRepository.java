@@ -1,4 +1,4 @@
-package com.unrealpizza.migrainetrackerv3.dao;
+package com.unrealpizza.migrainetrackerv3.repository;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -7,12 +7,12 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @Repository
-public class SessionCollector {
+public class SessionRepository {
 
-    private static final Logger LOGGER = Logger.getLogger(SessionCollector.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(SessionRepository.class.getName());
     private final JdbcTemplate jdbcTemplate;
 
-    public SessionCollector(JdbcTemplate jdbcTemplate) {
+    public SessionRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
