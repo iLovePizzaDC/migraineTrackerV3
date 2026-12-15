@@ -2,6 +2,7 @@ package com.unrealpizza.migrainetrackerv3.service;
 
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenResponseDto;
 import com.unrealpizza.migrainetrackerv3.exception.GoogleTokenExpiredException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
@@ -28,12 +29,12 @@ public class GoogleOAuthService {
     private final String redirectUri;
     private final WebClient webClient;
 
+    @Autowired
     public GoogleOAuthService(
             @Value("${google.client.id}") String clientId,
             @Value("${google.client.secret}") String clientSecret,
-            @Value("${google.redirect.uri}") String redirectUri,
-            WebClient.Builder webClientBuilder) {
-        this(clientId, clientSecret, redirectUri, webClientBuilder.build());
+            @Value("${google.redirect.uri}") String redirectUri) {
+        this(clientId, clientSecret, redirectUri, WebClient.create());
     }
 
     GoogleOAuthService(String clientId, String clientSecret, String redirectUri, WebClient webClient) {
