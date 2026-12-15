@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.7.0...v1.8.0) (2026-12-15)
+
+
+### Features
+
+* send error on invalid token ([da5b5e6](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/da5b5e6e5531ef376d77953ea77673ccf3cf2eab))
+* send error on invalid token ([1ca8a5c](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/1ca8a5cbd251f7088a6c9024bd2bfc09f3985170))
+
 ## [1.7.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.6.0...v1.7.0) (2026-08-03)
 
 
