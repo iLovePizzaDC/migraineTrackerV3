@@ -2,6 +2,7 @@ package com.unrealpizza.migrainetrackerv3.controller;
 
 import com.unrealpizza.migrainetrackerv3.dto.DbUserDto;
 import com.unrealpizza.migrainetrackerv3.dto.GoogleTokenResponseDto;
+import com.unrealpizza.migrainetrackerv3.exception.GoogleTokenExpiredException;
 import com.unrealpizza.migrainetrackerv3.service.AuthCookieService;
 import com.unrealpizza.migrainetrackerv3.service.AuthUserService;
 import com.unrealpizza.migrainetrackerv3.service.GoogleOAuthService;
@@ -136,13 +137,13 @@ public class AuthController {
         }
 
         if (refreshToken == null || refreshToken.isBlank()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            return unauthorizedGoogleToken();
         }
 
         try {
             GoogleTokenResponseDto tokenResponse = googleOAuthService.refreshAccessToken(refreshToken);
             if (tokenResponse == null || tokenResponse.getAccessToken() == null) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+                return unauthorizedGoogleToken();
             }
 
             authUserService.saveRefreshedToken(userId, refreshToken, tokenResponse);
@@ -157,8 +158,13 @@ public class AuthController {
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "Token refresh failed for user: " + userId, e);
 
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            return unauthorizedGoogleToken();
         }
+    }
+
+    private ResponseEntity<Map<String, String>> unauthorizedGoogleToken() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", GoogleTokenExpiredException.ERROR_CODE));
     }
 
     @PostMapping("/logout")
