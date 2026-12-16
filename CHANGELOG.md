@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.1](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.8.0...v1.8.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* fix warnings ([9f7723a](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/9f7723ae0a40f0dcc3f1ee96d8cae37fdd2b88ed))
+* fix warnings ([1744844](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/1744844ea543d9ab885e42baba326ab369887549))
+
 ## [1.8.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.7.0...v1.8.0) (2026-12-15)
 
 
