@@ -22,6 +22,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class GoogleOAuthServiceTest {
@@ -106,6 +107,7 @@ class GoogleOAuthServiceTest {
                     .bodyToMono(GoogleTokenResponseDto.class)
                     .block();
 
+            assertNotNull(response);
             assertEquals("a", response.getAccessToken());
             assertEquals(
                     "client_id=client&client_secret=secret&code=abc%2Fdef%2Bghi%3D&redirect_uri=http%3A%2F%2Flocalhost%3A5173%2Fhome%2F&grant_type=authorization_code",

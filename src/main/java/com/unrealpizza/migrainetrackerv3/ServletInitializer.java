@@ -1,13 +1,14 @@
 package com.unrealpizza.migrainetrackerv3;
 
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 
+@NullMarked
 public class ServletInitializer extends SpringBootServletInitializer {
 
     @Override
-    protected SpringApplicationBuilder configure(@NonNull SpringApplicationBuilder application) {
+    protected SpringApplicationBuilder configure(SpringApplicationBuilder application) {
         return application.sources(MigraineTrackerV3Application.class);
     }
 }
