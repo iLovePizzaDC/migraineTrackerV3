@@ -36,7 +36,7 @@ class ApiExceptionHandlerTest {
         assertEquals(Map.of("error", GoogleTokenExpiredException.ERROR_CODE), response.getBody());
         verify(sessionService).remove("session-1");
 
-        List<String> cookies = response.getHeaders().get(HttpHeaders.SET_COOKIE);
+        List<String> cookies = response.getHeaders().getOrEmpty(HttpHeaders.SET_COOKIE);
         assertEquals(2, cookies.size());
         assertTrue(cookies.stream().anyMatch(cookie -> cookie.startsWith("MT_session=")));
         assertTrue(cookies.stream().anyMatch(cookie -> cookie.startsWith("refreshToken=")));

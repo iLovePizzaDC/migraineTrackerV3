@@ -102,7 +102,16 @@ jobs:
 
       - name: Health check
         run: |
-          curl --fail --retry 30 --retry-delay 2 http://localhost:8080/actuator/health
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8080/actuator/health; then
+              exit 0
+            fi
+            echo "health not ready (attempt ${attempt})"
+            sleep 2
+          done
+          echo "actuator health did not become ready"
+          curl --silent --show-error --include http://localhost:8080/actuator/health || true
+          exit 1
 
       - name: Rollback
         if: failure()
