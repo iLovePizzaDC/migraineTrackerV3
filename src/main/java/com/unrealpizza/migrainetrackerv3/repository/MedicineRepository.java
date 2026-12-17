@@ -22,7 +22,7 @@ public class MedicineRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public Integer insertMedicine(String name, String abbreviation, String type) {
+    public String insertMedicine(String name, String abbreviation, String type) {
         if (name == null || name.isEmpty() ||
                 abbreviation == null || abbreviation.isEmpty() ||
                 type == null || type.isEmpty()) {
@@ -51,44 +51,30 @@ public class MedicineRepository {
         }
 
         Number key = keyHolder.getKey();
-        Integer medicineId = (key != null) ? key.intValue() : null;
+        String id = (key != null) ? Long.toString(key.longValue()) : null;
 
-        LOGGER.log(Level.INFO, "Inserted medicine with ID: {0}", medicineId);
+        LOGGER.log(Level.INFO, "Inserted medicine with ID: {0}", id);
 
-        return medicineId;
+        return id;
     }
 
-    public Integer getMedicineIdIfExistsAndMatches(String name, String abbreviation, String type) {
-        MedicineDto existing = getMedicine(abbreviation);
-
-        if (existing == null || existing.getMedicineId() == 0) {
-            return 0;
-        }
-
-        if (!existing.getName().equals(name) || !existing.getType().equals(type)) {
-            return -1;
-        }
-
-        return existing.getMedicineId();
-    }
-
-    public Integer getMedicineIdByAbbreviation(String abbreviation) {
+    public String getMedicineIdByAbbreviation(String abbreviation) {
         String sql = "SELECT medicine_id FROM medicines WHERE abbreviation = ?";
-        List<Integer> ids = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getInt("medicine_id"), abbreviation);
+        List<String> ids = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("medicine_id"), abbreviation);
 
-        Integer foundMedicineId = ids.isEmpty() ? null : ids.getFirst();
-        if (foundMedicineId == null) {
+        String foundId = ids.isEmpty() ? null : ids.getFirst();
+        if (foundId == null) {
             LOGGER.log(Level.INFO, "No medicine found for abbreviation '{0}'", abbreviation);
         }
 
-        return foundMedicineId;
+        return foundId;
     }
 
     public MedicineDto getMedicine(String abbreviation) {
         String sql = "SELECT medicine_id, name, abbreviation, type FROM medicines WHERE abbreviation = ?";
         List<MedicineDto> medicines = jdbcTemplate.query(sql, (rs, rowNum) -> {
             MedicineDto m = new MedicineDto();
-            m.setMedicineId(rs.getInt("medicine_id"));
+            m.setId(rs.getString("medicine_id"));
             m.setName(rs.getString("name"));
             m.setAbbreviation(rs.getString("abbreviation"));
             m.setType(rs.getString("type"));
@@ -105,11 +91,18 @@ public class MedicineRepository {
         return medicines.getFirst();
     }
 
-    public void deleteMedicine(int medicineId) {
-        String sql = "DELETE FROM medicines WHERE medicine_id = ?";
-        jdbcTemplate.update(sql, medicineId);
+    public boolean existsById(String id) {
+        String sql = "SELECT COUNT(*) FROM medicines WHERE medicine_id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, id);
 
-        LOGGER.log(Level.INFO, "Successfully deleted medicine (ID: {0}) from medicines table", medicineId);
+        return count != null && count > 0;
+    }
+
+    public void deleteMedicine(String id) {
+        String sql = "DELETE FROM medicines WHERE medicine_id = ?";
+        jdbcTemplate.update(sql, id);
+
+        LOGGER.log(Level.INFO, "Successfully deleted medicine (ID: {0}) from medicines table", id);
     }
 
     public List<MedicineDto> getMohMedicines() {
@@ -117,7 +110,7 @@ public class MedicineRepository {
 
         return jdbcTemplate.query(sql, (rs, rowNum) -> {
             MedicineDto m = new MedicineDto();
-            m.setMedicineId(rs.getInt("medicine_id"));
+            m.setId(rs.getString("medicine_id"));
             m.setName(rs.getString("name"));
             m.setAbbreviation(rs.getString("abbreviation"));
             m.setType(rs.getString("type"));

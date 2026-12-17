@@ -5,6 +5,7 @@ import com.unrealpizza.migrainetrackerv3.dto.MigraineEventRequestDto;
 import com.unrealpizza.migrainetrackerv3.service.CalendarEventService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
@@ -45,5 +46,14 @@ public class MigraineEventsController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(calendarEventService.saveMigraineEvent(userId, date, migraineEventRequest));
+    }
+
+    @DeleteMapping("MigraineEvent")
+    public ResponseEntity<Object> deleteMigraineEvent(@RequestAttribute("userId") Integer userId,
+                                                      @RequestParam LocalDate date) {
+
+        calendarEventService.deleteMigraineEvent(userId, date);
+
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

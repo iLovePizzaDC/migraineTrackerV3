@@ -36,7 +36,7 @@ public class EventDetails {
             intensity = eventDetail.get("intensity").asString();
         } else {
             Map<String, String> detail = generateEventDetailMap(description);
-            intensity = detail.get("INT").replaceAll("\"", "");
+            intensity = detail.get("INT").replace("\"", "");
         }
 
         return intensity;
@@ -72,7 +72,9 @@ public class EventDetails {
         if (eventDetail != null) {
             JsonNode eventMedicineElement = eventDetail.get("medicine");
 
-            if (eventMedicineElement.isArray()) {
+            if (eventMedicineElement == null) {
+                return medicines;
+            } else if (eventMedicineElement.isArray()) {
                 for (JsonNode medicineElement : eventMedicineElement) {
                     addItemToList(medicines, medicineElement.asString());
                 }
@@ -154,7 +156,7 @@ public class EventDetails {
 
     private static double calculateDeprecatedDurations(String description) {
         Map<String, String> eventDetail = generateEventDetailMap(description);
-        String eventDuration = eventDetail.get("PD").replaceAll("h", "");
+        String eventDuration = eventDetail.get("PD").replace("h", "");
 
         String[] splitEventDuration = eventDuration.split(",");
         double sumHours = 0;
@@ -176,7 +178,7 @@ public class EventDetails {
 
             if (keyValue.length == 2) {
                 String key = keyValue[0].trim();
-                String value = keyValue[1].trim().replaceAll("\"", "");
+                String value = keyValue[1].trim().replace("\"", "");
                 eventDetailMap.put(key, value);
             }
         }

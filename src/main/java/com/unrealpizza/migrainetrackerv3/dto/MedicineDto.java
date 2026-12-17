@@ -2,17 +2,17 @@ package com.unrealpizza.migrainetrackerv3.dto;
 
 public class MedicineDto {
 
-    private Integer medicine_id;
+    private String id;
     private String name;
     private String abbreviation;
     private String type;
 
-    public Integer getMedicineId() {
-        return medicine_id;
+    public String getId() {
+        return id;
     }
 
-    public void setMedicineId(Integer medicineId) {
-        this.medicine_id = medicineId;
+    public void setId(String id) {
+        this.id = id;
     }
 
     public String getName() {

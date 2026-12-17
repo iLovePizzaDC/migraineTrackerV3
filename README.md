@@ -7,6 +7,20 @@ Spring Boot API for [MigraineTracker](https://github.com/iLovePizzaDC/migrainetr
 - OpenJDK 21
 - A MariaDB database named `migrainetracker`
 
+# Start MariaDB
+Windows:
+```cmd
+Get-Service MariaDB
+Start-Service MariaDB
+Stop-Service MariaDB
+```
+Mac:
+```zsh
+brew services info mariadb
+brew services run mariadb
+brew services stop mariadb
+```
+
 ## Environment variables
 
 Create a `.env` file in the project root and load it from the IntelliJ run configuration. `.env` is gitignored.
