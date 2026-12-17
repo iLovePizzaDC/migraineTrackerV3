@@ -33,13 +33,14 @@ public class UserMedicineRepository {
     }
 
     public List<MedicineDto> collectUserMedicines(Integer userId) {
-        String sql = "SELECT md.abbreviation, md.name, md.type " +
+        String sql = "SELECT md.medicine_id, md.abbreviation, md.name, md.type " +
                 "FROM user_medicines um " +
                 "JOIN medicines md ON um.medicine_id = md.medicine_id " +
                 "WHERE um.user_id = ?";
 
         RowMapper<MedicineDto> rowMapper = (rs, rowNum) -> {
             MedicineDto m = new MedicineDto();
+            m.setMedicineId(rs.getInt("medicine_id"));
             m.setAbbreviation(rs.getString("abbreviation"));
             m.setName(rs.getString("name"));
             m.setType(rs.getString("type"));
