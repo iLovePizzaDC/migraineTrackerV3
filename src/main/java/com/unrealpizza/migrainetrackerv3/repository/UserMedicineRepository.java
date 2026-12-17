@@ -19,27 +19,28 @@ public class UserMedicineRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public void updateUserMedicines(int medicineId, Integer userId) {
+    public void updateUserMedicines(String id, Integer userId) {
         String sql = "INSERT INTO user_medicines (user_id, medicine_id) VALUES (?, ?) " +
                 "ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), medicine_id = VALUES(medicine_id)";
-        jdbcTemplate.update(sql, userId, medicineId);
-        LOGGER.log(Level.INFO, "Updated medicine (ID: {0}) for user {1}", new Object[]{medicineId, userId});
+        jdbcTemplate.update(sql, userId, id);
+        LOGGER.log(Level.INFO, "Updated medicine (ID: {0}) for user {1}", new Object[]{id, userId});
     }
 
-    public void deleteUserMedicine(int medicineId, Integer userId) {
+    public void deleteUserMedicine(String id, Integer userId) {
         String sql = "DELETE FROM user_medicines WHERE user_id = ? AND medicine_id = ?";
-        jdbcTemplate.update(sql, userId, medicineId);
-        LOGGER.log(Level.INFO, "Deleted medicine (ID: {0}) for user {1}", new Object[]{medicineId, userId});
+        jdbcTemplate.update(sql, userId, id);
+        LOGGER.log(Level.INFO, "Deleted medicine (ID: {0}) for user {1}", new Object[]{id, userId});
     }
 
     public List<MedicineDto> collectUserMedicines(Integer userId) {
-        String sql = "SELECT md.abbreviation, md.name, md.type " +
+        String sql = "SELECT md.medicine_id, md.abbreviation, md.name, md.type " +
                 "FROM user_medicines um " +
                 "JOIN medicines md ON um.medicine_id = md.medicine_id " +
                 "WHERE um.user_id = ?";
 
         RowMapper<MedicineDto> rowMapper = (rs, rowNum) -> {
             MedicineDto m = new MedicineDto();
+            m.setId(rs.getString("medicine_id"));
             m.setAbbreviation(rs.getString("abbreviation"));
             m.setName(rs.getString("name"));
             m.setType(rs.getString("type"));
@@ -50,9 +51,9 @@ public class UserMedicineRepository {
         return jdbcTemplate.query(sql, rowMapper, userId);
     }
 
-    public boolean existsMedicineIdInUserMedicines(int medicineId) {
+    public boolean existsMedicineIdInUserMedicines(String id) {
         String sql = "SELECT COUNT(*) FROM user_medicines WHERE medicine_id = ?";
-        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, medicineId);
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, id);
 
         return count != null && count > 0;
     }

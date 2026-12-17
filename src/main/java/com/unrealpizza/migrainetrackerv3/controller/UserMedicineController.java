@@ -25,16 +25,16 @@ public class UserMedicineController {
     }
 
     @PostMapping("UserMedicine")
-    public ResponseEntity<String> postUserMedicine(@RequestAttribute("userId") Integer userId,
-                                                   @RequestParam String name,
-                                                   @RequestParam String abbreviation,
-                                                   @RequestParam String type) {
+    public ResponseEntity<?> postUserMedicine(@RequestAttribute("userId") Integer userId,
+                                              @RequestParam String name,
+                                              @RequestParam String abbreviation,
+                                              @RequestParam String type) {
 
-        boolean isMedicineInserted = userMedicineService.insertMedicine(name, abbreviation, type, userId);
+        MedicineDto medicine = userMedicineService.insertMedicine(name, abbreviation, type, userId);
 
-        if (isMedicineInserted) {
+        if (medicine != null) {
 
-            return ResponseEntity.status(HttpStatus.CREATED).body("Medicine inserted successfully");
+            return ResponseEntity.status(HttpStatus.CREATED).body(medicine);
         } else {
 
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Medicine with abbreviation already exists");
