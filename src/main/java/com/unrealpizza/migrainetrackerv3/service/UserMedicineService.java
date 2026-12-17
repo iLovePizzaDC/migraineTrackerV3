@@ -20,34 +20,45 @@ public class UserMedicineService {
         this.userMedicineRepository = userMedicineRepository;
     }
 
-    public boolean insertMedicine(String name, String abbreviation, String type, Integer userId) {
+    public MedicineDto insertMedicine(String name, String abbreviation, String type, Integer userId) {
         String abbreviationLowerCase = abbreviation.toLowerCase();
-        Integer medicineId = medicineRepository.getMedicineIdIfExistsAndMatches(name, abbreviationLowerCase, type);
+        MedicineDto existing = medicineRepository.getMedicine(abbreviationLowerCase);
 
-        if (medicineId < 0) {
+        String id;
+        if (existing == null || existing.getId() == null) {
+            id = medicineRepository.insertMedicine(name, abbreviationLowerCase, type);
+            if (id == null) return null;
+        } else if (!existing.getName().equals(name) || !existing.getType().equals(type)) {
             LOGGER.warning("Conflict: abbreviation '" + abbreviation + "' exists with different data");
-            return false;
+            return null;
+        } else {
+            id = existing.getId();
         }
 
-        if (medicineId == 0) {
-            medicineId = medicineRepository.insertMedicine(name, abbreviationLowerCase, type);
-            if (medicineId == null) return false;
+        userMedicineRepository.updateUserMedicines(id, userId);
+
+        if (existing != null && existing.getId() != null) {
+            return existing;
         }
 
-        userMedicineRepository.updateUserMedicines(medicineId, userId);
-        return true;
+        MedicineDto created = new MedicineDto();
+        created.setId(id);
+        created.setName(name);
+        created.setAbbreviation(abbreviationLowerCase);
+        created.setType(type);
+        return created;
     }
 
     public void deleteMedicine(String abbreviation, Integer userId) {
         String abbreviationLowerCase = abbreviation.toLowerCase();
-        Integer medicineId = medicineRepository.getMedicineIdByAbbreviation(abbreviationLowerCase);
+        String id = medicineRepository.getMedicineIdByAbbreviation(abbreviationLowerCase);
 
-        if (medicineId != null && medicineId > 0) {
-            userMedicineRepository.deleteUserMedicine(medicineId, userId);
-            boolean existsMedicineIdInUserMedicines = userMedicineRepository.existsMedicineIdInUserMedicines(medicineId);
+        if (id != null) {
+            userMedicineRepository.deleteUserMedicine(id, userId);
+            boolean existsMedicineIdInUserMedicines = userMedicineRepository.existsMedicineIdInUserMedicines(id);
 
             if (!existsMedicineIdInUserMedicines) {
-                medicineRepository.deleteMedicine(medicineId);
+                medicineRepository.deleteMedicine(id);
             }
         }
     }
