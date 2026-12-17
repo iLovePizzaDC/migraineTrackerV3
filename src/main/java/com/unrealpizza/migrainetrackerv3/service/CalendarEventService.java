@@ -1,6 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
 import com.unrealpizza.migrainetrackerv3.domain.DurationCounter;
+import com.unrealpizza.migrainetrackerv3.domain.EventDetails;
 import com.unrealpizza.migrainetrackerv3.domain.EventFilter;
 import com.unrealpizza.migrainetrackerv3.domain.MedicineCounter;
 import com.unrealpizza.migrainetrackerv3.dto.AreaChartDto;
@@ -41,7 +42,10 @@ public class CalendarEventService {
                 DateHelper.startOfNextDay(dateMax)
         );
 
-        return migraineEvents(events, filter);
+        List<EventDto> migraineEvents = migraineEvents(events, filter);
+        migraineEvents.forEach(CalendarEventService::normalizeDescription);
+
+        return migraineEvents;
     }
 
     public int migraineCount(Integer userId, LocalDate dateMin, LocalDate dateMax, String filter) {
@@ -123,7 +127,16 @@ public class CalendarEventService {
                 .findFirst()
                 .ifPresent(event -> googleCalendarService.removeEvent(userId, event.getId()));
 
-        return googleCalendarService.insertEvent(userId, request, date.toString());
+        EventDto saved = googleCalendarService.insertEvent(userId, request, date.toString());
+        normalizeDescription(saved);
+
+        return saved;
+    }
+
+    private static void normalizeDescription(EventDto event) {
+        if (event != null) {
+            event.setDescription(EventDetails.canonicalDescription(event.getDescription()));
+        }
     }
 
     private List<EventDto> migraineEvents(List<EventDto> events, String filter) {

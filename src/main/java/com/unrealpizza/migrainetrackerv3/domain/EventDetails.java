@@ -10,6 +10,51 @@ import java.util.*;
 public class EventDetails {
 
     private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
+    private static final List<String> MIDAS_FIELDS = List.of(
+            "workMissed",
+            "workImpaired",
+            "choresMissed",
+            "choresImpaired",
+            "socialMissed"
+    );
+
+    public static String canonicalDescription(String description) {
+        Map<String, Object> canonical = new LinkedHashMap<>();
+        JsonNode parsedDescription = parseAsJsonObjectOrNull(description);
+
+        List<Map<String, String>> duration = parsedDescription != null
+                ? durationsFromJson(parsedDescription.get("duration"))
+                : durationsFromLegacy(description);
+        putWhenPresent(canonical, "duration", duration);
+
+        String intensity = collectIntensityOfEvent(description);
+        if (intensity != null && !intensity.isBlank()) {
+            canonical.put("intensity", intensity);
+        }
+
+        List<String> symptoms = hasText(description) ? collectSymptomsOfEvent(description) : List.of();
+        putWhenPresent(canonical, "symptoms", symptoms);
+
+        Map<String, Integer> medicine = new LinkedHashMap<>();
+        Map<String, String> effectiveness = new LinkedHashMap<>();
+        if (hasText(description)) {
+            countTakenMedicine(
+                    collectMedicinesOfEvent(description),
+                    collectEffectivenessOfEvent(description),
+                    medicine,
+                    effectiveness
+            );
+        }
+        putWhenPresent(canonical, "medicine", medicine);
+        putWhenPresent(canonical, "effectiveness", effectiveness);
+
+        if (parsedDescription != null) {
+            Map<String, Boolean> midas = midasFrom(parsedDescription.get("midas"));
+            putWhenPresent(canonical, "midas", midas);
+        }
+
+        return JSON_MAPPER.writeValueAsString(canonical);
+    }
 
     public static double collectDurationOfEvent(String description) {
         double duration = 0;
@@ -33,10 +78,14 @@ public class EventDetails {
 
         JsonNode eventDetail = parseAsJsonObjectOrNull(description);
         if (eventDetail != null) {
-            intensity = eventDetail.get("intensity").asString();
-        } else {
+            JsonNode intensityNode = eventDetail.get("intensity");
+            intensity = intensityNode == null || intensityNode.isNull() ? null : intensityNode.asString();
+        } else if (description != null && !description.isBlank()) {
             Map<String, String> detail = generateEventDetailMap(description);
-            intensity = detail.get("INT").replaceAll("\"", "");
+            String legacyIntensity = detail.get("INT");
+            intensity = legacyIntensity == null ? null : legacyIntensity.replace("\"", "");
+        } else {
+            intensity = null;
         }
 
         return intensity;
@@ -49,12 +98,16 @@ public class EventDetails {
         if (eventDetail != null) {
             JsonNode eventSymptomsElement = eventDetail.get("symptoms");
 
-            if (eventSymptomsElement != null && eventSymptomsElement.isArray()) {
+            if (eventSymptomsElement == null || eventSymptomsElement.isNull()) {
+                return symptoms;
+            } else if (eventSymptomsElement.isArray()) {
                 for (JsonNode element : eventSymptomsElement) {
                     symptoms.add(element.asString());
                 }
+            } else if (eventSymptomsElement.isValueNode()) {
+                addItemToList(symptoms, eventSymptomsElement.asString());
             } else {
-                throw new IllegalStateException("Symptoms field is not a JSON array or is missing.");
+                throw new IllegalStateException("Symptoms field is not a JSON array.");
             }
         } else {
             Map<String, String> detail = generateEventDetailMap(description);
@@ -72,7 +125,11 @@ public class EventDetails {
         if (eventDetail != null) {
             JsonNode eventMedicineElement = eventDetail.get("medicine");
 
-            if (eventMedicineElement.isArray()) {
+            if (eventMedicineElement == null || eventMedicineElement.isNull()) {
+                return medicines;
+            } else if (eventMedicineElement.isObject()) {
+                appendCountedValues(medicines, eventMedicineElement, null);
+            } else if (eventMedicineElement.isArray()) {
                 for (JsonNode medicineElement : eventMedicineElement) {
                     addItemToList(medicines, medicineElement.asString());
                 }
@@ -95,7 +152,18 @@ public class EventDetails {
         if (eventDetail != null) {
             JsonNode eventEffectivenessElement = eventDetail.get("effectiveness");
 
-            if (eventEffectivenessElement.isArray()) {
+            if (eventEffectivenessElement == null || eventEffectivenessElement.isNull()) {
+                return effectiveness;
+            } else if (eventEffectivenessElement.isObject()) {
+                JsonNode medicines = eventDetail.get("medicine");
+                if (medicines != null && medicines.isObject()) {
+                    appendCountedValues(effectiveness, medicines, eventEffectivenessElement);
+                } else {
+                    for (Map.Entry<String, JsonNode> entry : eventEffectivenessElement.properties()) {
+                        addItemToList(effectiveness, entry.getValue().asString());
+                    }
+                }
+            } else if (eventEffectivenessElement.isArray()) {
                 for (JsonNode effectivenessElement : eventEffectivenessElement) {
                     addItemToList(effectiveness, effectivenessElement.asString());
                 }
@@ -154,7 +222,7 @@ public class EventDetails {
 
     private static double calculateDeprecatedDurations(String description) {
         Map<String, String> eventDetail = generateEventDetailMap(description);
-        String eventDuration = eventDetail.get("PD").replaceAll("h", "");
+        String eventDuration = eventDetail.get("PD").replace("h", "");
 
         String[] splitEventDuration = eventDuration.split(",");
         double sumHours = 0;
@@ -176,7 +244,7 @@ public class EventDetails {
 
             if (keyValue.length == 2) {
                 String key = keyValue[0].trim();
-                String value = keyValue[1].trim().replaceAll("\"", "");
+                String value = keyValue[1].trim().replace("\"", "");
                 eventDetailMap.put(key, value);
             }
         }
@@ -184,10 +252,156 @@ public class EventDetails {
         return eventDetailMap;
     }
 
-    private static void addItemToList(List<String> list, String item) {
-        if (!item.equals("none") && !item.isEmpty()) {
-            list.addAll(Arrays.asList(item.split(",")));
+    private static void appendCountedValues(List<String> values, JsonNode counts, JsonNode labels) {
+        for (Map.Entry<String, JsonNode> entry : counts.properties()) {
+            String abbreviation = entry.getKey();
+            int doseCount = countOf(entry.getValue());
+            if (abbreviation == null || abbreviation.isBlank() || abbreviation.equalsIgnoreCase("none") || doseCount <= 0) {
+                continue;
+            }
+
+            String repeatedValue = abbreviation;
+            if (labels != null) {
+                JsonNode label = labels.get(abbreviation);
+                repeatedValue = label == null || label.isNull() ? "" : label.asString();
+            }
+
+            values.addAll(Collections.nCopies(doseCount, repeatedValue));
         }
+    }
+
+    private static int countOf(JsonNode value) {
+        if (value == null || value.isNull()) {
+            return 0;
+        }
+        if (value.isNumber()) {
+            return value.intValue();
+        }
+        if (value.isString()) {
+            try {
+                return Integer.parseInt(value.asString());
+            } catch (NumberFormatException ex) {
+                return 0;
+            }
+        }
+
+        return 0;
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
+    }
+
+    private static void putWhenPresent(Map<String, Object> description, String field, Map<?, ?> value) {
+        if (value != null && !value.isEmpty()) {
+            description.put(field, value);
+        }
+    }
+
+    private static void putWhenPresent(Map<String, Object> description, String field, List<?> value) {
+        if (value != null && !value.isEmpty()) {
+            description.put(field, value);
+        }
+    }
+
+    private static void countTakenMedicine(List<String> takenMedicines,
+                                           List<String> takenEffectiveness,
+                                           Map<String, Integer> medicineCounts,
+                                           Map<String, String> effectivenessByMedicine) {
+        Iterator<String> effectivenessValues = takenEffectiveness.iterator();
+        for (String abbreviation : takenMedicines) {
+            medicineCounts.merge(abbreviation, 1, Integer::sum);
+            if (!effectivenessValues.hasNext()) {
+                continue;
+            }
+
+            String effectivenessValue = effectivenessValues.next();
+            if (effectivenessValue != null && !effectivenessValue.isBlank() && !effectivenessValue.equalsIgnoreCase("none")) {
+                effectivenessByMedicine.putIfAbsent(abbreviation, effectivenessValue);
+            }
+        }
+    }
+
+    private static List<Map<String, String>> durationsFromJson(JsonNode durations) {
+        List<Map<String, String>> ranges = new ArrayList<>();
+        if (durations == null || !durations.isArray()) {
+            return ranges;
+        }
+
+        for (JsonNode duration : durations) {
+            if (duration == null || !duration.isObject()) {
+                continue;
+            }
+            String start = nodeText(duration.get("start"));
+            String end = nodeText(duration.get("end"));
+            if (start == null || end == null) {
+                continue;
+            }
+            ranges.add(durationRange(start, end));
+        }
+
+        return ranges;
+    }
+
+    private static List<Map<String, String>> durationsFromLegacy(String description) {
+        List<Map<String, String>> ranges = new ArrayList<>();
+        if (description == null || description.isBlank()) {
+            return ranges;
+        }
+
+        String periodText = generateEventDetailMap(description).get("PD");
+        if (periodText == null || periodText.isBlank()) {
+            return ranges;
+        }
+
+        for (String period : periodText.replace("\"", "").split(",")) {
+            String hours = period.replaceAll("(?i)h", "").trim();
+            if (hours.isEmpty() || hours.toLowerCase().contains("none")) {
+                continue;
+            }
+            String[] bounds = hours.split("-");
+            if (bounds.length == 2 && !bounds[0].isBlank() && !bounds[1].isBlank()) {
+                ranges.add(durationRange(bounds[0].trim(), bounds[1].trim()));
+            }
+        }
+
+        return ranges;
+    }
+
+    private static Map<String, String> durationRange(String start, String end) {
+        Map<String, String> range = new LinkedHashMap<>();
+        range.put("start", start);
+        range.put("end", end);
+        return range;
+    }
+
+    private static Map<String, Boolean> midasFrom(JsonNode midas) {
+        Map<String, Boolean> values = new LinkedHashMap<>();
+        if (midas == null || !midas.isObject()) {
+            return values;
+        }
+
+        for (String field : MIDAS_FIELDS) {
+            JsonNode value = midas.get(field);
+            values.put(field, value != null && value.isBoolean() && value.asBoolean());
+        }
+
+        return values;
+    }
+
+    private static String nodeText(JsonNode node) {
+        if (node == null || node.isNull()) {
+            return null;
+        }
+        String text = node.asString();
+        return text == null || text.isBlank() ? null : text;
+    }
+
+    private static void addItemToList(List<String> list, String item) {
+        if (item == null || item.equals("none") || item.isEmpty()) {
+            return;
+        }
+        list.addAll(Arrays.asList(item.split(",")));
     }
 
     private static double calculateDuration(JsonNode durationNode) {

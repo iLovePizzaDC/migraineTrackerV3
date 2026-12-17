@@ -3,6 +3,8 @@ package com.unrealpizza.migrainetrackerv3.service;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.utils.DateHelper;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -37,6 +39,25 @@ class CalendarEventServiceTest {
                 DateHelper.startOfDay(from),
                 DateHelper.startOfNextDay(to)
         );
+    }
+
+    @Test
+    void migraineEventsSendTheCanonicalDescription() {
+        EventDto migraine = event("Migraine");
+        migraine.setDescription("MED:\"st,st\";EFF:\"yes,yes\";INT:\"high\";SYM:\"noi\";PD:\"10h-12h\";");
+        when(googleCalendarService.collectEvents(eq(7), any(), any())).thenReturn(List.of(migraine));
+
+        List<EventDto> events = calendarEventService.migraineEvents(
+                7,
+                LocalDate.of(2024, 1, 1),
+                LocalDate.of(2024, 1, 1),
+                null
+        );
+
+        JsonNode description = JsonMapper.builder().build().readTree(events.getFirst().getDescription());
+        assertEquals(2, description.get("medicine").get("st").asInt());
+        assertEquals("yes", description.get("effectiveness").get("st").asString());
+        assertEquals("10", description.get("duration").get(0).get("start").asString());
     }
 
     @Test

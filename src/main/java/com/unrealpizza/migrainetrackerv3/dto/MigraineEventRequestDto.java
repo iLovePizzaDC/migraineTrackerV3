@@ -3,6 +3,7 @@ package com.unrealpizza.migrainetrackerv3.dto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.List;
+import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class MigraineEventRequestDto {
@@ -10,8 +11,8 @@ public class MigraineEventRequestDto {
     private List<DurationRequestDto> duration;
     private String intensity;
     private String[] symptoms;
-    private String medicine;
-    private String effectiveness;
+    private Map<String, Integer> medicine;
+    private Map<String, String> effectiveness;
     private MidasDto midas;
     private String accessToken;
 
@@ -39,19 +40,19 @@ public class MigraineEventRequestDto {
         this.symptoms = symptoms;
     }
 
-    public String getMedicine() {
+    public Map<String, Integer> getMedicine() {
         return medicine;
     }
 
-    public void setMedicine(String medicine) {
+    public void setMedicine(Map<String, Integer> medicine) {
         this.medicine = medicine;
     }
 
-    public String getEffectiveness() {
+    public Map<String, String> getEffectiveness() {
         return effectiveness;
     }
 
-    public void setEffectiveness(String effectiveness) {
+    public void setEffectiveness(Map<String, String> effectiveness) {
         this.effectiveness = effectiveness;
     }
 

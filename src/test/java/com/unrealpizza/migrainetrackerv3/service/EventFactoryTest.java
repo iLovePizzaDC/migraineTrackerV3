@@ -10,6 +10,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 class EventFactoryTest {
 
@@ -31,8 +32,8 @@ class EventFactoryTest {
         request.setDuration(durations);
         request.setIntensity("high");
         request.setSymptoms(new String[]{"noi", "lig", "vis"});
-        request.setMedicine("at,st");
-        request.setEffectiveness("no,yes");
+        request.setMedicine(Map.of("at", 1, "st", 1));
+        request.setEffectiveness(Map.of("at", "no", "st", "yes"));
         request.setAccessToken("[ACCESS_TOKEN]");
 
         // when
@@ -46,9 +47,28 @@ class EventFactoryTest {
                   "duration": [{"start": "10", "end": "17"}],
                   "intensity": "high",
                   "symptoms": ["noi", "lig", "vis"],
-                  "medicine": "at,st",
-                  "effectiveness": "no,yes",
-                  "accessToken": "[ACCESS_TOKEN]"
+                  "medicine": {"at": 1, "st": 1},
+                  "effectiveness": {"at": "no", "st": "yes"}
+                }
+                """);
+
+        Assertions.assertEquals(expected, actual);
+    }
+
+    @Test
+    void createEventCountsRepeatedMedicine() {
+        MigraineEventRequestDto request = new MigraineEventRequestDto();
+        request.setMedicine(Map.of("st", 3, "suma", 1));
+        request.setEffectiveness(Map.of("st", "yes", "suma", "no"));
+
+        EventFactory eventFactory = new EventFactory(jsonMapper);
+        EventDto event = eventFactory.createEvent("2023-01-01", request);
+
+        JsonNode actual = jsonMapper.readTree(event.getDescription());
+        JsonNode expected = jsonMapper.readTree("""
+                {
+                  "medicine": {"st": 3, "suma": 1},
+                  "effectiveness": {"st": "yes", "suma": "no"}
                 }
                 """);
 

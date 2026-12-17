@@ -5,6 +5,8 @@ import com.unrealpizza.migrainetrackerv3.dto.DurationRequestDto;
 import com.unrealpizza.migrainetrackerv3.util.DescriptionEditor;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -333,5 +335,37 @@ class EventDetailsTest {
 
         // then
         Assertions.assertEquals(expected, actual);
+    }
+
+    @Test
+    void collectMedicinesOfEvent_as_counted_json() {
+        String description = """
+                {"medicine":{"st":3,"suma":1},"effectiveness":{"st":"yes","suma":"no"}}
+                """;
+
+        Assertions.assertEquals(List.of("st", "st", "st", "suma"), EventDetails.collectMedicinesOfEvent(description));
+        Assertions.assertEquals(List.of("yes", "yes", "yes", "no"), EventDetails.collectEffectivenessOfEvent(description));
+    }
+
+    @Test
+    void canonicalDescription_uses_the_same_shape_for_old_and_new_storage() {
+        JsonMapper jsonMapper = JsonMapper.builder().build();
+        String legacy = "MED:\"st,st,suma\";EFF:\"yes,yes,no\";INT:\"high\";SYM:\"noi,lig\";PD:\"10h-17h\";";
+        String commaJson = """
+                {"duration":[{"start":"10","end":"17"}],"intensity":"high","symptoms":["noi","lig"],"medicine":"st,st,suma","effectiveness":"yes,yes,no"}
+                """;
+        JsonNode expected = jsonMapper.readTree("""
+                {
+                  "duration": [{"start": "10", "end": "17"}],
+                  "intensity": "high",
+                  "symptoms": ["noi", "lig"],
+                  "medicine": {"st": 2, "suma": 1},
+                  "effectiveness": {"st": "yes", "suma": "no"}
+                }
+                """);
+
+        Assertions.assertEquals(expected, jsonMapper.readTree(EventDetails.canonicalDescription(legacy)));
+        Assertions.assertEquals(expected, jsonMapper.readTree(EventDetails.canonicalDescription(commaJson)));
+        Assertions.assertEquals(expected, jsonMapper.readTree(EventDetails.canonicalDescription(expected.toString())));
     }
 }
