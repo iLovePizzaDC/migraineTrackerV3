@@ -29,6 +29,7 @@ public class ProdWebConfig implements WebMvcConfigurer {
                         "GET",
                         "POST",
                         "PUT",
+                        "PATCH",
                         "DELETE",
                         "HEAD",
                         "OPTIONS"

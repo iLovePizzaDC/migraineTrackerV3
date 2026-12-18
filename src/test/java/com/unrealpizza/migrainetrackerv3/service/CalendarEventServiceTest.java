@@ -9,6 +9,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -24,7 +25,12 @@ import static org.mockito.Mockito.when;
 class CalendarEventServiceTest {
 
     private final GoogleCalendarService googleCalendarService = mock(GoogleCalendarService.class);
-    private final CalendarEventService calendarEventService = new CalendarEventService(googleCalendarService, null);
+    private final MedicineStockService medicineStockService = mock(MedicineStockService.class);
+    private final CalendarEventService calendarEventService = new CalendarEventService(
+            googleCalendarService,
+            null,
+            medicineStockService
+    );
 
     @Test
     void migraineEventsUseBerlinDayBoundsAndDropOtherSummaries() {
@@ -153,6 +159,50 @@ class CalendarEventServiceTest {
                 DateHelper.startOfDay(LocalDate.of(2024, 1, 1)),
                 DateHelper.startOfNextDay(LocalDate.of(2024, 3, 31))
         );
+    }
+
+    @Test
+    void saveMigraineEventAdjustsStockBeforeReplacingTheDay() {
+        EventDto previous = event("Migraine");
+        previous.setId("event-1");
+        previous.setDescription("{\"medicine\":\"ibu,ibu\"}");
+        when(googleCalendarService.collectEvents(eq(7), any(), any())).thenReturn(List.of(previous));
+
+        MigraineEventRequestDto request = new MigraineEventRequestDto();
+        Map<String, Integer> medicine = new LinkedHashMap<>();
+        medicine.put("ibu", 3);
+        medicine.put("suma", 1);
+        request.setMedicine(medicine);
+        EventDto created = event("Migraine");
+        when(googleCalendarService.insertEvent(7, request, "2024-01-02")).thenReturn(created);
+
+        LocalDate date = LocalDate.of(2024, 1, 2);
+        EventDto saved = calendarEventService.saveMigraineEvent(7, date, request);
+
+        assertEquals(created, saved);
+        var order = inOrder(medicineStockService, googleCalendarService);
+        order.verify(medicineStockService).applyTakenDifference(
+                7,
+                List.of("ibu", "ibu"),
+                List.of("ibu", "ibu", "ibu", "suma")
+        );
+        order.verify(googleCalendarService).insertEvent(7, request, "2024-01-02");
+        order.verify(googleCalendarService).removeEvent(7, "event-1");
+    }
+
+    @Test
+    void deleteMigraineEventReturnsItsMedicinesBeforeRemovingIt() {
+        EventDto previous = event("Migraine");
+        previous.setId("event-1");
+        previous.setDescription("{\"medicine\":\"ibu,suma\"}");
+        when(googleCalendarService.collectEvents(eq(7), any(), any())).thenReturn(List.of(previous));
+
+        calendarEventService.deleteMigraineEvent(7, LocalDate.of(2024, 1, 2));
+
+        var order = inOrder(medicineStockService, googleCalendarService);
+        order.verify(medicineStockService).applyTakenDifference(7, List.of("ibu", "suma"), List.of());
+        order.verify(googleCalendarService).removeEvent(7, "event-1");
+        verify(googleCalendarService, never()).insertEvent(any(), any(), any());
     }
 
     private EventDto event(String summary) {

@@ -1,6 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
 import com.unrealpizza.migrainetrackerv3.repository.MedicineRepository;
+import com.unrealpizza.migrainetrackerv3.repository.MedicineStockRepository;
 import com.unrealpizza.migrainetrackerv3.repository.UserMedicineRepository;
 import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
 import org.springframework.stereotype.Service;
@@ -14,10 +15,14 @@ public class UserMedicineService {
     private static final Logger LOGGER = Logger.getLogger(UserMedicineService.class.getName());
     private final MedicineRepository medicineRepository;
     private final UserMedicineRepository userMedicineRepository;
+    private final MedicineStockRepository medicineStockRepository;
 
-    public UserMedicineService(MedicineRepository medicineRepository, UserMedicineRepository userMedicineRepository) {
+    public UserMedicineService(MedicineRepository medicineRepository,
+                               UserMedicineRepository userMedicineRepository,
+                               MedicineStockRepository medicineStockRepository) {
         this.medicineRepository = medicineRepository;
         this.userMedicineRepository = userMedicineRepository;
+        this.medicineStockRepository = medicineStockRepository;
     }
 
     public MedicineDto insertMedicine(String name, String abbreviation, String type, Integer userId) {
@@ -57,7 +62,7 @@ public class UserMedicineService {
             userMedicineRepository.deleteUserMedicine(id, userId);
             boolean existsMedicineIdInUserMedicines = userMedicineRepository.existsMedicineIdInUserMedicines(id);
 
-            if (!existsMedicineIdInUserMedicines) {
+            if (!existsMedicineIdInUserMedicines && !medicineStockRepository.existsByMedicineId(id)) {
                 medicineRepository.deleteMedicine(id);
             }
         }

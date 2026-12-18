@@ -91,6 +91,13 @@ public class MedicineRepository {
         return medicines.getFirst();
     }
 
+    public boolean existsById(String id) {
+        String sql = "SELECT COUNT(*) FROM medicines WHERE medicine_id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, id);
+
+        return count != null && count > 0;
+    }
+
     public void deleteMedicine(String id) {
         String sql = "DELETE FROM medicines WHERE medicine_id = ?";
         jdbcTemplate.update(sql, id);

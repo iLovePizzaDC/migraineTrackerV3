@@ -11,9 +11,12 @@ import com.unrealpizza.migrainetrackerv3.enums.FetchType;
 import com.unrealpizza.migrainetrackerv3.enums.TimeFrameUnit;
 import com.unrealpizza.migrainetrackerv3.utils.DateHelper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -30,10 +33,14 @@ public class CalendarEventService {
 
     private final GoogleCalendarService googleCalendarService;
     private final AreaChartService areaChartService;
+    private final MedicineStockService medicineStockService;
 
-    public CalendarEventService(GoogleCalendarService googleCalendarService, AreaChartService areaChartService) {
+    public CalendarEventService(GoogleCalendarService googleCalendarService,
+                                AreaChartService areaChartService,
+                                MedicineStockService medicineStockService) {
         this.googleCalendarService = googleCalendarService;
         this.areaChartService = areaChartService;
+        this.medicineStockService = medicineStockService;
     }
 
     public List<EventDto> migraineEvents(Integer userId, LocalDate dateMin, LocalDate dateMax, String filter) {
@@ -120,31 +127,48 @@ public class CalendarEventService {
         return events;
     }
 
+    @Transactional
     public EventDto saveMigraineEvent(Integer userId, LocalDate date, MigraineEventRequestDto request) {
-        List<String> previousEventIds = migraineEventIdsOn(userId, date);
+        List<EventDto> previousEvents = migraineEventsOn(userId, date);
+        medicineStockService.applyTakenDifference(
+                userId,
+                medicinesOf(previousEvents),
+                abbreviationsOf(request == null ? null : request.getMedicine())
+        );
+
         EventDto saved = googleCalendarService.insertEvent(userId, request, date.toString());
         if (saved == null) {
-            return null;
+            throw new IllegalStateException("Migraine event was not created");
         }
 
         normalizeDescription(saved);
-        removeEvents(userId, previousEventIds, saved.getId());
+        removeEvents(userId, eventIds(previousEvents), saved.getId());
         return saved;
     }
 
+    @Transactional
     public void deleteMigraineEvent(Integer userId, LocalDate date) {
-        removeEvents(userId, migraineEventIdsOn(userId, date), null);
+        List<EventDto> previousEvents = migraineEventsOn(userId, date);
+        if (previousEvents.isEmpty()) {
+            return;
+        }
+
+        medicineStockService.applyTakenDifference(userId, medicinesOf(previousEvents), List.of());
+        removeEvents(userId, eventIds(previousEvents), null);
     }
 
-    private List<String> migraineEventIdsOn(Integer userId, LocalDate date) {
+    private List<EventDto> migraineEventsOn(Integer userId, LocalDate date) {
         return googleCalendarService.collectEvents(
                         userId,
                         DateHelper.startOfDay(date),
                         DateHelper.startOfNextDay(date)
                 ).stream()
                 .filter(event -> "Migraine".equals(event.getSummary()))
-                .map(EventDto::getId)
                 .toList();
+    }
+
+    private static List<String> eventIds(List<EventDto> events) {
+        return events.stream().map(EventDto::getId).toList();
     }
 
     private void removeEvents(Integer userId, List<String> eventIds, String keptEventId) {
@@ -153,6 +177,42 @@ public class CalendarEventService {
                 googleCalendarService.removeEvent(userId, eventId);
             }
         }
+    }
+
+    private static List<String> medicinesOf(List<EventDto> events) {
+        List<String> medicines = new ArrayList<>();
+        for (EventDto event : events) {
+            medicines.addAll(medicinesOf(event));
+        }
+        return medicines;
+    }
+
+    private static List<String> medicinesOf(EventDto event) {
+        if (event == null || event.getDescription() == null) {
+            return List.of();
+        }
+        if (event.getDescription() instanceof String stored && stored.isBlank()) {
+            return List.of();
+        }
+
+        return EventDetails.collectMedicinesOfEvent(event.getDescription());
+    }
+
+    private static List<String> abbreviationsOf(Map<String, Integer> medicine) {
+        if (medicine == null || medicine.isEmpty()) {
+            return List.of();
+        }
+
+        List<String> abbreviations = new ArrayList<>();
+        for (Map.Entry<String, Integer> entry : medicine.entrySet()) {
+            String abbreviation = entry.getKey() == null ? "" : entry.getKey().trim();
+            Integer doseCount = entry.getValue();
+            if (abbreviation.isEmpty() || abbreviation.equalsIgnoreCase("none") || doseCount == null || doseCount <= 0) {
+                continue;
+            }
+            abbreviations.addAll(Collections.nCopies(doseCount, abbreviation));
+        }
+        return abbreviations;
     }
 
     private static void normalizeDescription(EventDto event) {

@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.9.0](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.8.1...v1.9.0) (2026-12-17)
+
+
+### Features
+
+* add stock ([#142](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/142)) ([6145d59](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/6145d5906ed4ac2f8408dd72f1829be9fe1ebfe6))
+
+
+### Bug Fixes
+
+* add missing select for medicineId ([#141](https://github.com/iLovePizzaDC/migraineTrackerV3/issues/141)) ([b8df692](https://github.com/iLovePizzaDC/migraineTrackerV3/commit/b8df6929358a049c280f398435b46232b7d08acb))
+
 ## [1.8.1](https://github.com/iLovePizzaDC/migraineTrackerV3/compare/v1.8.0...v1.8.1) (2026-12-16)
 
 
