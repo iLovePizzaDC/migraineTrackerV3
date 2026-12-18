@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -65,9 +66,16 @@ public class AreaChartService {
         LocalDate end = interval.end();
 
         return base.stream()
-                .filter(ev -> {
-                    LocalDate date = LocalDate.parse(ev.getStart().getDate());
-                    return !date.isBefore(start) && !date.isAfter(end);
+                .filter(event -> {
+                    if (event.getStart() == null || event.getStart().getDate() == null) {
+                        return false;
+                    }
+                    try {
+                        LocalDate date = LocalDate.parse(event.getStart().getDate());
+                        return !date.isBefore(start) && !date.isAfter(end);
+                    } catch (DateTimeParseException ex) {
+                        return false;
+                    }
                 })
                 .toList();
     }

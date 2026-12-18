@@ -49,11 +49,9 @@ public class MigraineEventsController {
     }
 
     @DeleteMapping("MigraineEvent")
-    public ResponseEntity<Object> deleteMigraineEvent(@RequestAttribute("userId") Integer userId,
-                                                      @RequestParam LocalDate date) {
-
+    public ResponseEntity<Void> deleteMigraineEvent(@RequestAttribute("userId") Integer userId,
+                                                    @RequestParam LocalDate date) {
         calendarEventService.deleteMigraineEvent(userId, date);
-
-        return ResponseEntity.status(HttpStatus.OK).build();
+        return ResponseEntity.ok().build();
     }
 }
