@@ -5,6 +5,7 @@ import com.unrealpizza.migrainetrackerv3.repository.MedicineStockRepository;
 import com.unrealpizza.migrainetrackerv3.repository.UserMedicineRepository;
 import com.unrealpizza.migrainetrackerv3.dto.MedicineDto;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.logging.Logger;
@@ -54,18 +55,23 @@ public class UserMedicineService {
         return created;
     }
 
+    @Transactional
     public void deleteMedicine(String abbreviation, Integer userId) {
-        String abbreviationLowerCase = abbreviation.toLowerCase();
-        String id = medicineRepository.getMedicineIdByAbbreviation(abbreviationLowerCase);
-
-        if (id != null) {
-            userMedicineRepository.deleteUserMedicine(id, userId);
-            boolean existsMedicineIdInUserMedicines = userMedicineRepository.existsMedicineIdInUserMedicines(id);
-
-            if (!existsMedicineIdInUserMedicines && !medicineStockRepository.existsByMedicineId(id)) {
-                medicineRepository.deleteMedicine(id);
-            }
+        String medicineId = medicineRepository.getMedicineIdByAbbreviation(abbreviation.toLowerCase());
+        if (medicineId == null) {
+            return;
         }
+
+        medicineStockRepository.deleteByUserAndMedicine(userId, medicineId);
+        userMedicineRepository.deleteUserMedicine(medicineId, userId);
+
+        boolean stillUsed = userMedicineRepository.existsMedicineIdInUserMedicines(medicineId)
+                || medicineStockRepository.existsByMedicineId(medicineId);
+        if (stillUsed) {
+            return;
+        }
+
+        medicineRepository.deleteMedicine(medicineId);
     }
 
     public List<MedicineDto> collectMedicine(Integer userId) {

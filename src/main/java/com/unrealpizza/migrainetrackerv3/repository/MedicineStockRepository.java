@@ -96,6 +96,12 @@ public class MedicineStockRepository {
         return stocks.isEmpty() ? null : stocks.getFirst();
     }
 
+    public void deleteByUserAndMedicine(Integer userId, String medicineId) {
+        String sql = "DELETE FROM medicine_stock WHERE user_id = ? AND medicine_id = ?";
+        int rows = jdbcTemplate.update(sql, userId, medicineId);
+        LOGGER.log(Level.INFO, "Deleted {0} stock rows for user {1} and medicine {2}", new Object[]{rows, userId, medicineId});
+    }
+
     public boolean existsByMedicineId(String medicineId) {
         String sql = "SELECT COUNT(*) FROM medicine_stock WHERE medicine_id = ?";
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, medicineId);
