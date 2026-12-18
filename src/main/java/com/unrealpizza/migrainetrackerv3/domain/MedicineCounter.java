@@ -15,6 +15,7 @@ public class MedicineCounter {
     private final String filter;
 
     private Set<String> medicineFilterSet = null;
+    private String effectivenessFilter = null;
     private Map<String, String> effectivenessFilterMap = null;
 
     public MedicineCounter(List<EventDto> events) {
@@ -33,23 +34,58 @@ public class MedicineCounter {
         int medicineCount = 0;
 
         for (EventDto event : events) {
-            List<String> eventMedicines = EventDetails.collectMedicinesOfEvent(event.getDescription());
-            List<String> eventEffectiveness = EventDetails.collectEffectivenessOfEvent(event.getDescription());
+            Map<String, Object> details = EventDetails.canonicalDetails(event.getDescription());
+            Map<String, Integer> doses = integerMap(details.get("medicine"));
+            Map<String, Integer> effective = integerMap(details.get("effectiveness"));
 
-            for (int index = 0; index < eventMedicines.size(); index++) {
-                String medicine = eventMedicines.get(index);
-                String effectiveness = eventEffectiveness.get(index);
-
-                boolean matchesMedicineFilter = (medicineFilterSet == null || medicineFilterSet.contains(medicine));
-                boolean matchesEffectivenessFilter = (effectivenessFilterMap == null || Objects.equals(effectivenessFilterMap.get(medicine), effectiveness));
-
-                if (matchesMedicineFilter && matchesEffectivenessFilter) {
-                    medicineCount++;
+            for (Map.Entry<String, Integer> entry : doses.entrySet()) {
+                String medicine = entry.getKey();
+                if (medicineFilterSet != null && !medicineFilterSet.contains(medicine)) {
+                    continue;
                 }
+
+                int taken = entry.getValue();
+                int worked = effective.getOrDefault(medicine, 0);
+                medicineCount += matchingDoses(medicine, taken, worked);
             }
         }
 
         return medicineCount;
+    }
+
+    private int matchingDoses(String medicine, int taken, int worked) {
+        String expected = effectivenessFilter;
+        if (expected == null && effectivenessFilterMap != null) {
+            expected = effectivenessFilterMap.get(medicine);
+            if (expected == null) {
+                return 0;
+            }
+        }
+        if (expected == null) {
+            return taken;
+        }
+        if ("yes".equalsIgnoreCase(expected)) {
+            return worked;
+        }
+        if ("no".equalsIgnoreCase(expected)) {
+            return Math.max(0, taken - worked);
+        }
+        return 0;
+    }
+
+    private static Map<String, Integer> integerMap(Object value) {
+        if (!(value instanceof Map<?, ?> source)) {
+            return Map.of();
+        }
+
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : source.entrySet()) {
+            if (!(entry.getKey() instanceof String key) || !(entry.getValue() instanceof Number number)) {
+                continue;
+            }
+            counts.put(key, number.intValue());
+        }
+        return counts;
     }
 
     private void parseFilter() {
@@ -62,11 +98,19 @@ public class MedicineCounter {
             });
 
             if (filters.containsKey("effectiveness")) {
-                effectivenessFilterMap = JSON_MAPPER.convertValue(
-                        filters.get("effectiveness"),
-                        new TypeReference<Map<String, String>>() {
-                        }
-                );
+                Object effectiveness = filters.get("effectiveness");
+                if (effectiveness instanceof String value) {
+                    String normalized = value.trim().toLowerCase();
+                    if ("yes".equals(normalized) || "no".equals(normalized)) {
+                        effectivenessFilter = normalized;
+                    }
+                } else if (effectiveness != null) {
+                    effectivenessFilterMap = JSON_MAPPER.convertValue(
+                            effectiveness,
+                            new TypeReference<Map<String, String>>() {
+                            }
+                    );
+                }
             }
 
             if (filters.containsKey("medicines")) {

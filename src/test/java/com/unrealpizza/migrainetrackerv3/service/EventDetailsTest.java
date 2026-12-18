@@ -360,12 +360,40 @@ class EventDetailsTest {
                   "intensity": "high",
                   "symptoms": ["noi", "lig"],
                   "medicine": {"st": 2, "suma": 1},
-                  "effectiveness": {"st": "yes", "suma": "no"}
+                  "effectiveness": {"st": 2, "suma": 0}
                 }
                 """);
 
-        Assertions.assertEquals(expected, jsonMapper.readTree(EventDetails.canonicalDescription(legacy)));
-        Assertions.assertEquals(expected, jsonMapper.readTree(EventDetails.canonicalDescription(commaJson)));
-        Assertions.assertEquals(expected, jsonMapper.readTree(EventDetails.canonicalDescription(expected.toString())));
+        Assertions.assertEquals(expected, jsonMapper.valueToTree(EventDetails.canonicalDetails(legacy)));
+        Assertions.assertEquals(expected, jsonMapper.valueToTree(EventDetails.canonicalDetails(commaJson)));
+        Assertions.assertEquals(expected, jsonMapper.valueToTree(EventDetails.canonicalDetails(expected)));
+    }
+
+    @Test
+    void canonicalDetails_keeps_effectiveness_counts() {
+        JsonNode description = JsonMapper.builder().build().valueToTree(EventDetails.canonicalDetails("""
+                {"medicine":{"st":3,"suma":1},"effectiveness":{"st":2,"suma":0}}
+                """));
+
+        Assertions.assertEquals(3, description.get("medicine").get("st").asInt());
+        Assertions.assertEquals(1, description.get("medicine").get("suma").asInt());
+        Assertions.assertEquals(2, description.get("effectiveness").get("st").asInt());
+        Assertions.assertEquals(0, description.get("effectiveness").get("suma").asInt());
+    }
+
+    @Test
+    void canonicalDetails_counts_mixed_effectiveness_per_dose() {
+        JsonNode description = JsonMapper.builder().build().valueToTree(EventDetails.canonicalDetails(
+                "MED:\"st,st\";EFF:\"yes,no\";"
+        ));
+
+        Assertions.assertEquals(2, description.get("medicine").get("st").asInt());
+        Assertions.assertEquals(1, description.get("effectiveness").get("st").asInt());
+    }
+
+    @Test
+    void collectDurationOfEvent_ignores_incomplete_ranges() {
+        Assertions.assertEquals(0, EventDetails.collectDurationOfEvent("MED:\"st\";"));
+        Assertions.assertEquals(0, EventDetails.collectDurationOfEvent("{\"duration\":[{\"start\":\"10\"}]}"));
     }
 }

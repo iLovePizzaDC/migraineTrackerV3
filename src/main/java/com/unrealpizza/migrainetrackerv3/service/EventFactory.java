@@ -5,8 +5,6 @@ import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.dto.MigraineEventRequestDto;
 import com.unrealpizza.migrainetrackerv3.dto.RemindersDto;
 import org.springframework.stereotype.Service;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -23,12 +21,6 @@ public class EventFactory {
     private static final String VISIBILITY = "default";
     private static final String TRANSPARENCY = "transparent";
 
-    private final JsonMapper jsonMapper;
-
-    public EventFactory(JsonMapper jsonMapper) {
-        this.jsonMapper = jsonMapper;
-    }
-
     public EventDto createEvent(String startDate, MigraineEventRequestDto request) {
         LocalDate localDate = LocalDate.parse(startDate, FORMATTER);
         String endDate = localDate.plusDays(1).format(FORMATTER);
@@ -40,13 +32,7 @@ public class EventFactory {
         event.setTransparency(TRANSPARENCY);
         event.setStart(createDateVo(startDate));
         event.setEnd(createDateVo(endDate));
-
-        try {
-            event.setDescription(jsonMapper.writeValueAsString(descriptionOf(request)));
-        } catch (JacksonException e) {
-            throw new RuntimeException("Could not serialize request", e);
-        }
-
+        event.setDescription(descriptionOf(request));
         event.setReminders(createDefaultReminders());
 
         return event;
@@ -65,7 +51,7 @@ public class EventFactory {
         }
 
         Map<String, Integer> medicine = countedMedicine(request.getMedicine());
-        Map<String, String> effectiveness = effectivenessFor(medicine, request.getEffectiveness());
+        Map<String, Integer> effectiveness = effectivenessFor(medicine, request.getEffectiveness());
         if (!medicine.isEmpty()) {
             description.put("medicine", medicine);
         }
@@ -97,21 +83,19 @@ public class EventFactory {
         return counts;
     }
 
-    private static Map<String, String> effectivenessFor(Map<String, Integer> medicine, Map<String, String> effectiveness) {
-        Map<String, String> values = new LinkedHashMap<>();
+    private static Map<String, Integer> effectivenessFor(Map<String, Integer> medicine, Map<String, Integer> effectiveness) {
+        Map<String, Integer> values = new LinkedHashMap<>();
         if (effectiveness == null) {
             return values;
         }
 
         for (String abbreviation : medicine.keySet()) {
-            String effectivenessValue = effectiveness.get(abbreviation);
+            Integer effectivenessValue = effectiveness.get(abbreviation);
             if (effectivenessValue == null) {
                 continue;
             }
-            String normalizedEffectiveness = effectivenessValue.trim();
-            if (!normalizedEffectiveness.isEmpty() && !normalizedEffectiveness.equalsIgnoreCase("none")) {
-                values.put(abbreviation, normalizedEffectiveness);
-            }
+            int doseCount = medicine.get(abbreviation);
+            values.put(abbreviation, Math.clamp(effectivenessValue, 0, doseCount));
         }
 
         return values;

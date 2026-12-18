@@ -33,14 +33,14 @@ class EventFactoryTest {
         request.setIntensity("high");
         request.setSymptoms(new String[]{"noi", "lig", "vis"});
         request.setMedicine(Map.of("at", 1, "st", 1));
-        request.setEffectiveness(Map.of("at", "no", "st", "yes"));
+        request.setEffectiveness(Map.of("at", 0, "st", 1));
         request.setAccessToken("[ACCESS_TOKEN]");
 
         // when
-        EventFactory eventFactory = new EventFactory(jsonMapper);
+        EventFactory eventFactory = new EventFactory();
         EventDto event = eventFactory.createEvent(date, request);
 
-        JsonNode actual = jsonMapper.readTree(event.getDescription());
+        JsonNode actual = jsonMapper.valueToTree(event.getDescription());
 
         JsonNode expected = jsonMapper.readTree("""
                 {
@@ -48,7 +48,7 @@ class EventFactoryTest {
                   "intensity": "high",
                   "symptoms": ["noi", "lig", "vis"],
                   "medicine": {"at": 1, "st": 1},
-                  "effectiveness": {"at": "no", "st": "yes"}
+                  "effectiveness": {"at": 0, "st": 1}
                 }
                 """);
 
@@ -59,16 +59,16 @@ class EventFactoryTest {
     void createEventCountsRepeatedMedicine() {
         MigraineEventRequestDto request = new MigraineEventRequestDto();
         request.setMedicine(Map.of("st", 3, "suma", 1));
-        request.setEffectiveness(Map.of("st", "yes", "suma", "no"));
+        request.setEffectiveness(Map.of("st", 1, "suma", 0));
 
-        EventFactory eventFactory = new EventFactory(jsonMapper);
+        EventFactory eventFactory = new EventFactory();
         EventDto event = eventFactory.createEvent("2023-01-01", request);
 
-        JsonNode actual = jsonMapper.readTree(event.getDescription());
+        JsonNode actual = jsonMapper.valueToTree(event.getDescription());
         JsonNode expected = jsonMapper.readTree("""
                 {
                   "medicine": {"st": 3, "suma": 1},
-                  "effectiveness": {"st": "yes", "suma": "no"}
+                  "effectiveness": {"st": 1, "suma": 0}
                 }
                 """);
 

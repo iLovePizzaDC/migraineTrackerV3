@@ -12,6 +12,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -40,7 +41,7 @@ public class GoogleCalendarClient {
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
-                .bodyValue(event)
+                .bodyValue(calendarPayload(event))
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, resp -> calendarError(resp, "insert"))
                 .bodyToMono(EventDto.class)
@@ -120,6 +121,20 @@ public class GoogleCalendarClient {
 
                     return new RuntimeException("Google Calendar " + action + " failed: " + body);
                 });
+    }
+
+    private JsonNode calendarPayload(EventDto event) {
+        JsonNode payload = jsonMapper.valueToTree(event);
+        if (!(payload instanceof ObjectNode eventNode)) {
+            return payload;
+        }
+
+        JsonNode description = eventNode.get("description");
+        if (description != null && !description.isNull() && !description.isString()) {
+            eventNode.put("description", jsonMapper.writeValueAsString(description));
+        }
+
+        return eventNode;
     }
 
     private List<EventDto> parseEvents(String json) {

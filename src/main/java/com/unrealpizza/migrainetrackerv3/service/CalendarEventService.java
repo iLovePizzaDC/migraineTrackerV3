@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class CalendarEventService {
@@ -95,7 +96,7 @@ public class CalendarEventService {
     }
 
     public int midasScore(Integer userId, LocalDate end) {
-        LocalDate start = end.minusMonths(3).withDayOfMonth(1);
+        LocalDate start = end.withDayOfMonth(1).minusMonths(2);
         LocalDate inclusiveEnd = end.withDayOfMonth(end.lengthOfMonth());
         List<EventDto> events = googleCalendarService.collectEvents(
                 userId,
@@ -112,30 +113,62 @@ public class CalendarEventService {
     }
 
     public List<EventDto> prophylaxisEvents(Integer userId) {
-        return new EventFilter(googleCalendarService.collectRecurringEvents(userId)).filterProphylaxisEvents();
+        List<EventDto> events = new EventFilter(googleCalendarService.collectRecurringEvents(userId))
+                .filterProphylaxisEvents();
+        events.forEach(CalendarEventService::normalizeProphylaxisDescription);
+
+        return events;
     }
 
     public EventDto saveMigraineEvent(Integer userId, LocalDate date, MigraineEventRequestDto request) {
-        List<EventDto> existing = googleCalendarService.collectEvents(
-                userId,
-                DateHelper.startOfDay(date),
-                DateHelper.startOfNextDay(date)
-        );
-
-        existing.stream()
-                .filter(event -> "Migraine".equals(event.getSummary()))
-                .findFirst()
-                .ifPresent(event -> googleCalendarService.removeEvent(userId, event.getId()));
-
+        List<String> previousEventIds = migraineEventIdsOn(userId, date);
         EventDto saved = googleCalendarService.insertEvent(userId, request, date.toString());
-        normalizeDescription(saved);
+        if (saved == null) {
+            return null;
+        }
 
+        normalizeDescription(saved);
+        removeEvents(userId, previousEventIds, saved.getId());
         return saved;
+    }
+
+    public void deleteMigraineEvent(Integer userId, LocalDate date) {
+        removeEvents(userId, migraineEventIdsOn(userId, date), null);
+    }
+
+    private List<String> migraineEventIdsOn(Integer userId, LocalDate date) {
+        return googleCalendarService.collectEvents(
+                        userId,
+                        DateHelper.startOfDay(date),
+                        DateHelper.startOfNextDay(date)
+                ).stream()
+                .filter(event -> "Migraine".equals(event.getSummary()))
+                .map(EventDto::getId)
+                .toList();
+    }
+
+    private void removeEvents(Integer userId, List<String> eventIds, String keptEventId) {
+        for (String eventId : eventIds) {
+            if (eventId != null && !eventId.equals(keptEventId)) {
+                googleCalendarService.removeEvent(userId, eventId);
+            }
+        }
     }
 
     private static void normalizeDescription(EventDto event) {
         if (event != null) {
-            event.setDescription(EventDetails.canonicalDescription(event.getDescription()));
+            event.setDescription(EventDetails.canonicalDetails(event.getDescription()));
+        }
+    }
+
+    private static void normalizeProphylaxisDescription(EventDto event) {
+        if (event == null || !(event.getDescription() instanceof String stored)) {
+            return;
+        }
+
+        Map<String, Object> description = EventDetails.objectFromStoredText(stored);
+        if (description != null) {
+            event.setDescription(description);
         }
     }
 

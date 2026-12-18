@@ -7,7 +7,7 @@ public class EventDto {
 
     private String id;
     private String summary;
-    private String description;
+    private Object description;
     private String eventType;
     private String visibility;
     private String colorId;
@@ -33,11 +33,11 @@ public class EventDto {
         this.summary = summary;
     }
 
-    public String getDescription() {
+    public Object getDescription() {
         return description;
     }
 
-    public void setDescription(String description) {
+    public void setDescription(Object description) {
         this.description = description;
     }
 

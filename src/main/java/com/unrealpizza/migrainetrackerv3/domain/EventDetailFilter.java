@@ -67,20 +67,24 @@ public class EventDetailFilter {
 
     private boolean hasSymptom(String filter) {
         List<String> symptoms = EventDetails.collectSymptomsOfEvent(event.getDescription());
-        List<String> expected = Arrays.asList(filter.split(","));
-        return symptoms.stream().anyMatch(expected::contains);
+        return symptoms.stream().anyMatch(tokens(filter)::contains);
     }
 
     private boolean hasMedicine(String filter) {
         List<String> medicines = EventDetails.collectMedicinesOfEvent(event.getDescription());
-        List<String> expected = Arrays.asList(filter.split(","));
-        return medicines.stream().anyMatch(expected::contains);
+        return medicines.stream().anyMatch(tokens(filter)::contains);
     }
 
     private boolean hasMidasCriterion(String filter) {
         List<String> criteria = EventDetails.collectMidasCriteriaOfEvent(event.getDescription());
-        List<String> expected = Arrays.asList(filter.split(","));
-        return criteria.stream().anyMatch(expected::contains);
+        return criteria.stream().anyMatch(tokens(filter)::contains);
+    }
+
+    private static List<String> tokens(String filter) {
+        return Arrays.stream(filter.split(","))
+                .map(String::trim)
+                .filter(token -> !token.isEmpty())
+                .toList();
     }
 
     private static boolean isNumeric(String value) {

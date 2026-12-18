@@ -12,7 +12,7 @@ public class MigraineEventRequestDto {
     private String intensity;
     private String[] symptoms;
     private Map<String, Integer> medicine;
-    private Map<String, String> effectiveness;
+    private Map<String, Integer> effectiveness;
     private MidasDto midas;
     private String accessToken;
 
@@ -48,11 +48,11 @@ public class MigraineEventRequestDto {
         this.medicine = medicine;
     }
 
-    public Map<String, String> getEffectiveness() {
+    public Map<String, Integer> getEffectiveness() {
         return effectiveness;
     }
 
-    public void setEffectiveness(Map<String, String> effectiveness) {
+    public void setEffectiveness(Map<String, Integer> effectiveness) {
         this.effectiveness = effectiveness;
     }
 
