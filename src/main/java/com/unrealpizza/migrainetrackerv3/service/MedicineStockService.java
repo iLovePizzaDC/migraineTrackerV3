@@ -88,6 +88,14 @@ public class MedicineStockService {
         return medicineStockRepository.updateQuantity(userId, id, request.getQuantity());
     }
 
+    public boolean delete(Integer userId, String id) {
+        if (isNotNumericId(id)) {
+            return false;
+        }
+
+        return medicineStockRepository.deleteById(userId, id);
+    }
+
     private void adjust(Integer userId, String abbreviation, int takenDifference) {
         String medicineId = medicineRepository.getMedicineIdByAbbreviation(abbreviation);
         if (medicineId == null) {

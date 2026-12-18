@@ -10,8 +10,10 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
@@ -122,6 +124,30 @@ class MedicineStockServiceTest {
 
         verify(medicineStockRepository).updateQuantity(7, "10", 0);
         verify(medicineStockRepository).updateQuantity(7, "10", 2);
+    }
+
+    @Test
+    void deleteRemovesTheStockAndLeavesTheMedicine() {
+        when(medicineStockRepository.deleteById(7, "9")).thenReturn(true);
+
+        assertTrue(medicineStockService.delete(7, "9"));
+
+        verify(medicineRepository, never()).existsById(any());
+        verify(medicineRepository, never()).getMedicineIdByAbbreviation(any());
+    }
+
+    @Test
+    void deleteOfAnotherUsersStockIsMissing() {
+        when(medicineStockRepository.deleteById(7, "9")).thenReturn(false);
+
+        assertFalse(medicineStockService.delete(7, "9"));
+    }
+
+    @Test
+    void deleteRejectsANonNumericId() {
+        assertFalse(medicineStockService.delete(7, "stock-9"));
+
+        verify(medicineStockRepository, never()).deleteById(any(), any());
     }
 
     @Test

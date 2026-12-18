@@ -6,6 +6,7 @@ import com.unrealpizza.migrainetrackerv3.dto.MedicineStockRequestDto;
 import com.unrealpizza.migrainetrackerv3.service.MedicineStockService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -65,5 +66,17 @@ public class MedicineStockController {
 
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
         }
+    }
+
+    @DeleteMapping("MedicineStock/{id}")
+    public ResponseEntity<Void> deleteMedicineStock(@RequestAttribute("userId") Integer userId,
+                                                    @PathVariable String id) {
+
+        if (!medicineStockService.delete(userId, id)) {
+
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok().build();
     }
 }
