@@ -1,5 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
+import com.unrealpizza.migrainetrackerv3.exception.InvalidRequestException;
 import com.unrealpizza.migrainetrackerv3.dto.MedicineStockDto;
 import com.unrealpizza.migrainetrackerv3.dto.MedicineStockQuantityDto;
 import com.unrealpizza.migrainetrackerv3.dto.MedicineStockRequestDto;
@@ -7,7 +8,7 @@ import com.unrealpizza.migrainetrackerv3.repository.MedicineRepository;
 import com.unrealpizza.migrainetrackerv3.repository.MedicineStockRepository;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -45,8 +46,8 @@ class MedicineStockServiceTest {
     void createRejectsUnknownMedicine() {
         when(medicineRepository.existsById("4")).thenReturn(false);
 
-        IllegalArgumentException error = assertThrows(
-                IllegalArgumentException.class,
+        InvalidRequestException error = assertThrows(
+                InvalidRequestException.class,
                 () -> medicineStockService.create(7, request("4", 18, 5))
         );
 
@@ -72,7 +73,7 @@ class MedicineStockServiceTest {
         MedicineStockQuantityDto request = new MedicineStockQuantityDto();
         request.setQuantity(-1);
 
-        assertThrows(IllegalArgumentException.class, () -> medicineStockService.updateQuantity(7, "9", request));
+        assertThrows(InvalidRequestException.class, () -> medicineStockService.updateQuantity(7, "9", request));
         verify(medicineStockRepository, never()).updateQuantity(7, "9", -1);
     }
 
@@ -83,11 +84,7 @@ class MedicineStockServiceTest {
         when(medicineStockRepository.findByUserAndMedicine(7, "1")).thenReturn(stock("10", "1", 18, 5));
         when(medicineStockRepository.findByUserAndMedicine(7, "2")).thenReturn(stock("11", "2", 4, 2));
 
-        medicineStockService.applyTakenDifference(
-                7,
-                List.of("ibu", "ibu"),
-                List.of("ibu", "ibu", "ibu", "suma")
-        );
+        medicineStockService.applyTakenDifference(7, Map.of("ibu", 2), Map.of("ibu", 3, "suma", 1));
 
         verify(medicineStockRepository).updateQuantity(7, "10", 17);
         verify(medicineStockRepository).updateQuantity(7, "11", 3);
@@ -95,7 +92,7 @@ class MedicineStockServiceTest {
 
     @Test
     void applyTakenDifferenceLeavesStockWhenTheDayIsSavedAgainUnchanged() {
-        medicineStockService.applyTakenDifference(7, List.of("ibu", "ibu"), List.of("ibu", "ibu"));
+        medicineStockService.applyTakenDifference(7, Map.of("ibu", 2), Map.of("ibu", 2));
 
         verify(medicineStockRepository, never()).updateQuantity(any(), any(), anyInt());
         verify(medicineRepository, never()).getMedicineIdByAbbreviation(any());
@@ -107,7 +104,7 @@ class MedicineStockServiceTest {
         when(medicineRepository.getMedicineIdByAbbreviation("suma")).thenReturn(null);
         when(medicineStockRepository.findByUserAndMedicine(7, "1")).thenReturn(null);
 
-        medicineStockService.applyTakenDifference(7, List.of(), List.of("ibu", "suma"));
+        medicineStockService.applyTakenDifference(7, Map.of(), Map.of("ibu", 1, "suma", 1));
 
         verify(medicineStockRepository, never()).updateQuantity(any(), any(), anyInt());
     }
@@ -119,8 +116,8 @@ class MedicineStockServiceTest {
                 .thenReturn(stock("10", "1", 1, 5))
                 .thenReturn(stock("10", "1", 0, 5));
 
-        medicineStockService.applyTakenDifference(7, List.of(), List.of("ibu", "ibu", "ibu"));
-        medicineStockService.applyTakenDifference(7, List.of("ibu", "ibu"), List.of());
+        medicineStockService.applyTakenDifference(7, Map.of(), Map.of("ibu", 3));
+        medicineStockService.applyTakenDifference(7, Map.of("ibu", 2), Map.of());
 
         verify(medicineStockRepository).updateQuantity(7, "10", 0);
         verify(medicineStockRepository).updateQuantity(7, "10", 2);

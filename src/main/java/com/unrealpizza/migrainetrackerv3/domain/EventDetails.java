@@ -24,6 +24,10 @@ public class EventDetails {
             "socialMissed"
     );
 
+    public static List<String> midasCriteria() {
+        return MIDAS_FIELDS;
+    }
+
     public static Map<String, Object> canonicalDetails(Object description) {
         Map<String, Object> canonical = new LinkedHashMap<>();
         JsonNode parsedDescription = detailsOf(description);
@@ -379,16 +383,11 @@ public class EventDetails {
     }
 
     private static Map<String, Integer> medicineCounts(JsonNode medicine) {
-        Map<String, Integer> counts = new LinkedHashMap<>();
+        Map<String, Integer> raw = new LinkedHashMap<>();
         for (Map.Entry<String, JsonNode> entry : medicine.properties()) {
-            String abbreviation = entry.getKey() == null ? "" : entry.getKey().trim();
-            int doseCount = countOf(entry.getValue());
-            if (abbreviation.isEmpty() || abbreviation.equalsIgnoreCase("none") || doseCount <= 0) {
-                continue;
-            }
-            counts.merge(abbreviation, doseCount, Integer::sum);
+            raw.put(entry.getKey(), countOf(entry.getValue()));
         }
-        return counts;
+        return MedicineDoses.collect(raw);
     }
 
     private static Map<String, Integer> effectivenessAlongside(JsonNode effectiveness, Map<String, Integer> medicine) {

@@ -3,7 +3,10 @@ package com.unrealpizza.migrainetrackerv3.service;
 import com.unrealpizza.migrainetrackerv3.domain.DurationCounter;
 import com.unrealpizza.migrainetrackerv3.domain.EventDetails;
 import com.unrealpizza.migrainetrackerv3.domain.EventFilter;
+import com.unrealpizza.migrainetrackerv3.domain.EventSummary;
 import com.unrealpizza.migrainetrackerv3.domain.MedicineCounter;
+import com.unrealpizza.migrainetrackerv3.domain.MedicineDoses;
+import com.unrealpizza.migrainetrackerv3.exception.EventNotStoredException;
 import com.unrealpizza.migrainetrackerv3.dto.AreaChartDto;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.dto.MigraineEventRequestDto;
@@ -15,21 +18,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 @Service
 public class CalendarEventService {
-
-    private static final List<String> MIDAS_CRITERIA = List.of(
-            "workMissed",
-            "workImpaired",
-            "choresMissed",
-            "choresImpaired",
-            "socialMissed"
-    );
 
     private final GoogleCalendarService googleCalendarService;
     private final AreaChartService areaChartService;
@@ -112,8 +106,13 @@ public class CalendarEventService {
         );
 
         int score = 0;
-        for (String criteria : MIDAS_CRITERIA) {
-            score += migraineEvents(events, "{\"midas\":\"" + criteria + "\"}").size();
+        for (EventDto event : migraineEvents(events, null)) {
+            List<String> met = EventDetails.collectMidasCriteriaOfEvent(event.getDescription());
+            for (String criterion : EventDetails.midasCriteria()) {
+                if (met.contains(criterion)) {
+                    score++;
+                }
+            }
         }
 
         return score;
@@ -132,13 +131,13 @@ public class CalendarEventService {
         List<EventDto> previousEvents = migraineEventsOn(userId, date);
         medicineStockService.applyTakenDifference(
                 userId,
-                medicinesOf(previousEvents),
-                abbreviationsOf(request == null ? null : request.getMedicine())
+                takenByAbbreviation(previousEvents),
+                request == null ? null : request.getMedicine()
         );
 
         EventDto saved = googleCalendarService.insertEvent(userId, request, date.toString());
         if (saved == null) {
-            throw new IllegalStateException("Migraine event was not created");
+            throw new EventNotStoredException();
         }
 
         normalizeDescription(saved);
@@ -153,7 +152,7 @@ public class CalendarEventService {
             return;
         }
 
-        medicineStockService.applyTakenDifference(userId, medicinesOf(previousEvents), List.of());
+        medicineStockService.applyTakenDifference(userId, takenByAbbreviation(previousEvents), Map.of());
         removeEvents(userId, eventIds(previousEvents), null);
     }
 
@@ -163,7 +162,7 @@ public class CalendarEventService {
                         DateHelper.startOfDay(date),
                         DateHelper.startOfNextDay(date)
                 ).stream()
-                .filter(event -> "Migraine".equals(event.getSummary()))
+                .filter(event -> EventSummary.isMigraine(event.getSummary()))
                 .toList();
     }
 
@@ -179,40 +178,26 @@ public class CalendarEventService {
         }
     }
 
-    private static List<String> medicinesOf(List<EventDto> events) {
-        List<String> medicines = new ArrayList<>();
+    private static Map<String, Integer> takenByAbbreviation(List<EventDto> events) {
+        Map<String, Integer> taken = new LinkedHashMap<>();
         for (EventDto event : events) {
-            medicines.addAll(medicinesOf(event));
+            for (Map.Entry<String, Integer> dose : takenByAbbreviation(event).entrySet()) {
+                taken.merge(dose.getKey(), dose.getValue(), Integer::sum);
+            }
         }
-        return medicines;
+        return taken;
     }
 
-    private static List<String> medicinesOf(EventDto event) {
+    private static Map<String, Integer> takenByAbbreviation(EventDto event) {
         if (event == null || event.getDescription() == null) {
-            return List.of();
+            return Map.of();
         }
         if (event.getDescription() instanceof String stored && stored.isBlank()) {
-            return List.of();
+            return Map.of();
         }
 
-        return EventDetails.collectMedicinesOfEvent(event.getDescription());
-    }
-
-    private static List<String> abbreviationsOf(Map<String, Integer> medicine) {
-        if (medicine == null || medicine.isEmpty()) {
-            return List.of();
-        }
-
-        List<String> abbreviations = new ArrayList<>();
-        for (Map.Entry<String, Integer> entry : medicine.entrySet()) {
-            String abbreviation = entry.getKey() == null ? "" : entry.getKey().trim();
-            Integer doseCount = entry.getValue();
-            if (abbreviation.isEmpty() || abbreviation.equalsIgnoreCase("none") || doseCount == null || doseCount <= 0) {
-                continue;
-            }
-            abbreviations.addAll(Collections.nCopies(doseCount, abbreviation));
-        }
-        return abbreviations;
+        Map<String, Object> details = EventDetails.canonicalDetails(event.getDescription());
+        return MedicineDoses.fromStored(details.get("medicine"));
     }
 
     private static void normalizeDescription(EventDto event) {

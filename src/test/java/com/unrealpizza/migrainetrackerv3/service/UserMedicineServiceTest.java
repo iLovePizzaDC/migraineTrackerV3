@@ -1,7 +1,6 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
 import com.unrealpizza.migrainetrackerv3.repository.MedicineRepository;
-import com.unrealpizza.migrainetrackerv3.repository.MedicineStockRepository;
 import com.unrealpizza.migrainetrackerv3.repository.UserMedicineRepository;
 import org.junit.jupiter.api.Test;
 
@@ -15,11 +14,11 @@ class UserMedicineServiceTest {
 
     private final MedicineRepository medicineRepository = mock(MedicineRepository.class);
     private final UserMedicineRepository userMedicineRepository = mock(UserMedicineRepository.class);
-    private final MedicineStockRepository medicineStockRepository = mock(MedicineStockRepository.class);
+    private final MedicineStockService medicineStockService = mock(MedicineStockService.class);
     private final UserMedicineService userMedicineService = new UserMedicineService(
             medicineRepository,
             userMedicineRepository,
-            medicineStockRepository
+            medicineStockService
     );
 
     @Test
@@ -28,8 +27,8 @@ class UserMedicineServiceTest {
 
         userMedicineService.deleteMedicine("Suma", 7);
 
-        var order = inOrder(medicineStockRepository, userMedicineRepository, medicineRepository);
-        order.verify(medicineStockRepository).deleteByUserAndMedicine(7, "4");
+        var order = inOrder(medicineStockService, userMedicineRepository, medicineRepository);
+        order.verify(medicineStockService).deleteByUserAndMedicine(7, "4");
         order.verify(userMedicineRepository).deleteUserMedicine("4", 7);
         order.verify(medicineRepository).deleteMedicine("4");
     }
@@ -41,7 +40,7 @@ class UserMedicineServiceTest {
 
         userMedicineService.deleteMedicine("suma", 7);
 
-        verify(medicineStockRepository).deleteByUserAndMedicine(7, "4");
+        verify(medicineStockService).deleteByUserAndMedicine(7, "4");
         verify(userMedicineRepository).deleteUserMedicine("4", 7);
         verify(medicineRepository, never()).deleteMedicine("4");
     }
@@ -49,11 +48,11 @@ class UserMedicineServiceTest {
     @Test
     void deleteMedicineKeepsTheCatalogWhileAnotherUsersStockRemains() {
         when(medicineRepository.getMedicineIdByAbbreviation("suma")).thenReturn("4");
-        when(medicineStockRepository.existsByMedicineId("4")).thenReturn(true);
+        when(medicineStockService.existsByMedicineId("4")).thenReturn(true);
 
         userMedicineService.deleteMedicine("suma", 7);
 
-        verify(medicineStockRepository).deleteByUserAndMedicine(7, "4");
+        verify(medicineStockService).deleteByUserAndMedicine(7, "4");
         verify(medicineRepository, never()).deleteMedicine("4");
     }
 
@@ -63,7 +62,7 @@ class UserMedicineServiceTest {
 
         userMedicineService.deleteMedicine("suma", 7);
 
-        verify(medicineStockRepository, never()).deleteByUserAndMedicine(7, "4");
+        verify(medicineStockService, never()).deleteByUserAndMedicine(7, "4");
         verify(userMedicineRepository, never()).deleteUserMedicine("4", 7);
         verify(medicineRepository, never()).deleteMedicine("4");
     }
