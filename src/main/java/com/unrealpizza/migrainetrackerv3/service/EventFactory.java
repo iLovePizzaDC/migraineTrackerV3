@@ -1,5 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
+import com.unrealpizza.migrainetrackerv3.domain.EventSummary;
+import com.unrealpizza.migrainetrackerv3.domain.MedicineDoses;
 import com.unrealpizza.migrainetrackerv3.dto.DateDto;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.dto.MigraineEventRequestDto;
@@ -16,7 +18,6 @@ public class EventFactory {
 
     private static final String DATE_PATTERN = "yyyy-MM-dd";
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern(DATE_PATTERN);
-    private static final String SUMMARY = "Migraine";
     private static final String COLOR_ID = "3";
     private static final String VISIBILITY = "default";
     private static final String TRANSPARENCY = "transparent";
@@ -26,7 +27,7 @@ public class EventFactory {
         String endDate = localDate.plusDays(1).format(FORMATTER);
 
         EventDto event = new EventDto();
-        event.setSummary(SUMMARY);
+        event.setSummary(EventSummary.MIGRAINE);
         event.setColorId(COLOR_ID);
         event.setVisibility(VISIBILITY);
         event.setTransparency(TRANSPARENCY);
@@ -50,7 +51,7 @@ public class EventFactory {
             description.put("symptoms", request.getSymptoms());
         }
 
-        Map<String, Integer> medicine = countedMedicine(request.getMedicine());
+        Map<String, Integer> medicine = MedicineDoses.collect(request.getMedicine());
         Map<String, Integer> effectiveness = effectivenessFor(medicine, request.getEffectiveness());
         if (!medicine.isEmpty()) {
             description.put("medicine", medicine);
@@ -63,24 +64,6 @@ public class EventFactory {
         }
 
         return description;
-    }
-
-    private static Map<String, Integer> countedMedicine(Map<String, Integer> medicine) {
-        Map<String, Integer> counts = new LinkedHashMap<>();
-        if (medicine == null) {
-            return counts;
-        }
-
-        for (Map.Entry<String, Integer> entry : medicine.entrySet()) {
-            String abbreviation = entry.getKey() == null ? "" : entry.getKey().trim();
-            Integer doseCount = entry.getValue();
-            if (abbreviation.isEmpty() || abbreviation.equalsIgnoreCase("none") || doseCount == null || doseCount <= 0) {
-                continue;
-            }
-            counts.merge(abbreviation, doseCount, Integer::sum);
-        }
-
-        return counts;
     }
 
     private static Map<String, Integer> effectivenessFor(Map<String, Integer> medicine, Map<String, Integer> effectiveness) {

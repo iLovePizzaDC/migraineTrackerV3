@@ -1,6 +1,8 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
+import com.unrealpizza.migrainetrackerv3.exception.EventNotStoredException;
 import com.unrealpizza.migrainetrackerv3.exception.GoogleTokenExpiredException;
+import com.unrealpizza.migrainetrackerv3.exception.InvalidRequestException;
 import com.unrealpizza.migrainetrackerv3.service.AuthCookieService;
 import com.unrealpizza.migrainetrackerv3.service.SessionService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,5 +45,16 @@ public class ApiExceptionHandler {
                 authCookieService.expiredCookieHeaders(),
                 HttpStatus.UNAUTHORIZED
         );
+    }
+
+    @ExceptionHandler(InvalidRequestException.class)
+    public ResponseEntity<String> handleInvalidRequest(InvalidRequestException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(EventNotStoredException.class)
+    public ResponseEntity<String> handleEventNotStored(EventNotStoredException ex) {
+        LOGGER.log(Level.WARNING, ex.getMessage());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ex.getMessage());
     }
 }

@@ -26,7 +26,7 @@ public class EventFilter {
         }
 
         for (EventDto event : events) {
-            if (event.getSummary() == null || !event.getSummary().contains("Migraine")) {
+            if (!EventSummary.isMigraine(event.getSummary())) {
                 continue;
             }
             if (filter == null || new EventDetailFilter(event, filter).matches()) {
@@ -44,7 +44,7 @@ public class EventFilter {
         }
 
         for (EventDto event : events) {
-            if (event.getSummary() != null && event.getSummary().equals("Prophylaxis")) {
+            if (EventSummary.isProphylaxis(event.getSummary())) {
                 matches.add(event);
             }
         }

@@ -1,6 +1,7 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
 import com.unrealpizza.migrainetrackerv3.domain.EventFilter;
+import com.unrealpizza.migrainetrackerv3.domain.EventSummary;
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
 import com.unrealpizza.migrainetrackerv3.util.EventEditor;
 import org.junit.jupiter.api.Assertions;
@@ -10,6 +11,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 class EventFilterTest {
+
+    @Test
+    void filterMigraineEventsKeepsASummaryThatContainsMigraine() {
+        EventDto migraine = new EventDto();
+        migraine.setSummary("Morning " + EventSummary.MIGRAINE);
+        EventDto dentist = new EventDto();
+        dentist.setSummary("Dentist");
+
+        List<EventDto> matches = new EventFilter(List.of(migraine, dentist)).filterMigraineEvents();
+
+        Assertions.assertEquals(List.of(migraine), matches);
+    }
 
     @Test
     void filterMigraineEvents_without_filter() {

@@ -1,6 +1,8 @@
 package com.unrealpizza.migrainetrackerv3.controller;
 
+import com.unrealpizza.migrainetrackerv3.exception.EventNotStoredException;
 import com.unrealpizza.migrainetrackerv3.exception.GoogleTokenExpiredException;
+import com.unrealpizza.migrainetrackerv3.exception.InvalidRequestException;
 import com.unrealpizza.migrainetrackerv3.service.AuthCookieService;
 import com.unrealpizza.migrainetrackerv3.service.SessionService;
 import jakarta.servlet.http.Cookie;
@@ -40,5 +42,25 @@ class ApiExceptionHandlerTest {
         assertEquals(2, cookies.size());
         assertTrue(cookies.stream().anyMatch(cookie -> cookie.startsWith("MT_session=")));
         assertTrue(cookies.stream().anyMatch(cookie -> cookie.startsWith("refreshToken=")));
+    }
+
+    @Test
+    void invalidRequestBecomesABadRequestWithTheMessage() {
+        ApiExceptionHandler handler = new ApiExceptionHandler(mock(SessionService.class), new AuthCookieService());
+
+        var response = handler.handleInvalidRequest(new InvalidRequestException("Quantity must be 0 or greater"));
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals("Quantity must be 0 or greater", response.getBody());
+    }
+
+    @Test
+    void eventNotStoredBecomesAnInternalServerError() {
+        ApiExceptionHandler handler = new ApiExceptionHandler(mock(SessionService.class), new AuthCookieService());
+
+        var response = handler.handleEventNotStored(new EventNotStoredException());
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("Migraine event was not created", response.getBody());
     }
 }

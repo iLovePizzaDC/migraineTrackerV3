@@ -35,37 +35,24 @@ public class MedicineStockController {
     }
 
     @PostMapping("MedicineStock")
-    public ResponseEntity<?> postMedicineStock(@RequestAttribute("userId") Integer userId,
-                                               @RequestBody MedicineStockRequestDto request) {
+    public ResponseEntity<MedicineStockDto> postMedicineStock(@RequestAttribute("userId") Integer userId,
+                                                              @RequestBody MedicineStockRequestDto request) {
 
-        try {
-            MedicineStockDto stock = medicineStockService.create(userId, request);
-
-            return ResponseEntity.status(HttpStatus.CREATED).body(stock);
-        } catch (IllegalArgumentException ex) {
-
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
-        }
+        MedicineStockDto stock = medicineStockService.create(userId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(stock);
     }
 
     @PatchMapping("MedicineStock/{id}")
-    public ResponseEntity<?> patchMedicineStock(@RequestAttribute("userId") Integer userId,
-                                                @PathVariable String id,
-                                                @RequestBody MedicineStockQuantityDto request) {
+    public ResponseEntity<MedicineStockDto> patchMedicineStock(@RequestAttribute("userId") Integer userId,
+                                                               @PathVariable String id,
+                                                               @RequestBody MedicineStockQuantityDto request) {
 
-        try {
-            MedicineStockDto stock = medicineStockService.updateQuantity(userId, id, request);
-
-            if (stock == null) {
-
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-            }
-
-            return ResponseEntity.ok(stock);
-        } catch (IllegalArgumentException ex) {
-
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+        MedicineStockDto stock = medicineStockService.updateQuantity(userId, id, request);
+        if (stock == null) {
+            return ResponseEntity.notFound().build();
         }
+
+        return ResponseEntity.ok(stock);
     }
 
     @DeleteMapping("MedicineStock/{id}")

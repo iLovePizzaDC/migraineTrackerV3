@@ -181,11 +181,7 @@ class CalendarEventServiceTest {
 
         assertEquals(created, saved);
         var order = inOrder(medicineStockService, googleCalendarService);
-        order.verify(medicineStockService).applyTakenDifference(
-                7,
-                List.of("ibu", "ibu"),
-                List.of("ibu", "ibu", "ibu", "suma")
-        );
+        order.verify(medicineStockService).applyTakenDifference(7, Map.of("ibu", 2), medicine);
         order.verify(googleCalendarService).insertEvent(7, request, "2024-01-02");
         order.verify(googleCalendarService).removeEvent(7, "event-1");
     }
@@ -200,7 +196,7 @@ class CalendarEventServiceTest {
         calendarEventService.deleteMigraineEvent(7, LocalDate.of(2024, 1, 2));
 
         var order = inOrder(medicineStockService, googleCalendarService);
-        order.verify(medicineStockService).applyTakenDifference(7, List.of("ibu", "suma"), List.of());
+        order.verify(medicineStockService).applyTakenDifference(7, Map.of("ibu", 1, "suma", 1), Map.of());
         order.verify(googleCalendarService).removeEvent(7, "event-1");
         verify(googleCalendarService, never()).insertEvent(any(), any(), any());
     }

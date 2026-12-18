@@ -1,16 +1,12 @@
 package com.unrealpizza.migrainetrackerv3.domain;
 
 import com.unrealpizza.migrainetrackerv3.dto.EventDto;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
 public class EventDetailFilter {
-
-    private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
     private final EventDto event;
     private final String filter;
@@ -21,13 +17,7 @@ public class EventDetailFilter {
     }
 
     public boolean matches() {
-        Map<String, String> filters;
-        try {
-            filters = JSON_MAPPER.readValue(filter, new TypeReference<>() {
-            });
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Invalid filter JSON: " + filter, e);
-        }
+        Map<String, String> filters = EventFilterQuery.parse(filter).texts();
 
         return matches(
                 filters.get("duration"),
