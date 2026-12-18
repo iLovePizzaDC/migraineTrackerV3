@@ -6,6 +6,7 @@ import com.unrealpizza.migrainetrackerv3.dto.MedicineStockRequestDto;
 import com.unrealpizza.migrainetrackerv3.service.MedicineStockService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,36 +35,35 @@ public class MedicineStockController {
     }
 
     @PostMapping("MedicineStock")
-    public ResponseEntity<?> postMedicineStock(@RequestAttribute("userId") Integer userId,
-                                               @RequestBody MedicineStockRequestDto request) {
+    public ResponseEntity<MedicineStockDto> postMedicineStock(@RequestAttribute("userId") Integer userId,
+                                                              @RequestBody MedicineStockRequestDto request) {
 
-        try {
-            MedicineStockDto stock = medicineStockService.create(userId, request);
-
-            return ResponseEntity.status(HttpStatus.CREATED).body(stock);
-        } catch (IllegalArgumentException ex) {
-
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
-        }
+        MedicineStockDto stock = medicineStockService.create(userId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(stock);
     }
 
     @PatchMapping("MedicineStock/{id}")
-    public ResponseEntity<?> patchMedicineStock(@RequestAttribute("userId") Integer userId,
-                                                @PathVariable String id,
-                                                @RequestBody MedicineStockQuantityDto request) {
+    public ResponseEntity<MedicineStockDto> patchMedicineStock(@RequestAttribute("userId") Integer userId,
+                                                               @PathVariable String id,
+                                                               @RequestBody MedicineStockQuantityDto request) {
 
-        try {
-            MedicineStockDto stock = medicineStockService.updateQuantity(userId, id, request);
-
-            if (stock == null) {
-
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-            }
-
-            return ResponseEntity.ok(stock);
-        } catch (IllegalArgumentException ex) {
-
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+        MedicineStockDto stock = medicineStockService.updateQuantity(userId, id, request);
+        if (stock == null) {
+            return ResponseEntity.notFound().build();
         }
+
+        return ResponseEntity.ok(stock);
+    }
+
+    @DeleteMapping("MedicineStock/{id}")
+    public ResponseEntity<Void> deleteMedicineStock(@RequestAttribute("userId") Integer userId,
+                                                    @PathVariable String id) {
+
+        if (!medicineStockService.delete(userId, id)) {
+
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok().build();
     }
 }

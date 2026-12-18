@@ -1,16 +1,16 @@
 package com.unrealpizza.migrainetrackerv3.service;
 
+import com.unrealpizza.migrainetrackerv3.domain.MedicineDoses;
 import com.unrealpizza.migrainetrackerv3.dto.MedicineStockDto;
+import com.unrealpizza.migrainetrackerv3.exception.InvalidRequestException;
 import com.unrealpizza.migrainetrackerv3.dto.MedicineStockQuantityDto;
 import com.unrealpizza.migrainetrackerv3.dto.MedicineStockRequestDto;
 import com.unrealpizza.migrainetrackerv3.repository.MedicineRepository;
 import com.unrealpizza.migrainetrackerv3.repository.MedicineStockRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -29,9 +29,9 @@ public class MedicineStockService {
         return medicineStockRepository.collectByUser(userId);
     }
 
-    public void applyTakenDifference(Integer userId, List<String> previous, List<String> next) {
-        Map<String, Integer> before = count(previous);
-        Map<String, Integer> after = count(next);
+    public void applyTakenDifference(Integer userId, Map<String, Integer> previous, Map<String, Integer> next) {
+        Map<String, Integer> before = MedicineDoses.collectNormalized(previous);
+        Map<String, Integer> after = MedicineDoses.collectNormalized(next);
         Set<String> abbreviations = new HashSet<>();
         abbreviations.addAll(before.keySet());
         abbreviations.addAll(after.keySet());
@@ -47,21 +47,21 @@ public class MedicineStockService {
 
     public MedicineStockDto create(Integer userId, MedicineStockRequestDto request) {
         if (request == null) {
-            throw new IllegalArgumentException("Stock is required");
+            throw new InvalidRequestException("Stock is required");
         }
 
         String medicineId = request.getMedicineId() == null ? "" : request.getMedicineId().trim();
         if (isNotNumericId(medicineId)) {
-            throw new IllegalArgumentException("Medicine id is required");
+            throw new InvalidRequestException("Medicine id is required");
         }
         if (request.getQuantity() == null || request.getQuantity() < 0) {
-            throw new IllegalArgumentException("Quantity must be 0 or greater");
+            throw new InvalidRequestException("Quantity must be 0 or greater");
         }
         if (request.getLowStockAt() == null || request.getLowStockAt() < 0) {
-            throw new IllegalArgumentException("Low stock threshold must be 0 or greater");
+            throw new InvalidRequestException("Low stock threshold must be 0 or greater");
         }
         if (!medicineRepository.existsById(medicineId)) {
-            throw new IllegalArgumentException("Medicine not found");
+            throw new InvalidRequestException("Medicine not found");
         }
 
         MedicineStockDto created = medicineStockRepository.insert(
@@ -71,7 +71,7 @@ public class MedicineStockService {
                 request.getLowStockAt()
         );
         if (created == null) {
-            throw new IllegalArgumentException("Could not create stock");
+            throw new InvalidRequestException("Could not create stock");
         }
 
         return created;
@@ -79,13 +79,29 @@ public class MedicineStockService {
 
     public MedicineStockDto updateQuantity(Integer userId, String id, MedicineStockQuantityDto request) {
         if (request == null || request.getQuantity() == null || request.getQuantity() < 0) {
-            throw new IllegalArgumentException("Quantity must be 0 or greater");
+            throw new InvalidRequestException("Quantity must be 0 or greater");
         }
         if (isNotNumericId(id)) {
             return null;
         }
 
         return medicineStockRepository.updateQuantity(userId, id, request.getQuantity());
+    }
+
+    public boolean delete(Integer userId, String id) {
+        if (isNotNumericId(id)) {
+            return false;
+        }
+
+        return medicineStockRepository.deleteById(userId, id);
+    }
+
+    public void deleteByUserAndMedicine(Integer userId, String medicineId) {
+        medicineStockRepository.deleteByUserAndMedicine(userId, medicineId);
+    }
+
+    public boolean existsByMedicineId(String medicineId) {
+        return medicineStockRepository.existsByMedicineId(medicineId);
     }
 
     private void adjust(Integer userId, String abbreviation, int takenDifference) {
@@ -108,26 +124,6 @@ public class MedicineStockService {
         }
 
         medicineStockRepository.updateQuantity(userId, stock.getId(), quantity);
-    }
-
-    private static Map<String, Integer> count(List<String> abbreviations) {
-        Map<String, Integer> counts = new HashMap<>();
-        if (abbreviations == null) {
-            return counts;
-        }
-
-        for (String abbreviation : abbreviations) {
-            if (abbreviation == null) {
-                continue;
-            }
-            String normalized = abbreviation.trim().toLowerCase(Locale.ROOT);
-            if (normalized.isEmpty() || normalized.equals("none")) {
-                continue;
-            }
-            counts.merge(normalized, 1, Integer::sum);
-        }
-
-        return counts;
     }
 
     private static boolean isNotNumericId(String id) {
